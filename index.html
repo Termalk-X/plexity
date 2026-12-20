@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dokumentasi PleXity 6 Ty</title>
+<title>Dokumentasi PleXity 6.2 Ty</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
-<meta name="description" content="Dokumentasi bahasa pemrograman PleXity 6 Ty (.pxy): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
+<meta name="description" content="Dokumentasi bahasa pemrograman PleXity 6.2 Ty (.pxy): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
 <style>
 :root {
   --bg: #f8fafc; --panel: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
@@ -117,14 +117,17 @@ code { overflow-wrap: anywhere; }
 
 </style>
 <style>.xx{font-style:normal;font-weight:800;background:linear-gradient(135deg,#60a5fa,#c084fc);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#a78bfa}</style>
+
+<style>body.simple .adv{display:none!important}#simple-btn{font-weight:700;white-space:nowrap}</style>
 </head>
 <body>
 <header class="topbar">
   <button class="icon-btn" id="menu-btn" aria-label="Menu">&#9776;</button>
-  <a class="brand" href="#pengantar"><span class="logo">P</span> Ple<i class="xx">X</i>ity <small>v6 Ty</small></a>
+  <a class="brand" href="#pengantar"><span class="logo">P</span> Ple<i class="xx">X</i>ity <small>v6.2 Ty</small></a>
   <span class="spacer"></span>
   <input class="search" id="search" type="search" placeholder="Cari kata kunci atau metode ( / )" aria-label="Cari">
   <a class="icon-btn cmp-btn" id="cmp-top" href="/plexity-compiler/" target="_blank" rel="noopener">&#9654; Compiler</a>
+  <button class="icon-btn" id="simple-btn" aria-pressed="true">Simpel</button>
   <button class="icon-btn" id="theme-btn" aria-label="Ganti tema">&#127769;</button>
 </header>
 
@@ -136,6 +139,7 @@ code { overflow-wrap: anywhere; }
 <h4>Mulai</h4>
 <a href="/plexity-compiler/" target="_blank" rel="noopener" style="color:#16a34a;font-weight:700">&#9654; Compiler Online</a>
 <a href="#pengantar">Pengantar</a>
+<a href="#inti">Inti PleXity (12 hal)</a>
 <a href="#mulai">Memulai</a>
 <h4>Dasar bahasa</h4>
 <a href="#dasar">Variabel dan tipe data</a>
@@ -173,6 +177,8 @@ code { overflow-wrap: anywhere; }
 <a href="#fitur58">Baru di 5.8 Rz</a>
 <a href="#fitur59">Baru di 5.9 Rz</a>
 <a href="#fitur6">Baru di 6 Ty</a>
+<a href="#fitur61">Baru di 6.1 Ty</a>
+<a href="#fitur62">Baru di 6.2 Ty</a>
 <a href="#modul-bawaan">Modul bawaan</a>
 <h4>Referensi</h4>
 <a href="#kata-kunci">Kata kunci</a>
@@ -187,7 +193,7 @@ code { overflow-wrap: anywhere; }
 <main>
 <section id="pengantar">
   <div class="hero">
-    <h1>Dokumentasi Ple<i class="xx">X</i>ity 6 Ty</h1>
+    <h1>Dokumentasi Ple<i class="xx">X</i>ity 6.2 Ty</h1>
     <p class="lead">Bahasa pemrograman sederhana berbahasa Indonesia dengan file berekstensi <code>.pxy</code>. Tanpa indentasi wajib, tanpa titik dua, dan semua kata kuncinya mudah dibaca.</p>
     <div class="badges"><span class="badge">ekstensi .pxy</span><span class="badge">berbahasa Indonesia</span><span class="badge">plugin Acode</span><span class="badge">jalan di browser &amp; Node.js</span></div>
     <a class="hero-cta" href="/plexity-compiler/" target="_blank" rel="noopener">&#9654; Buka Compiler Online</a><a class="hero-cta alt" href="/plexity-belajar/" target="_blank" rel="noopener">Belajar interaktif</a><a class="hero-cta alt" href="/plexity-galeri/" target="_blank" rel="noopener">Galeri</a><a class="hero-cta alt" href="/plexity-tantangan/" target="_blank" rel="noopener">Tantangan harian</a>
@@ -203,6 +209,44 @@ code { overflow-wrap: anywhere; }
     <div class="card"><b>Aman</b>Perulangan tak berujung bisa dihentikan kapan saja dengan tombol Stop.</div>
     <div class="card"><b>Interaktif</b>Playground di halaman ini menjalankan kode PleXity langsung di browser.</div>
   </div>
+</section>
+
+<section id="inti">
+  <h2>Inti PleXity: cukup 12 hal</h2>
+  <p>Untuk menulis program, kamu hanya perlu 12 hal ini dulu. Sisanya (modul, kelas, kata kunci lanjutan) bisa menyusul kapan saja. Perintah <code>bantuan()</code> menampilkan daftar yang sama.</p>
+  <div class="tw"><table><thead><tr><th>Tulis</th><th>Artinya</th></tr></thead><tbody>
+<tr class="ref-row"><td><code>tulis &quot;Halo {nama}&quot;</code></td><td>cetak teks; {x} memasukkan nilai</td></tr>
+<tr class="ref-row"><td><code>nama = &quot;Alkha&quot;</code></td><td>simpan nilai di variabel</td></tr>
+<tr class="ref-row"><td><code>jika x &gt; 5 { } lain { }</code></td><td>pilih jalan</td></tr>
+<tr class="ref-row"><td><code>ulang 3 { }</code></td><td>ulangi 3 kali</td></tr>
+<tr class="ref-row"><td><code>selama x &lt; 10 { }</code></td><td>ulangi selama syarat benar</td></tr>
+<tr class="ref-row"><td><code>untuk a dalam daftar { }</code></td><td>ulangi tiap isi daftar</td></tr>
+<tr class="ref-row"><td><code>fungsi tambah(a, b) { kembali a + b }</code></td><td>Fungsi: kembali a + b mengembalikan hasil.</td></tr>
+<tr class="ref-row"><td><code>daftar = [1, 2, 3]</code></td><td>kumpulan nilai: daftar[0]</td></tr>
+<tr class="ref-row"><td><code>data = {nama: &quot;Ani&quot;}</code></td><td>kamus: data.nama</td></tr>
+<tr class="ref-row"><td><code>masukan(&quot;Nama? &quot;)</code></td><td>tanya pengguna</td></tr>
+<tr class="ref-row"><td><code>dan  atau  tidak</code></td><td>gabung syarat</td></tr>
+<tr class="ref-row"><td><code># komentar</code></td><td>catatan untuk manusia</td></tr>
+</tbody></table></div>
+  <div class="example">
+<div class="bar"><span class="grow">plexity</span></div>
+<pre><code class="pxy">nama = &quot;Alkha&quot;
+tulis &quot;Halo {nama}!&quot;
+jika nama adalah &quot;Alkha&quot; { tulis &quot;Selamat datang&quot; } lain { tulis &quot;Siapa kamu?&quot; }
+ulang 3 { tulis &quot;hore&quot; }
+buah = [&quot;apel&quot;, &quot;jeruk&quot;]
+untuk b dalam buah { tulis b }
+fungsi tambah(a, b) { kembali a + b }
+tulis tambah(2, 3)</code></pre>
+<pre class="out">Halo Alkha!
+Selamat datang
+hore
+hore
+hore
+apel
+jeruk
+5</pre>
+</div>
 </section>
 
 <section id="mulai">
@@ -1492,6 +1536,90 @@ aritmetika 10 [6, 3, 10, 5, 16, 8, 4, 2, 1]
 </div>
 </section>
 
+<section id="fitur61">
+  <h2>Baru di Ple<i class="xx">X</i>ity 6.1 Ty: sepuluh kata kunci Python</h2>
+  <p>PleXity sudah punya hampir semua kata kunci Python. Pembaruan ini menambah padanan yang belum ada: <code>hapuskan</code> (del), <code>umum</code> (global), <code>luar</code> (nonlocal), <code>dari</code> (from), <code>lambda</code>, <code>ataujika</code> (elif), <code>sukses</code> (try-else), <code>hasilkan_dari</code> (yield from), <code>adalah bukan</code> (is not), dan <code>cetak</code> (print). Semuanya kata kunci lunak, jadi program lama tetap berjalan. Daftarnya ada di <a href="#kata-kunci">Kata kunci</a>.</p>
+  <div class="example">
+<div class="bar"><span class="grow">plexity</span></div>
+<pre><code class="pxy">data = {a: 1, b: 2, c: 3}
+hapuskan data[&quot;a&quot;]
+tulis data
+total = 0
+fungsi tambah(n) {
+  umum total
+  total = total + n
+}
+tambah(5)
+tambah(7)
+tulis total
+fungsi penghitung() {
+  n = 0
+  fungsi naik() {
+    luar n
+    n = n + 1
+  }
+  naik()
+  naik()
+  kembali n
+}
+tulis penghitung()
+kuadrat = lambda x =&gt; x * x
+tulis kuadrat(6)
+nilai = 75
+jika nilai &gt;= 90 { tulis &quot;A&quot; } ataujika nilai &gt;= 70 { tulis &quot;B&quot; } lain { tulis &quot;C&quot; }
+coba { tulis &quot;membaca...&quot; } tangkap e { tulis &quot;gagal&quot; } sukses { tulis &quot;berhasil&quot; }
+fungsi gabungan() {
+  hasilkan 1
+  hasilkan_dari [2, 3]
+}
+tulis gabungan()
+tulis nilai adalah bukan kosong
+cetak(&quot;halo&quot;, 5, [1, 2])</code></pre>
+<pre class="out">{b: 2, c: 3}
+12
+2
+36
+B
+membaca...
+berhasil
+[1, 2, 3]
+benar
+halo 5 [1, 2]</pre>
+</div>
+</section>
+
+<section id="fitur62">
+  <h2>Baru di Ple<i class="xx">X</i>ity 6.2 Ty: paling simpel</h2>
+  <p>Versi ini tidak menambah fitur bahasa. Isinya membuat PleXity makin mudah dimulai:</p>
+  <ul>
+    <li><b>Inti 12 hal.</b> Bagian <a href="#inti">Inti PleXity</a> di awal dokumentasi dan perintah <code>bantuan()</code> menampilkan semua yang perlu dikenal dulu.</li>
+    <li><b>Mode simpel di dokumentasi.</b> Tombol <b>Simpel</b> di atas menyembunyikan bagian lanjutan. Matikan untuk melihat semuanya.</li>
+    <li><b>Mode simpel di compiler.</b> Saran kode hanya menampilkan kata dasar. Atur di <b>⋮ → Pengaturan → Mode simpel</b>.</li>
+    <li><b>Contoh &quot;Mulai di sini&quot;.</b> Empat contoh terpendek di daftar contoh compiler: halo, jika, ulang, dan fungsi.</li>
+  </ul>
+  <div class="example">
+<div class="bar"><span class="grow">plexity</span></div>
+<pre><code class="pxy">nama = &quot;Alkha&quot;
+tulis &quot;Halo {nama}!&quot;
+jika nama adalah &quot;Alkha&quot; { tulis &quot;Selamat datang&quot; } lain { tulis &quot;Siapa kamu?&quot; }
+ulang 3 { tulis &quot;hore&quot; }
+buah = [&quot;apel&quot;, &quot;jeruk&quot;]
+untuk b dalam buah { tulis b }
+fungsi tambah(a, b) { kembali a + b }
+tulis tambah(2, 3)
+tulis bantuan(&quot;tulis&quot;)</code></pre>
+<pre class="out">Halo Alkha!
+Selamat datang
+hore
+hore
+hore
+apel
+jeruk
+5
+tulis: Cetak ke layar: tulis &quot;Halo {nama}&quot;</pre>
+</div>
+</section>
+
 <section id="modul-bawaan">
   <h2>Modul bawaan</h2>
   <p>Modul langsung tersedia tanpa <code>ambil</code>. Panggil isinya dengan titik, misalnya <code>matematika.akar(16)</code>.</p>
@@ -1986,6 +2114,20 @@ UGxleGl0eQ== PleXity</pre>
 <tr class="ref-row"><td><code>tetap</code></td><td>Konstanta yang tidak bisa diubah: tetap PI2 = 6.28</td></tr>
 <tr class="ref-row"><td><code>uji</code></td><td>Blok uji otomatis: uji &quot;nama&quot; { pastikan 1 + 1 adalah 2 }</td></tr>
 </tbody></table></div>
+<h3>Kata kunci lunak (6.1 Ty)</h3>
+<p>Sepuluh padanan kata kunci Python ini bersifat <b>lunak</b>: hanya dikenali pada posisi yang tepat, jadi nama seperti <code>dari</code>, <code>umum</code>, atau <code>cetak</code> tetap bisa dipakai sebagai variabel atau fungsi.</p>
+<div class="tw"><table><thead><tr><th>Kata kunci</th><th>Fungsi</th></tr></thead><tbody>
+<tr class="ref-row"><td><code>hapuskan</code></td><td>Menghapus variabel, item daftar, kunci kamus, atau potongan (del): hapuskan data[&quot;a&quot;]</td></tr>
+<tr class="ref-row"><td><code>umum</code></td><td>Memakai variabel global dari dalam fungsi (global): umum total</td></tr>
+<tr class="ref-row"><td><code>luar</code></td><td>Memakai variabel fungsi pembungkus (nonlocal): luar n</td></tr>
+<tr class="ref-row"><td><code>dari</code></td><td>Mengambil dari berkas dan memastikan nama ada (from): dari &quot;alat.pxy&quot; ambil sapa, pamit</td></tr>
+<tr class="ref-row"><td><code>lambda</code></td><td>Fungsi kecil gaya Python: lambda x, y =&gt; x + y</td></tr>
+<tr class="ref-row"><td><code>ataujika</code></td><td>Sama dengan &quot;lain jika&quot; (elif)</td></tr>
+<tr class="ref-row"><td><code>sukses</code></td><td>Blok yang jalan jika &quot;coba&quot; tidak error (try-else)</td></tr>
+<tr class="ref-row"><td><code>hasilkan_dari</code></td><td>Menghasilkan semua isi daftar, teks, atau kamus (yield from)</td></tr>
+<tr class="ref-row"><td><code>adalah bukan</code></td><td>Tidak sama dengan (is not): x adalah bukan kosong</td></tr>
+<tr class="ref-row"><td><code>cetak(...)</code></td><td>Fungsi cetak (print): cetak(&quot;halo&quot;, 5)</td></tr>
+</tbody></table></div>
 </section>
 
 <section id="metode">
@@ -2144,6 +2286,7 @@ UGxleGl0eQ== PleXity</pre>
 <tr class="ref-row"><td><code>bandingkan(a, b)</code></td><td>-1, 0, atau 1 untuk dua angka atau dua teks.</td></tr>
 <tr class="ref-row"><td><code>salin_dalam(x)</code></td><td>Salinan penuh daftar, kamus, dan himpunan bersarang.</td></tr>
 <tr class="ref-row"><td><code>bantuan(nama)</code></td><td>Keterangan kata kunci, atau daftar fungsi sebuah modul.</td></tr>
+<tr class="ref-row"><td><code>cetak(nilai, ...)</code></td><td>Mencetak nilai dipisah spasi, sama seperti tulis.</td></tr>
 </tbody></table></div>
 </section>
 
@@ -2217,15 +2360,17 @@ Halo Alkha!</pre>
 </section>
 </main>
 
-<footer>Dokumentasi PleXity 6 Ty &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter PleXity.</footer>
+<footer>Dokumentasi PleXity 6.2 Ty &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter PleXity.</footer>
 
 <script>
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "6 Ty";
+const VERSION = "6.2 Ty";
 const MAX_DEPTH = 5000;
 const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'", "tetap": "Konstanta yang tidak bisa diubah: tetap PI2 = 6.28", "uji": "Blok uji otomatis: uji \"nama\" { pastikan 1 + 1 adalah 2 }"};
+const INTI_TEKS = "Inti PleXity (cukup 12 hal ini):\n  tulis \"Halo {nama}\"       cetak teks; {x} memasukkan nilai\n  nama = \"Alkha\"            simpan nilai di variabel\n  jika x > 5 { } lain { }   pilih jalan\n  ulang 3 { }               ulangi 3 kali\n  selama x < 10 { }         ulangi selama syarat benar\n  untuk a dalam daftar { }  ulangi tiap isi daftar\n  fungsi tambah(a, b) { kembali a + b }\n  daftar = [1, 2, 3]        kumpulan nilai: daftar[0]\n  data = {nama: \"Ani\"}      kamus: data.nama\n  masukan(\"Nama? \")         tanya pengguna\n  dan  atau  tidak          gabung syarat\n  # komentar                catatan untuk manusia\nButuh lebih? bantuan(\"nama\") menjelaskan kata kunci atau modul.";
+const SOFT_DOCS = {"hapuskan": "Hapus (del): hapuskan x, hapuskan daftar[0], hapuskan kamus[\"a\"]", "umum": "Variabel global (global): umum total, di dalam fungsi", "luar": "Variabel fungsi pembungkus (nonlocal): luar hitung", "dari": "Ambil sebagian berkas (from): dari \"alat.pxy\" ambil sapa, pamit", "lambda": "Fungsi kecil gaya Python: lambda x, y => x + y", "ataujika": "Sama dengan 'lain jika' (elif): ataujika kondisi { }", "sukses": "Blok try-else: jalan jika 'coba' tidak error: sukses { }", "hasilkan_dari": "Hasilkan semua isi (yield from): hasilkan_dari daftar", "cetak": "Fungsi cetak (print): cetak(\"halo\", 5)", "adalah bukan": "Bukan sama dengan (is not): x adalah bukan kosong"};
 const KEYWORDS = new Set(Object.keys(KEYWORD_DOCS));
 const ASSIGN_OPS = new Set(["=", "+=", "-=", "*=", "/=", "%=", "//=", "**=", "??="]);
 const TWO_CHAR_ARITH = new Set(["+=", "-=", "*=", "/=", "%=", "**", "//"]);
@@ -2461,6 +2606,7 @@ class Parser {
         case "lanjut": this.advance(); return { type: "Continue", line: tok.line };
       }
     }
+    if (tok.type === "IDENT") { const sk = this.softStmt(tok); if (sk) return sk; }
     let starFirst = false;
     if (tok.type === "OP" && tok.value === "*") { this.advance(); starFirst = true; }
     const expr0 = this.expression();
@@ -2520,6 +2666,41 @@ class Parser {
     }
     return { type: "Print", values, sep, end: endv, line };
   }
+  softAhead(word) { const t = this.current; if (!(t.type === "IDENT" && t.value === word)) return false; const n = this.peek(); if (n.type === "OP" && ["=", "(", ".", ",", "[", "+=", "-=", "*=", "/=", ")", "}"].includes(n.value)) return false; return n.type !== "NEWLINE" && n.type !== "EOF"; }
+  softStmt(tok) {
+    const nx = this.peek(), line = tok.line;
+    const sameLine = nx.type !== "NEWLINE" && nx.type !== "EOF";
+    if (!sameLine) return null;
+    if (tok.value === "hapuskan" && nx.type === "IDENT") {
+      this.advance();
+      const targets = [];
+      const one = () => { const t = this.expression(); if (!(t.type === "Variable" || t.type === "Index" || t.type === "Slice" || (t.type === "MethodCall" && !t.hasParens))) throw new PlexityError("'hapuskan' membutuhkan variabel, indeks, atau kunci: hapuskan data[\"a\"].", line); targets.push(t); };
+      one(); while (this.isOp(",")) { this.advance(); one(); }
+      return { type: "Del", targets, line };
+    }
+    if ((tok.value === "umum" || tok.value === "luar") && nx.type === "IDENT") {
+      this.advance();
+      const names = [this.expectIdent("nama variabel setelah '" + tok.value + "'")];
+      while (this.isOp(",")) { this.advance(); names.push(this.expectIdent("nama variabel")); }
+      return { type: "Scope", kind: tok.value, names, line };
+    }
+    if (tok.value === "dari" && nx.type === "STRING") {
+      this.advance();
+      const path = this.expression();
+      this.expectKw("ambil");
+      const names = [this.expectIdent("nama setelah 'ambil'")];
+      while (this.isOp(",")) { this.advance(); names.push(this.expectIdent("nama berikutnya")); }
+      return { type: "FromImport", path, names, line };
+    }
+    if (tok.value === "hasilkan_dari" && (nx.type !== "OP" || nx.value === "[" )) { this.advance(); return { type: "YieldFrom", value: this.expression(), line }; }
+    return null;
+  }
+  lambdaKwAhead() {
+    const t = this.tokens; let j = this.pos + 1;
+    const isOp = (k, v) => t[k] && t[k].type === "OP" && t[k].value === v;
+    if (isOp(j, "=>")) return true;
+    for (;;) { if (!t[j] || t[j].type !== "IDENT") return false; j++; if (isOp(j, ",")) { j++; continue; } return isOp(j, "=>"); }
+  }
   ifStmt() { return this.ifTail(this.advance().line); }
   ifTail(line) {
     const condition = this.expression();
@@ -2530,6 +2711,8 @@ class Parser {
       this.advance(); this.skipSep();
       if (this.isKw("jika")) elseBranch = [this.ifTail(this.advance().line)];
       else elseBranch = this.block();
+    } else if (this.softAhead("ataujika")) {
+      elseBranch = [this.ifTail(this.advance().line)];
     }
     return { type: "If", condition, thenBranch, elseBranch, line };
   }
@@ -2609,9 +2792,11 @@ class Parser {
     if (this.current.type === "IDENT") name = this.advance().value;
     const handler = this.block();
     this.skipSep();
+    let elseBody = null;
+    if (this.current.type === "IDENT" && this.current.value === "sukses" && this.peek().type === "OP" && this.peek().value === "{") { this.advance(); elseBody = this.block(); this.skipSep(); }
     let fin = null;
     if (this.isKw("akhirnya")) { this.advance(); fin = this.block(); }
-    return { type: "Try", body, name, handler, final: fin, line };
+    return { type: "Try", body, name, handler, final: fin, elseBody, line };
   }
   switchStmt() {
     const line = this.advance().line;
@@ -2751,7 +2936,8 @@ class Parser {
     let left = this.comparison();
     while (this.isOp("==", "!=") || this.isKw("adalah", "bukan")) {
       const t = this.advance();
-      const op = t.type === "KEYWORD" ? { value: t.value === "adalah" ? "==" : "!=", line: t.line } : t;
+      let op = t.type === "KEYWORD" ? { value: t.value === "adalah" ? "==" : "!=", line: t.line } : t;
+      if (t.type === "KEYWORD" && t.value === "adalah" && this.isKw("bukan")) { this.advance(); op = { value: "!=", line: t.line }; }
       left = this.bin(left, op, this.comparison());
     }
     return left;
@@ -2850,6 +3036,13 @@ class Parser {
     const tok = this.current;
     if (tok.type === "NUMBER") { this.advance(); return { type: "Number", value: tok.value, line: tok.line }; }
     if (tok.type === "STRING") { this.advance(); return this.makeString(tok); }
+    if (tok.type === "IDENT" && tok.value === "lambda" && this.lambdaKwAhead()) {
+      this.advance();
+      const params = [];
+      while (!this.isOp("=>")) { params.push(this.expectIdent("nama parameter lambda")); if (this.isOp(",")) this.advance(); }
+      this.advance();
+      return { type: "Lambda", params, body: this.expression(), line: tok.line };
+    }
     if (tok.type === "IDENT" && this.peek().type === "OP" && this.peek().value === "=>") {
       this.advance(); this.advance();
       return { type: "Lambda", params: [tok.value], body: this.expression(), line: tok.line };
@@ -3747,10 +3940,11 @@ class Interpreter {
       collatz: (a) => { needN("collatz", a, 1); let n = Z2("collatz", a[0]); if (n < 1) throw new PlexityError("'collatz' membutuhkan bilangan bulat positif."); const o = [n]; while (n !== 1 && o.length < 10000) { n = n % 2 ? 3 * n + 1 : n / 2; o.push(n); } return o; },
       tebak_pola: (a) => { needN("tebak_pola", a, 1); const v = nums58("tebak_pola", a[0], 3); const d = v[1] - v[0]; if (v.every((x, i) => i === 0 || Math.abs(x - v[i - 1] - d) < 1e-9)) return M2({ jenis: "aritmetika", selisih: d, berikut: v[v.length - 1] + d }); if (v[0] !== 0) { const r = v[1] / v[0]; if (v.every((x, i) => i === 0 || (v[i - 1] !== 0 && Math.abs(x / v[i - 1] - r) < 1e-9))) return M2({ jenis: "geometri", rasio: r, berikut: v[v.length - 1] * r }); } return null; },
     });
+    G.define("cetak", async (a) => { const parts = []; for (const v of a) parts.push(await I.show(v)); I.io.print((I.pendingOut || "") + parts.join(" ")); I.pendingOut = ""; return null; });
     G.define("ukur", async (a) => { I.need("ukur", a, 1); const f = fnArg("ukur", a[0]); const t0 = Date.now(); const h = await I.callValue(f, [], null); return M2({ hasil: h, milidetik: Date.now() - t0 }); });
     G.define("bandingkan", (a) => { I.need("bandingkan", a, 2); const x = a[0], y = a[1]; if (!((isNum(x) && isNum(y)) || (typeof x === "string" && typeof y === "string"))) throw new PlexityError("'bandingkan' membutuhkan dua angka atau dua teks."); return x < y ? -1 : x > y ? 1 : 0; });
     G.define("salin_dalam", (a) => { I.need("salin_dalam", a, 1); const cp2 = (v) => Array.isArray(v) ? v.map(cp2) : v instanceof Map ? new Map(Array.from(v, ([k, x]) => [k, cp2(x)])) : v instanceof Set ? new Set(Array.from(v, cp2)) : v; return cp2(a[0]); });
-    G.define("bantuan", (a) => { I.need("bantuan", a, 1); const n = I.strArg("bantuan", a[0]); if (has(KEYWORD_DOCS, n)) return n + ": " + KEYWORD_DOCS[n]; const v = G.values.get(n); if (typeof v === "function" && v.$ns) return n + ": " + Object.keys(v.$ns).join(", "); throw new PlexityError("'" + n + "' bukan kata kunci atau modul. Coba bantuan(\"jika\") atau bantuan(\"peta\")."); });
+    G.define("bantuan", (a) => { I.need("bantuan", a, 0, 1); if (!a.length) { I.io.print(INTI_TEKS); return null; } const n = I.strArg("bantuan", a[0]); if (has(KEYWORD_DOCS, n)) return n + ": " + KEYWORD_DOCS[n]; if (has(SOFT_DOCS, n)) return n + ": " + SOFT_DOCS[n]; const v = G.values.get(n); if (typeof v === "function" && v.$ns) return n + ": " + Object.keys(v.$ns).join(", "); throw new PlexityError("'" + n + "' bukan kata kunci atau modul. Coba bantuan(\"jika\") atau bantuan(\"peta\")."); });
     mod("kata", {
       jumlah_kata: (a) => { needN("jumlah_kata", a, 1); const t = S2("jumlah_kata", a[0]).trim(); return t ? t.split(/\s+/).length : 0; },
       palindrom: (a) => { needN("palindrom", a, 1); const t = Array.from(S2("palindrom", a[0]).toLowerCase()).filter((c) => /[\p{L}\p{N}]/u.test(c)); return t.length > 0 && t.join("") === t.slice().reverse().join(""); },
@@ -4360,8 +4554,10 @@ class Interpreter {
   async ex_Continue() { throw new ContinueSignal(); }
   async ex_Try(s, env) {
     try {
+      let failed = false;
       try { await this.executeBlock(s.body, env); }
       catch (e) {
+        failed = true;
         let msg;
         if (!s.handler) throw e;
         if (e instanceof PlexityError) msg = e.raw;
@@ -4370,9 +4566,65 @@ class Interpreter {
         if (s.name) env.define(s.name, msg);
         await this.executeBlock(s.handler, env);
       }
+      if (!failed && s.elseBody) await this.executeBlock(s.elseBody, env);
     } finally {
       if (s.final) await this.executeBlock(s.final, env);
     }
+  }
+  async ex_Del(s, env) {
+    for (const t of s.targets) {
+      if (t.type === "Variable") {
+        let e = env; while (e && !e.values.has(t.name)) e = e.parent;
+        if (!e) throw new PlexityError("variabel '" + t.name + "' belum dibuat, tidak bisa dihapus.", s.line);
+        if (e.consts && e.consts.has(t.name)) throw new PlexityError("'" + t.name + "' adalah tetap dan tidak bisa dihapus.", s.line);
+        e.values.delete(t.name); continue;
+      }
+      if (t.type === "Slice") {
+        const target = await this.evaluate(t.target, env);
+        if (!Array.isArray(target)) throw new PlexityError("hanya potongan daftar yang bisa dihapus.", s.line);
+        if (t.step) throw new PlexityError("menghapus potongan tidak mendukung langkah.", s.line);
+        const a = t.start ? await this.evaluate(t.start, env) : undefined, b = t.end ? await this.evaluate(t.end, env) : undefined;
+        for (const v of [a, b]) if (v !== undefined && (!isNum(v) || !Number.isInteger(v))) throw new PlexityError("batas potongan harus bilangan bulat.", s.line);
+        const len = target.length, fix = (v, d) => (v === undefined ? d : (v < 0 ? Math.max(len + v, 0) : Math.min(v, len)));
+        const i = fix(a, 0); let j = fix(b, len); if (j < i) j = i;
+        target.splice(i, j - i); continue;
+      }
+      const target = await this.evaluate(t.target, env);
+      const index = t.type === "Index" ? await this.evaluate(t.index, env) : t.name;
+      if (Array.isArray(target)) {
+        if (!isNum(index) || !Number.isInteger(index)) throw new PlexityError("indeks harus bilangan bulat.", s.line);
+        target.splice(this.normIndex(index, target.length, s.line), 1);
+      } else if (target instanceof Map) {
+        this.checkKey(index, s.line);
+        if (!target.has(index)) throw new PlexityError("kunci '" + toText(index) + "' tidak ada di kamus.", s.line);
+        target.delete(index);
+      } else throw new PlexityError("hanya daftar dan kamus yang isinya bisa dihapus dengan 'hapuskan'.", s.line);
+    }
+  }
+  async ex_Scope(s, env) {
+    for (const n of s.names) {
+      if (env.values.has(n) && env !== this.globals) throw new PlexityError("'" + n + "' sudah dipakai sebagai variabel lokal sebelum '" + s.kind + "'.", s.line);
+      if (s.kind === "umum") { if (!this.globals.values.has(n)) this.globals.define(n, null); }
+      else {
+        let e = env.parent, ok = false;
+        while (e && e !== this.globals) { if (e.values.has(n)) { ok = true; break; } e = e.parent; }
+        if (!ok) throw new PlexityError("'luar' tidak menemukan variabel '" + n + "' di fungsi pembungkus.", s.line);
+      }
+    }
+  }
+  async ex_FromImport(s, env) {
+    await this.ex_Import({ type: "Import", path: s.path, line: s.line }, env);
+    for (const n of s.names) {
+      let ok = true; try { this.globals.get(n, s.line); } catch (_) { ok = false; }
+      if (!ok) throw new PlexityError("berkas tidak punya '" + n + "'.", s.line);
+    }
+  }
+  async ex_YieldFrom(s, env) {
+    let acc;
+    try { acc = env.get("__hasil__", s.line); } catch (_) { throw new PlexityError("'hasilkan_dari' hanya boleh digunakan di dalam fungsi.", s.line); }
+    const v = await this.evaluate(s.value, env);
+    if (Array.isArray(v)) acc.push(...v); else if (v instanceof Set) acc.push(...v); else if (typeof v === "string") acc.push(...cp(v)); else if (v instanceof Map) acc.push(...v.keys());
+    else throw new PlexityError("'hasilkan_dari' membutuhkan daftar, himpunan, teks, atau kamus.", s.line);
   }
   async ex_Pass() {}
   async ex_Assert(s, env) {
@@ -5132,16 +5384,18 @@ function meta() {
   builtins.sort();
   builtins.push("pi", "argumen");
   return {
-    keywords: Object.keys(KEYWORD_DOCS).filter((k) => !consts.includes(k)),
-    consts, builtins, methods, docs: KEYWORD_DOCS,
+    keywords: Object.keys(KEYWORD_DOCS).filter((k) => !consts.includes(k)).concat(Object.keys(SOFT_DOCS).filter((k) => !k.includes(" "))),
+    consts, builtins, methods, docs: Object.assign({}, KEYWORD_DOCS, SOFT_DOCS),
     methodsByKind: ["daftar", "teks", "angka", "kamus", "any"].map((k) => [k, Object.keys(it.methods[k]).sort()]),
   };
 }
 
 function helpText() {
   const m = meta(), L = [];
-  L.push("PleXity " + VERSION + " - bahasa pemrograman sederhana (.pxy)", "", "Kata kunci:");
+  L.push("PleXity " + VERSION + " - bahasa pemrograman sederhana (.pxy)", "", INTI_TEKS, "", "Semua kata kunci:");
   for (const k of Object.keys(KEYWORD_DOCS)) L.push("  " + k.padEnd(8) + " " + KEYWORD_DOCS[k]);
+  L.push("", "Kata kunci lunak (bisa tetap jadi nama variabel):");
+  for (const k of Object.keys(SOFT_DOCS)) L.push("  " + k.padEnd(13) + " " + SOFT_DOCS[k]);
   L.push("", "Operator: + - * / // % **  == != < <= > >=  dalam  dan atau tidak  = += -= *= /= %=");
   L.push('Teks: "Halo {nama}" (interpolasi), \\{ untuk kurung biasa, \'...\' juga boleh');
   L.push('Kamus: {nama: "Alkha", umur: 17}  ->  data.nama atau data["nama"]');
@@ -5356,6 +5610,23 @@ if (typeof module !== "undefined" && module.exports) module.exports = PlexityCor
   });
 })();
 
+</script>
+<script>
+(function(){
+"use strict";
+var ADV=["modul", "python", "lanjutan", "kelas", "lanjutan2", "fitur42", "fitur43", "fitur44", "fitur45", "fitur46", "fitur47", "fitur48", "fitur49", "fitur5", "fitur51", "fitur52", "fitur53", "fitur54", "fitur55", "fitur56", "fitur57", "fitur58", "fitur59", "fitur6", "fitur61", "fitur62", "modul-bawaan", "kata-kunci", "metode", "bawaan"],KEY="pxy:docsimple",btn=document.getElementById("simple-btn");
+function stored(){try{return localStorage.getItem(KEY);}catch(e){return null;}}
+function put(v){try{localStorage.setItem(KEY,v?"1":"0");}catch(e){}}
+ADV.forEach(function(id){var s=document.getElementById(id);if(s)s.classList.add("adv");var a=document.querySelector('#sidebar a[href="#'+id+'"]');if(a)a.classList.add("adv");});
+var hs=document.querySelectorAll("#sidebar h4");
+hs.forEach(function(h){var n=h.nextElementSibling,all=true,any=false;while(n&&n.tagName!=="H4"){if(n.tagName==="A"){any=true;if(!n.classList.contains("adv")&&n.getAttribute("href").charAt(0)==="#")all=false;if(n.getAttribute("href").charAt(0)!=="#")all=false;}n=n.nextElementSibling;}if(any&&all)h.classList.add("adv");});
+function apply(on,save){document.body.classList.toggle("simple",on);if(btn){btn.textContent=on?"Simpel \u2713":"Lengkap";btn.setAttribute("aria-pressed",on?"true":"false");btn.title=on?"Mode simpel aktif: bagian lanjutan disembunyikan. Ketuk untuk menampilkan semuanya.":"Menampilkan semua bagian. Ketuk untuk mode simpel.";}if(save)put(on);}
+function targetAdv(){var h=location.hash.slice(1);if(!h)return false;var e=document.getElementById(h);while(e){if(e.classList&&e.classList.contains("adv"))return true;e=e.parentElement;}return false;}
+var on=stored()!=="0";if(targetAdv())on=false;apply(on,false);
+if(btn)btn.addEventListener("click",function(){apply(!document.body.classList.contains("simple"),true);});
+window.addEventListener("hashchange",function(){if(document.body.classList.contains("simple")&&targetAdv())apply(false,true);});
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(a&&document.body.classList.contains("simple")){var id=a.getAttribute("href").slice(1),t=document.getElementById(id);if(t&&t.classList.contains("adv"))apply(false,true);}},true);
+})();
 </script>
 </body>
 </html>
