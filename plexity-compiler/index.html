@@ -65,6 +65,44 @@ svg{width:24px;height:24px;fill:currentColor;display:block}
 .ai .aichips{display:flex;gap:6px;overflow-x:auto;padding:6px 12px;border-top:1px solid var(--border)}
 .ai .aibar{display:flex;gap:8px;padding:8px 12px 12px;align-items:flex-end}.ai .aibar textarea{resize:none}
 
+/* Xity tampilan baru */
+.ai{border-radius:20px;box-shadow:0 20px 60px #0009,0 0 0 1px #ffffff12;background:linear-gradient(180deg,#232838,#1b1e25 40%)}
+.ai .aih2{padding:12px 14px;gap:10px;background:linear-gradient(135deg,#1e2a4a,#2b2350);border-bottom:1px solid #ffffff14}
+.ai .xav{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff;background:linear-gradient(135deg,#60a5fa,#a78bfa);box-shadow:0 4px 14px #60a5fa55;flex:none}
+.ai .xtt{display:flex;flex-direction:column;line-height:1.2;min-width:0}.ai .xtt b{font-size:16px;letter-spacing:.2px}
+.ai .xtt small{color:#c7d2fe!important;font-size:11.5px;display:flex;align-items:center;gap:5px}
+.ai .xtt small:before{content:"";width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80}
+.ai .ib{width:36px;height:36px;padding:0;border-radius:10px;display:grid;place-items:center;font-size:16px;background:#ffffff14;border:1px solid #ffffff1f;color:#fff}
+.ai .ib:active{transform:scale(.94);background:#ffffff26}
+.ai .aimsgs{padding:14px;gap:12px;scroll-behavior:smooth}
+.ai .aiempty{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:300px;line-height:1.55;font-size:13.5px}
+.ai .aiempty .xbig{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;font-size:30px;font-weight:800;color:#fff;background:linear-gradient(135deg,#60a5fa,#a78bfa);box-shadow:0 10px 30px #60a5fa44;animation:xfloat 3s ease-in-out infinite}
+.ai .aiempty h3{margin:4px 0 0;color:var(--text);font-size:17px}
+@keyframes xfloat{50%{transform:translateY(-5px)}}
+.ai .aim{padding:10px 13px;border-radius:16px;box-shadow:0 2px 8px #0003;animation:xin .18s ease-out}
+@keyframes xin{from{opacity:0;transform:translateY(6px)}}
+.ai .aim.u{background:linear-gradient(135deg,#3b82f6,#7c5cf0);border-bottom-right-radius:5px}
+.ai .aim.a{background:#262b3b;border:1px solid #ffffff12;border-bottom-left-radius:5px}
+.ai .aim i{display:inline-flex;gap:4px;font-style:normal}
+.ai .aim i:before,.ai .aim i:after,.ai .aim i{--d:0s}
+.ai .aim .xdots{display:inline-flex;gap:4px;padding:4px 2px}.ai .aim .xdots span{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:xdot 1.1s infinite}
+.ai .aim .xdots span:nth-child(2){animation-delay:.18s}.ai .aim .xdots span:nth-child(3){animation-delay:.36s}
+@keyframes xdot{0%,70%,100%{opacity:.25;transform:translateY(0)}35%{opacity:1;transform:translateY(-4px)}}
+.ai .aic{border-radius:12px;background:#14171d;border-color:#ffffff14}
+.ai .aih{background:#ffffff0d;padding:6px 9px}
+.ai .aia button{border-radius:8px;padding:4px 9px}.ai .aia button:active{background:var(--accent);color:#fff}
+.ai .aichips{padding:8px 14px;gap:8px;border-top:1px solid #ffffff10;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ai .aichips::-webkit-scrollbar{display:none}
+.ai .aichips .fb{flex:none;border-radius:999px;padding:7px 14px;font-size:13px;background:#ffffff0d;border:1px solid #ffffff1c;white-space:nowrap}
+.ai .aichips .fb:active{background:var(--accent);color:#fff}
+.ai .aibar{padding:6px 14px 14px;gap:10px}
+.ai .aibar textarea{border-radius:16px;padding:11px 14px;background:#14171d;border-color:#ffffff1f;min-height:46px;max-height:130px;transition:border-color .15s,box-shadow .15s}
+.ai .aibar textarea:focus{outline:none;border-color:#60a5fa;box-shadow:0 0 0 3px #60a5fa33}
+.ai .aibar #aisend{width:46px;height:46px;padding:0;border-radius:50%;font-size:0;background:linear-gradient(135deg,#3b82f6,#7c5cf0);border:0;display:grid;place-items:center;flex:none;box-shadow:0 6px 16px #3b82f655}
+.ai .aibar #aisend:before{content:"\27A4";font-size:19px;color:#fff;transform:translateX(1px)}
+.ai .aibar #aisend.stop{background:#ef4444;box-shadow:0 6px 16px #ef444455}.ai .aibar #aisend.stop:before{content:"\25A0";font-size:16px}
+.ai .aicfg{background:#14171d66}
+
 [data-rm=on] *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
 .fb.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .sg .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
@@ -3316,7 +3354,7 @@ function aiMd(t){
 }
 function aiDialog(){
   const m=document.createElement("div");m.className="modal";
-  m.innerHTML='<div class="card ai"><div class="aih2"><b>Xity</b><small style="color:var(--muted)">asisten AI PleXity</small><span class="sp"></span><button class="fb" data-a="cfg">Pengaturan AI</button><button class="fb" data-a="clr">Hapus chat</button><button class="fb" data-a="close">Tutup</button></div>'+
+  m.innerHTML='<div class="card ai"><div class="aih2"><div class="xav">X</div><div class="xtt"><b>Xity</b><small>asisten AI PleXity</small></div><span class="sp"></span><button class="fb ib" data-a="cfg" title="Pengaturan AI" aria-label="Pengaturan AI">&#9881;</button><button class="fb ib" data-a="clr" title="Hapus chat" aria-label="Hapus chat">&#128465;</button><button class="fb ib" data-a="close" title="Tutup" aria-label="Tutup">&#10005;</button></div>'+
    '<div class="aicfg hidden" id="aicfg"></div><div class="aimsgs" id="aimsgs"></div>'+
    '<div class="aichips" id="aichips"></div>'+
    '<div class="aibar"><textarea id="aiin" rows="2" placeholder="Tanya atau minta dibuatkan kode..."></textarea><button class="fb on" id="aisend" data-a="send">Kirim</button></div></div>';
@@ -3333,10 +3371,10 @@ function aiDialog(){
   }
   function msgs(){
     const box=$m("#aimsgs");AICODE=[];aiMd.keep=AICODE;
-    if(!AIMSGS.length){box.innerHTML='<div class="aiempty">Halo, aku Xity! Tanyakan apa saja tentang PleXity, atau pakai tombol cepat di bawah. Aku membaca kode di editor dan error terakhirmu.</div>';}
-    else box.innerHTML=AIMSGS.map(function(x){return '<div class="aim '+(x.role==="user"?"u":"a")+'">'+(x.role==="user"?aiMd(x.content):(aiMd(x.content)||'<i>...</i>'))+'</div>';}).join("");
+    if(!AIMSGS.length){box.innerHTML='<div class="aiempty"><div class="xbig">X</div><h3>Halo, aku Xity!</h3><div>Tanyakan apa saja tentang PleXity, atau pakai tombol cepat di bawah. Aku membaca kode di editor dan error terakhirmu.</div></div>';}
+    else box.innerHTML=AIMSGS.map(function(x){return '<div class="aim '+(x.role==="user"?"u":"a")+'">'+(x.role==="user"?aiMd(x.content):(aiMd(x.content)||'<span class="xdots"><span></span><span></span><span></span></span>'))+'</div>';}).join("");
     box.scrollTop=box.scrollHeight;
-    $m("#aisend").textContent=AIBUSY?"Berhenti":"Kirim";
+    $m("#aisend").textContent=AIBUSY?"Berhenti":"Kirim";$m("#aisend").classList.toggle("stop",!!AIBUSY);$m("#aisend").setAttribute("aria-label",AIBUSY?"Berhenti":"Kirim");
   }
   function chips(){
     const c=[["Jelaskan kode","Jelaskan kode di editor ini langkah demi langkah dengan singkat."],["Perbaiki error","Perbaiki error terakhir pada kode ini. Jelaskan penyebabnya, lalu beri kode lengkap yang sudah benar."],["Rapikan","Rapikan kode ini dan tambahkan komentar singkat tanpa mengubah perilakunya."],["Buat uji","Buatkan blok uji (uji \"nama\" { pastikan ... }) untuk fungsi pada kode ini."],["Sederhanakan","Sederhanakan kode ini memakai fitur PleXity yang lebih ringkas (pipa, lambda, penugasan banyak) tanpa mengubah hasilnya."]];
