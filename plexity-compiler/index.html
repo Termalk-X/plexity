@@ -154,7 +154,7 @@ html[data-theme=light] .qt button{color:#0f172a}
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "4.4";
+const VERSION = "4.5";
 const MAX_DEPTH = 5000;
 const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'"};
 const KEYWORDS = new Set(Object.keys(KEYWORD_DOCS));
@@ -213,6 +213,7 @@ class Lexer {
         else if (src[this.i] === ".") { this.advance(); out.push(this.tok("OP", "?.", line, col)); }
         else throw new PlexityError("karakter '?' tidak dikenal. Gunakan '??' atau '?.'.", line);
       }
+      else if (c === ":" && src[this.i + 1] === "=") { const line = this.line, col = this.col; this.advance(); this.advance(); out.push(this.tok("OP", ":=", line, col)); }
       else if ("&|^~@".includes(c)) { out.push(this.tok("OP", c, this.line, this.col)); this.advance(); }
       else if ((c === "<" || c === ">") && src[this.i + 1] === c) {
         const line = this.line, col = this.col; this.advance(); this.advance(); out.push(this.tok("OP", c + c, line, col));
@@ -549,15 +550,16 @@ class Parser {
     if (this.isKw("turunan")) { this.advance(); parent = this.expectIdent("nama kelas induk"); }
     this.skipSep();
     this.expectOp("{", "kelas harus dibuka dengan '{'.");
-    const methods = [];
+    const methods = [], statics = [];
     this.skipSep();
     while (!this.isOp("}")) {
-      if (!this.isKw("fungsi")) throw new PlexityError("di dalam 'kelas' hanya boleh ada 'fungsi'.", this.current.line);
-      methods.push(this.functionStmt());
+      if (this.current.type === "IDENT" && this.current.value === "statis" && this.peek().type === "KEYWORD" && this.peek().value === "fungsi") { this.advance(); statics.push(this.functionStmt()); }
+      else if (!this.isKw("fungsi")) throw new PlexityError("di dalam 'kelas' hanya boleh ada 'fungsi' atau 'statis fungsi'.", this.current.line);
+      else methods.push(this.functionStmt());
       this.skipSep();
     }
     this.expectOp("}", "kelas belum ditutup dengan '}'.");
-    return { type: "Class", name, parent, methods, line };
+    return { type: "Class", name, parent, methods, statics, line };
   }
   dictComp(key, val, line) {
     this.advance();
@@ -745,7 +747,11 @@ class Parser {
     if (tok.type === "OP") {
       if (tok.value === "(") {
         this.advance(); this.skipSep();
-        const expr = this.expression();
+        let expr;
+        if (this.current.type === "IDENT" && this.peek().type === "OP" && this.peek().value === ":=") {
+          const nm = this.advance(); this.advance();
+          expr = { type: "Walrus", name: nm.value, value: this.expression(), line: nm.line };
+        } else expr = this.expression();
         this.skipSep();
         if (this.isOp(",")) {
           const items = [expr];
@@ -858,12 +864,33 @@ class Parser {
 }
 
 // ---------------- Runtime ----------------
+function lev(a, b) {
+  const m = a.length, n = b.length; let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+function didYou(name, list) {
+  const lower = String(name).toLowerCase(), maxd = lower.length <= 3 ? 1 : lower.length <= 7 ? 2 : 3;
+  let best = null, bd = 99;
+  for (const c of list) {
+    if (c === name || String(c).startsWith("__")) continue;
+    const d = lev(lower, String(c).toLowerCase());
+    if (d < bd) { bd = d; best = c; }
+  }
+  return best !== null && bd <= maxd ? " Maksudmu '" + best + "'?" : "";
+}
 class Environment {
   constructor(parent) { this.values = new Map(); this.parent = parent || null; }
   define(n, v) { this.values.set(n, v); }
   get(n, line) {
     for (let e = this; e; e = e.parent) if (e.values.has(n)) return e.values.get(n);
-    throw new PlexityError("variabel '" + n + "' belum dibuat.", line);
+    const names = [];
+    for (let e = this; e; e = e.parent) for (const k of e.values.keys()) names.push(k);
+    throw new PlexityError("variabel '" + n + "' belum dibuat." + didYou(n, names), line);
   }
   set(n, v) {
     for (let e = this; e; e = e.parent) if (e.values.has(n)) { e.values.set(n, v); return; }
@@ -1336,6 +1363,7 @@ class Interpreter {
   async ev_Lambda(e, env) {
     return { type: "Function", name: "<lambda>", params: e.params.map((p) => [p, null]), body: [{ type: "Return", value: e.body, line: e.line }], closure: env, line: e.line };
   }
+  async ev_Walrus(e, env) { const v = await this.evaluate(e.value, env); env.set(e.name, v); return v; }
   async ev_Format(e, env) { return formatValue(await this.evaluate(e.expr, env), e.spec, e.line); }
   async ex_Decorated(s, env) {
     await this.execute(s.fn, env);
@@ -1440,9 +1468,16 @@ class Interpreter {
     return this["ev_" + e.type](e, env);
   }
 
+  async show(v) {
+    if (v instanceof Map && v.has("ke_teks")) {
+      const f = v.get("ke_teks");
+      if (typeof f === "function") return toText(await f([]));
+    }
+    return toText(v);
+  }
   async ex_Print(s, env) {
     const parts = [];
-    for (const v of s.values) parts.push(toText(await this.evaluate(v, env)));
+    for (const v of s.values) parts.push(await this.show(await this.evaluate(v, env)));
     this.io.print(parts.join(" "));
   }
   async ex_ExprStmt(s, env) { await this.evaluate(s.expr, env); }
@@ -1575,6 +1610,8 @@ class Interpreter {
       return inst;
     };
     ctor.$class = cls; ctor.$kw = true;
+    ctor.$ns = {};
+    for (const m of (s.statics || [])) ctor.$ns[m.name] = Object.assign({}, m, { closure: env });
     env.define(s.name, ctor);
   }
   async ex_Throw(s, env) { throw new PlexityError(toText(await this.evaluate(s.value, env)), s.line); }
@@ -1613,7 +1650,7 @@ class Interpreter {
   // ----- ekspresi -----
   async ev_Interp(e, env) {
     const out = [];
-    for (const p of e.parts) out.push(typeof p === "string" ? p : toText(await this.evaluate(p, env)));
+    for (const p of e.parts) out.push(typeof p === "string" ? p : await this.show(await this.evaluate(p, env)));
     return out.join("");
   }
   async ev_ListLiteral(e, env) {
@@ -1871,7 +1908,7 @@ class Interpreter {
   async callMethod(target, name, args, line, env, hasParens, kw) {
     const kind = kindOf(target);
     if (typeof target === "function" && target.$ns) {
-      if (!has(target.$ns, name)) throw new PlexityError("modul tidak punya '" + name + "'.", line);
+      if (!has(target.$ns, name)) throw new PlexityError("modul tidak punya '" + name + "'." + didYou(name, Object.keys(target.$ns)), line);
       const mv = target.$ns[name];
       return hasParens ? this.callValue(mv, args, line, kw) : mv;
     }
@@ -1889,8 +1926,8 @@ class Interpreter {
     let f = null;
     try { f = env.get(name); } catch (_) { f = null; }
     if (f !== null && (typeof f === "function" || (f && f.type === "Function"))) return this.callValue(f, [target].concat(args), line, kw);
-    if (kind === "kamus" && !hasParens) throw new PlexityError("kunci '" + name + "' tidak ada di kamus.", line);
-    throw new PlexityError("tipe " + kind + " tidak punya metode '" + name + "'.", line);
+    if (kind === "kamus" && !hasParens) throw new PlexityError("kunci '" + name + "' tidak ada di kamus." + didYou(name, Array.from(target.keys()).filter((k) => typeof k === "string")), line);
+    throw new PlexityError("tipe " + kind + " tidak punya metode '" + name + "'." + didYou(name, Object.keys(this.methods[kind] || {}).concat(Object.keys(this.methods.any || {}))), line);
   }
 
   // ----- metode -----
@@ -2282,7 +2319,7 @@ function makeCanvas(wrap,cv){
 }
 
 const canvasObj=makeCanvas($("#cvwrap"),$("#cv"));
-const EX={"Halo dunia": {"halo.pxy": "nama = \"Alkha\"\ntulis \"Halo {nama}!\"\ntulis \"2 + 3 =\", 2 + 3"}, "Fibonacci": {"fibonacci.pxy": "fungsi fib(n) {\n    jika n < 2 { kembali n }\n    kembali fib(n - 1) + fib(n - 2)\n}\nulang i = 0 sampai 10 {\n    tulis \"fib({i}) = {fib(i)}\"\n}"}, "Kalkulator (input)": {"kalkulator.pxy": "a = angka(masukan(\"Angka pertama: \"), 0)\nb = angka(masukan(\"Angka kedua : \"), 0)\ntulis \"Jumlah :\", a + b\ntulis \"Kali   :\", a * b\njika b != 0 { tulis \"Bagi   :\", (a / b).bulat(2) }"}, "Tebak angka": {"tebak.pxy": "rahasia = acak.antara(1, 10)\nselama benar {\n    t = angka(masukan(\"Tebak 1-10: \"), 0)\n    jika t == rahasia {\n        tulis \"Benar!\"\n        putus\n    }\n    tulis \"Terlalu kecil\" jika t < rahasia lain \"Terlalu besar\"\n}"}, "Kelas dan pewarisan": {"kelas.pxy": "kelas Hewan {\n    fungsi bangun(nama) { ini.nama = nama }\n    fungsi suara() { kembali \"...\" }\n    fungsi sapa() { kembali \"{ini.nama} berkata {ini.suara()}\" }\n}\n\nkelas Kucing turunan Hewan {\n    fungsi suara() { kembali \"meong\" }\n}\n\ntulis Hewan(\"Budi\").sapa()\ntulis Kucing(\"Tom\").sapa()"}, "Fungsi kecil dan comprehension": {"comprehension.pxy": "angka = [1, 2, 3, 4, 5, 6]\ntulis [x * x untuk x dalam angka jika x % 2 == 0]\ntulis angka.petakan(x => x * 10)\ntulis urutkan_dengan([\"ccc\", \"a\", \"bb\"], s => s.panjang())\ntulis {x: x * x untuk x dalam [1, 2, 3]}\ntulis himpunan([1, 2, 2, 3])"}, "Modul bawaan": {"modul.pxy": "data = [4, 8, 15, 16, 23, 42]\ntulis \"rata-rata:\", statistik.rata(data)\ntulis \"median  :\", statistik.median(data)\ntulis \"akar 144:\", matematika.akar(144)\ntulis json.teks({nama: \"Alkha\", hobi: [\"kode\", \"musik\"]})\ntulis regex.semua(\"[0-9]+\", \"ada 12 apel dan 7 jeruk\")\ntulis koleksi.paling_umum(\"mississippi\", 2)"}, "Banyak berkas (ambil)": {"utama.pxy": "ambil \"alat\"\ntulis kali_dua(21)\ntulis sapa(\"Alkha\")", "alat.pxy": "fungsi kali_dua(n) {\n    kembali n * 2\n}\nfungsi sapa(nama) {\n    kembali \"Halo, {nama}!\"\n}"}, "Penanganan error": {"error.pxy": "fungsi bagi(a, b) {\n    pastikan b != 0, \"pembagi tidak boleh nol\"\n    kembali a / b\n}\ncoba {\n    tulis bagi(10, 2)\n    tulis bagi(1, 0)\n} tangkap e {\n    tulis \"Error:\", e\n} akhirnya {\n    tulis \"selesai\"\n}"}, "Fitur 4.4": {"fitur44.pxy": "# Plexity 4.4: closure, dekorator, **kwargs, format, operator baru\nfungsi catat(f) {\n    fungsi bungkus(*args) {\n        hasil = f(*args)\n        tulis \"dipanggil {args} -> {hasil}\"\n        kembali hasil\n    }\n    kembali bungkus\n}\n\n@catat\nfungsi tambah(a, b) { kembali a + b }\ntambah(2, 3)\n\nfungsi profil(nama, **info) { tulis nama, info }\nprofil(\"Ani\", umur=17, kota=\"Rembang\")\n\nharga = 1234567.891\ntulis \"Rp{harga:,.2f}\", 5 & 3, 1 << 4, 3 tidak dalam [1, 2]\ntulis {1, 2, 3} | {3, 4}\nalamat = kosong\ntulis alamat ?? \"belum diisi\"\n"}, "Fitur 4.2": {"fitur42.pxy": "a = [0, 1, 2, 3, 4, 5, 6]\ntulis a[::2], a[::-1]\ntulis [*a[:2], 99]\ntulis {**{x: 1}, y: 2}\nsurat = \"\"\"Baris satu\nBaris dua\"\"\"\ntulis surat\nfungsi genap(n) {\n    ulang i = 0 sampai n {\n        jika i % 2 == 0 { hasilkan i }\n    }\n}\ntulis genap(10)\nx = kosong\njika x adalah kosong { tulis \"kosong\" }"}};
+const EX={"Halo dunia": {"halo.pxy": "nama = \"Alkha\"\ntulis \"Halo {nama}!\"\ntulis \"2 + 3 =\", 2 + 3"}, "Fibonacci": {"fibonacci.pxy": "fungsi fib(n) {\n    jika n < 2 { kembali n }\n    kembali fib(n - 1) + fib(n - 2)\n}\nulang i = 0 sampai 10 {\n    tulis \"fib({i}) = {fib(i)}\"\n}"}, "Kalkulator (input)": {"kalkulator.pxy": "a = angka(masukan(\"Angka pertama: \"), 0)\nb = angka(masukan(\"Angka kedua : \"), 0)\ntulis \"Jumlah :\", a + b\ntulis \"Kali   :\", a * b\njika b != 0 { tulis \"Bagi   :\", (a / b).bulat(2) }"}, "Tebak angka": {"tebak.pxy": "rahasia = acak.antara(1, 10)\nselama benar {\n    t = angka(masukan(\"Tebak 1-10: \"), 0)\n    jika t == rahasia {\n        tulis \"Benar!\"\n        putus\n    }\n    tulis \"Terlalu kecil\" jika t < rahasia lain \"Terlalu besar\"\n}"}, "Kelas dan pewarisan": {"kelas.pxy": "kelas Hewan {\n    fungsi bangun(nama) { ini.nama = nama }\n    fungsi suara() { kembali \"...\" }\n    fungsi sapa() { kembali \"{ini.nama} berkata {ini.suara()}\" }\n}\n\nkelas Kucing turunan Hewan {\n    fungsi suara() { kembali \"meong\" }\n}\n\ntulis Hewan(\"Budi\").sapa()\ntulis Kucing(\"Tom\").sapa()"}, "Fungsi kecil dan comprehension": {"comprehension.pxy": "angka = [1, 2, 3, 4, 5, 6]\ntulis [x * x untuk x dalam angka jika x % 2 == 0]\ntulis angka.petakan(x => x * 10)\ntulis urutkan_dengan([\"ccc\", \"a\", \"bb\"], s => s.panjang())\ntulis {x: x * x untuk x dalam [1, 2, 3]}\ntulis himpunan([1, 2, 2, 3])"}, "Modul bawaan": {"modul.pxy": "data = [4, 8, 15, 16, 23, 42]\ntulis \"rata-rata:\", statistik.rata(data)\ntulis \"median  :\", statistik.median(data)\ntulis \"akar 144:\", matematika.akar(144)\ntulis json.teks({nama: \"Alkha\", hobi: [\"kode\", \"musik\"]})\ntulis regex.semua(\"[0-9]+\", \"ada 12 apel dan 7 jeruk\")\ntulis koleksi.paling_umum(\"mississippi\", 2)"}, "Banyak berkas (ambil)": {"utama.pxy": "ambil \"alat\"\ntulis kali_dua(21)\ntulis sapa(\"Alkha\")", "alat.pxy": "fungsi kali_dua(n) {\n    kembali n * 2\n}\nfungsi sapa(nama) {\n    kembali \"Halo, {nama}!\"\n}"}, "Penanganan error": {"error.pxy": "fungsi bagi(a, b) {\n    pastikan b != 0, \"pembagi tidak boleh nol\"\n    kembali a / b\n}\ncoba {\n    tulis bagi(10, 2)\n    tulis bagi(1, 0)\n} tangkap e {\n    tulis \"Error:\", e\n} akhirnya {\n    tulis \"selesai\"\n}"}, "Fitur 4.5": {"fitur45.pxy": "# Plexity 4.5: ke_teks, statis fungsi, walrus, dan saran salah ketik\nkelas Titik {\n    fungsi bangun(x, y) {\n        ini.x = x\n        ini.y = y\n    }\n    fungsi ke_teks() { kembali \"({ini.x}, {ini.y})\" }\n    statis fungsi asal() { kembali Titik(0, 0) }\n}\ntulis Titik(3, 4), Titik.asal()\n\ndata = [4, 8, 15, 16, 23, 42]\njika (n := data.panjang()) > 5 {\n    tulis \"datanya {n} buah\"\n}\n\n# hapus tanda # di bawah lalu jalankan untuk melihat saran perbaikan\n# tulis dta\n"}, "Fitur 4.4": {"fitur44.pxy": "# Plexity 4.5: closure, dekorator, **kwargs, format, operator baru\nfungsi catat(f) {\n    fungsi bungkus(*args) {\n        hasil = f(*args)\n        tulis \"dipanggil {args} -> {hasil}\"\n        kembali hasil\n    }\n    kembali bungkus\n}\n\n@catat\nfungsi tambah(a, b) { kembali a + b }\ntambah(2, 3)\n\nfungsi profil(nama, **info) { tulis nama, info }\nprofil(\"Ani\", umur=17, kota=\"Rembang\")\n\nharga = 1234567.891\ntulis \"Rp{harga:,.2f}\", 5 & 3, 1 << 4, 3 tidak dalam [1, 2]\ntulis {1, 2, 3} | {3, 4}\nalamat = kosong\ntulis alamat ?? \"belum diisi\"\n"}, "Fitur 4.2": {"fitur42.pxy": "a = [0, 1, 2, 3, 4, 5, 6]\ntulis a[::2], a[::-1]\ntulis [*a[:2], 99]\ntulis {**{x: 1}, y: 2}\nsurat = \"\"\"Baris satu\nBaris dua\"\"\"\ntulis surat\nfungsi genap(n) {\n    ulang i = 0 sampai n {\n        jika i % 2 == 0 { hasilkan i }\n    }\n}\ntulis genap(10)\nx = kosong\njika x adalah kosong { tulis \"kosong\" }"}};
 const STORE="plexity-online-v2";
 const P={menu:"M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z",edit:"M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z",play:"M8 5v14l11-7z",stop:"M6 6h12v12H6z",more:"M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z",search:"M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z",undo:"M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z",redo:"M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z",up:"M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z",down:"M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z",left:"M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z",right:"M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z",save:"M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4zm-5 16a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm3-10H5V5h10v4z",tab:"M11.59 7.41 15.17 11H1v2h14.17l-3.58 3.59L13 18l6-6-6-6-1.41 1.41zM20 6v12h2V6h-2z",file:"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z",x:"M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z",close:"M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"};
 const ic=n=>'<svg viewBox="0 0 24 24"><path d="'+P[n]+'"/></svg>';

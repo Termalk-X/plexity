@@ -70,7 +70,7 @@ pre.code{margin:0;padding:12px 14px;background:#0b1324;color:#e2e8f0;border-radi
 <div id="nav"></div>
 <div class="wrap">
   <h1>Belajar Plexity</h1>
-  <p class="lead">Empat belas pelajaran singkat. Tulis kodenya, tekan <b>Periksa jawaban</b>, dan lihat langsung apakah programmu benar.</p>
+  <p class="lead">Lima belas pelajaran singkat. Tulis kodenya, tekan <b>Periksa jawaban</b>, dan lihat langsung apakah programmu benar.</p>
   <div class="bar" style="margin:14px 0 6px"><i id="prog"></i></div>
   <div style="color:var(--muted);font-size:13px" id="progtxt"></div>
   <div id="chips" style="display:flex;gap:6px;flex-wrap:wrap;margin:14px 0"></div>
@@ -98,7 +98,7 @@ pre.code{margin:0;padding:12px 14px;background:#0b1324;color:#e2e8f0;border-radi
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "4.4";
+const VERSION = "4.5";
 const MAX_DEPTH = 5000;
 const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'"};
 const KEYWORDS = new Set(Object.keys(KEYWORD_DOCS));
@@ -157,6 +157,7 @@ class Lexer {
         else if (src[this.i] === ".") { this.advance(); out.push(this.tok("OP", "?.", line, col)); }
         else throw new PlexityError("karakter '?' tidak dikenal. Gunakan '??' atau '?.'.", line);
       }
+      else if (c === ":" && src[this.i + 1] === "=") { const line = this.line, col = this.col; this.advance(); this.advance(); out.push(this.tok("OP", ":=", line, col)); }
       else if ("&|^~@".includes(c)) { out.push(this.tok("OP", c, this.line, this.col)); this.advance(); }
       else if ((c === "<" || c === ">") && src[this.i + 1] === c) {
         const line = this.line, col = this.col; this.advance(); this.advance(); out.push(this.tok("OP", c + c, line, col));
@@ -493,15 +494,16 @@ class Parser {
     if (this.isKw("turunan")) { this.advance(); parent = this.expectIdent("nama kelas induk"); }
     this.skipSep();
     this.expectOp("{", "kelas harus dibuka dengan '{'.");
-    const methods = [];
+    const methods = [], statics = [];
     this.skipSep();
     while (!this.isOp("}")) {
-      if (!this.isKw("fungsi")) throw new PlexityError("di dalam 'kelas' hanya boleh ada 'fungsi'.", this.current.line);
-      methods.push(this.functionStmt());
+      if (this.current.type === "IDENT" && this.current.value === "statis" && this.peek().type === "KEYWORD" && this.peek().value === "fungsi") { this.advance(); statics.push(this.functionStmt()); }
+      else if (!this.isKw("fungsi")) throw new PlexityError("di dalam 'kelas' hanya boleh ada 'fungsi' atau 'statis fungsi'.", this.current.line);
+      else methods.push(this.functionStmt());
       this.skipSep();
     }
     this.expectOp("}", "kelas belum ditutup dengan '}'.");
-    return { type: "Class", name, parent, methods, line };
+    return { type: "Class", name, parent, methods, statics, line };
   }
   dictComp(key, val, line) {
     this.advance();
@@ -689,7 +691,11 @@ class Parser {
     if (tok.type === "OP") {
       if (tok.value === "(") {
         this.advance(); this.skipSep();
-        const expr = this.expression();
+        let expr;
+        if (this.current.type === "IDENT" && this.peek().type === "OP" && this.peek().value === ":=") {
+          const nm = this.advance(); this.advance();
+          expr = { type: "Walrus", name: nm.value, value: this.expression(), line: nm.line };
+        } else expr = this.expression();
         this.skipSep();
         if (this.isOp(",")) {
           const items = [expr];
@@ -802,12 +808,33 @@ class Parser {
 }
 
 // ---------------- Runtime ----------------
+function lev(a, b) {
+  const m = a.length, n = b.length; let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+function didYou(name, list) {
+  const lower = String(name).toLowerCase(), maxd = lower.length <= 3 ? 1 : lower.length <= 7 ? 2 : 3;
+  let best = null, bd = 99;
+  for (const c of list) {
+    if (c === name || String(c).startsWith("__")) continue;
+    const d = lev(lower, String(c).toLowerCase());
+    if (d < bd) { bd = d; best = c; }
+  }
+  return best !== null && bd <= maxd ? " Maksudmu '" + best + "'?" : "";
+}
 class Environment {
   constructor(parent) { this.values = new Map(); this.parent = parent || null; }
   define(n, v) { this.values.set(n, v); }
   get(n, line) {
     for (let e = this; e; e = e.parent) if (e.values.has(n)) return e.values.get(n);
-    throw new PlexityError("variabel '" + n + "' belum dibuat.", line);
+    const names = [];
+    for (let e = this; e; e = e.parent) for (const k of e.values.keys()) names.push(k);
+    throw new PlexityError("variabel '" + n + "' belum dibuat." + didYou(n, names), line);
   }
   set(n, v) {
     for (let e = this; e; e = e.parent) if (e.values.has(n)) { e.values.set(n, v); return; }
@@ -1280,6 +1307,7 @@ class Interpreter {
   async ev_Lambda(e, env) {
     return { type: "Function", name: "<lambda>", params: e.params.map((p) => [p, null]), body: [{ type: "Return", value: e.body, line: e.line }], closure: env, line: e.line };
   }
+  async ev_Walrus(e, env) { const v = await this.evaluate(e.value, env); env.set(e.name, v); return v; }
   async ev_Format(e, env) { return formatValue(await this.evaluate(e.expr, env), e.spec, e.line); }
   async ex_Decorated(s, env) {
     await this.execute(s.fn, env);
@@ -1384,9 +1412,16 @@ class Interpreter {
     return this["ev_" + e.type](e, env);
   }
 
+  async show(v) {
+    if (v instanceof Map && v.has("ke_teks")) {
+      const f = v.get("ke_teks");
+      if (typeof f === "function") return toText(await f([]));
+    }
+    return toText(v);
+  }
   async ex_Print(s, env) {
     const parts = [];
-    for (const v of s.values) parts.push(toText(await this.evaluate(v, env)));
+    for (const v of s.values) parts.push(await this.show(await this.evaluate(v, env)));
     this.io.print(parts.join(" "));
   }
   async ex_ExprStmt(s, env) { await this.evaluate(s.expr, env); }
@@ -1519,6 +1554,8 @@ class Interpreter {
       return inst;
     };
     ctor.$class = cls; ctor.$kw = true;
+    ctor.$ns = {};
+    for (const m of (s.statics || [])) ctor.$ns[m.name] = Object.assign({}, m, { closure: env });
     env.define(s.name, ctor);
   }
   async ex_Throw(s, env) { throw new PlexityError(toText(await this.evaluate(s.value, env)), s.line); }
@@ -1557,7 +1594,7 @@ class Interpreter {
   // ----- ekspresi -----
   async ev_Interp(e, env) {
     const out = [];
-    for (const p of e.parts) out.push(typeof p === "string" ? p : toText(await this.evaluate(p, env)));
+    for (const p of e.parts) out.push(typeof p === "string" ? p : await this.show(await this.evaluate(p, env)));
     return out.join("");
   }
   async ev_ListLiteral(e, env) {
@@ -1815,7 +1852,7 @@ class Interpreter {
   async callMethod(target, name, args, line, env, hasParens, kw) {
     const kind = kindOf(target);
     if (typeof target === "function" && target.$ns) {
-      if (!has(target.$ns, name)) throw new PlexityError("modul tidak punya '" + name + "'.", line);
+      if (!has(target.$ns, name)) throw new PlexityError("modul tidak punya '" + name + "'." + didYou(name, Object.keys(target.$ns)), line);
       const mv = target.$ns[name];
       return hasParens ? this.callValue(mv, args, line, kw) : mv;
     }
@@ -1833,8 +1870,8 @@ class Interpreter {
     let f = null;
     try { f = env.get(name); } catch (_) { f = null; }
     if (f !== null && (typeof f === "function" || (f && f.type === "Function"))) return this.callValue(f, [target].concat(args), line, kw);
-    if (kind === "kamus" && !hasParens) throw new PlexityError("kunci '" + name + "' tidak ada di kamus.", line);
-    throw new PlexityError("tipe " + kind + " tidak punya metode '" + name + "'.", line);
+    if (kind === "kamus" && !hasParens) throw new PlexityError("kunci '" + name + "' tidak ada di kamus." + didYou(name, Array.from(target.keys()).filter((k) => typeof k === "string")), line);
+    throw new PlexityError("tipe " + kind + " tidak punya metode '" + name + "'." + didYou(name, Object.keys(this.methods[kind] || {}).concat(Object.keys(this.methods.any || {}))), line);
   }
 
   // ----- metode -----
@@ -2314,7 +2351,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){navigator.
 
 $("#nav").innerHTML=navHtml("belajar");
 
-const LESSONS=[{"judul": "Halo, dunia!", "teks": "<p>Setiap program Plexity dimulai dari <code>tulis</code>. Perintah ini mencetak nilai ke layar. Teks ditulis di antara tanda kutip.</p><pre class='code'>tulis \"Halo!\"\ntulis 2 + 3</pre>", "tugas": "Cetak tepat <code>Halo, dunia!</code>.", "starter": "# tulis programmu di sini\n", "tests": [{"out": "Halo, dunia!"}], "solusi": "tulis \"Halo, dunia!\""}, {"judul": "Variabel dan angka", "teks": "<p>Variabel dibuat dengan <code>=</code> tanpa deklarasi. Operator hitung: <code>+ - * / // % **</code>.</p><pre class='code'>lebar = 4\ntinggi = 3\ntulis lebar * tinggi</pre>", "tugas": "Variabel <code>lebar</code> dan <code>tinggi</code> sudah dibuat. Cetak luas persegi panjangnya.", "starter": "# lebar dan tinggi sudah ada\n", "tests": [{"pre": "lebar = 8; tinggi = 5; ", "out": "40"}, {"pre": "lebar = 3; tinggi = 3; ", "out": "9"}, {"pre": "lebar = 10; tinggi = 2; ", "out": "20"}], "solusi": "tulis lebar * tinggi"}, {"judul": "Teks dan interpolasi", "teks": "<p>Tulis ekspresi di dalam <code>{ }</code> untuk menyisipkannya ke teks.</p><pre class='code'>nama = \"Ani\"\ntulis \"Halo {nama}, 1 + 1 = {1 + 1}\"</pre>", "tugas": "Variabel <code>nama</code> dan <code>umur</code> sudah ada. Cetak <code>Halo Alkha, umurmu 17 tahun.</code> (dengan nilai variabelnya).", "starter": "# nama dan umur sudah ada\n", "tests": [{"pre": "nama = \"Alkha\"; umur = 17; ", "out": "Halo Alkha, umurmu 17 tahun."}, {"pre": "nama = \"Budi\"; umur = 20; ", "out": "Halo Budi, umurmu 20 tahun."}], "solusi": "tulis \"Halo {nama}, umurmu {umur} tahun.\""}, {"judul": "Percabangan jika", "teks": "<p><code>jika</code>, <code>lain jika</code>, dan <code>lain</code> memilih jalur program. Blok memakai kurung kurawal.</p><pre class='code'>jika x > 10 {\n    tulis \"besar\"\n} lain {\n    tulis \"kecil\"\n}</pre>", "tugas": "Variabel <code>nilai</code> sudah ada. Cetak <code>A</code> jika nilai 90 ke atas, <code>B</code> jika 80 ke atas, selain itu <code>C</code>.", "starter": "# nilai sudah ada\n", "tests": [{"pre": "nilai = 95; ", "out": "A"}, {"pre": "nilai = 85; ", "out": "B"}, {"pre": "nilai = 70; ", "out": "C"}, {"pre": "nilai = 80; ", "out": "B"}, {"pre": "nilai = 90; ", "out": "A"}], "solusi": "jika nilai >= 90 {\n    tulis \"A\"\n} lain jika nilai >= 80 {\n    tulis \"B\"\n} lain {\n    tulis \"C\"\n}"}, {"judul": "Perulangan", "teks": "<p><code>ulang i = 1 sampai 5 { }</code> menghitung dari 1 sampai 5. <code>selama kondisi { }</code> mengulang selama kondisi benar.</p><pre class='code'>jumlah = 0\nulang i = 1 sampai 3 {\n    jumlah += i\n}\ntulis jumlah</pre>", "tugas": "Variabel <code>n</code> sudah ada. Cetak jumlah semua bilangan dari 1 sampai <code>n</code>.", "starter": "# n sudah ada\n", "tests": [{"pre": "n = 10; ", "out": "55"}, {"pre": "n = 3; ", "out": "6"}, {"pre": "n = 100; ", "out": "5050"}], "solusi": "jumlah = 0\nulang i = 1 sampai n {\n    jumlah += i\n}\ntulis jumlah"}, {"judul": "Daftar", "teks": "<p>Daftar ditulis dengan <code>[ ]</code>, indeks mulai dari 0. <code>untuk x dalam daftar { }</code> menelusuri isinya. Metode berguna: <code>jumlah()</code>, <code>maks()</code>, <code>min()</code>, <code>panjang()</code>.</p><pre class='code'>buah = [\"apel\", \"jeruk\"]\nbuah.dorong(\"mangga\")\ntulis buah[0], buah.panjang()</pre>", "tugas": "Daftar <code>angka</code> sudah ada. Cetak jumlahnya dan nilai terbesarnya dalam satu baris, dipisah spasi.", "starter": "# angka sudah ada\n", "tests": [{"pre": "angka = [3, 1, 4, 1, 5]; ", "out": "14 5"}, {"pre": "angka = [10, 20]; ", "out": "30 20"}, {"pre": "angka = [7]; ", "out": "7 7"}], "solusi": "tulis angka.jumlah(), angka.maks()"}, {"judul": "Fungsi", "teks": "<p>Fungsi dibuat dengan <code>fungsi</code> dan mengembalikan nilai dengan <code>kembali</code>.</p><pre class='code'>fungsi sapa(nama = \"dunia\") {\n    kembali \"Halo {nama}!\"\n}\ntulis sapa(\"Ani\")</pre>", "tugas": "Buat fungsi <code>kuadrat(n)</code> yang mengembalikan n dikali n.", "starter": "fungsi kuadrat(n) {\n    # lengkapi\n}\n", "tests": [{"post": "tulis kuadrat(7)", "out": "49"}, {"post": "tulis kuadrat(-3), kuadrat(0)", "out": "9 0"}], "solusi": "fungsi kuadrat(n) {\n    kembali n * n\n}"}, {"judul": "Kamus", "teks": "<p>Kamus menyimpan pasangan kunci dan nilai: <code>{nama: \"Ani\", umur: 17}</code>. Akses dengan <code>data.nama</code> atau <code>data[\"nama\"]</code>.</p><pre class='code'>orang = {nama: \"Ani\", umur: 17}\norang.kota = \"Rembang\"\ntulis orang.kunci()</pre>", "tugas": "Kamus <code>siswa</code> (berisi <code>nama</code> dan daftar <code>nilai</code>) sudah ada. Cetak <code>Ani rata-rata 90</code> memakai nama dan rata-rata nilainya.", "starter": "# siswa sudah ada\n", "tests": [{"pre": "siswa = {nama: \"Ani\", nilai: [80, 90, 100]}; ", "out": "Ani rata-rata 90"}, {"pre": "siswa = {nama: \"Budi\", nilai: [70, 80]}; ", "out": "Budi rata-rata 75"}], "solusi": "tulis \"{siswa.nama} rata-rata {siswa.nilai.rata()}\""}, {"judul": "Fungsi kecil dan comprehension", "teks": "<p>Fungsi kecil: <code>x => x * 2</code>. Comprehension membuat daftar baru dalam satu baris.</p><pre class='code'>a = [1, 2, 3, 4]\ntulis [x * 10 untuk x dalam a jika x > 2]\ntulis a.petakan(x => x + 1)</pre>", "tugas": "Daftar <code>angka</code> sudah ada. Cetak daftar kuadrat dari angka-angka yang genap saja.", "starter": "# angka sudah ada\n", "tests": [{"pre": "angka = [1, 2, 3, 4, 5, 6]; ", "out": "[4, 16, 36]"}, {"pre": "angka = [2, 3, 4]; ", "out": "[4, 16]"}], "solusi": "tulis [x * x untuk x dalam angka jika x % 2 == 0]"}, {"judul": "Kelas", "teks": "<p>Kelas mengelompokkan data dan fungsi. <code>bangun</code> dipanggil saat objek dibuat, <code>ini</code> menunjuk ke objek itu.</p><pre class='code'>kelas Hewan {\n    fungsi bangun(nama) { ini.nama = nama }\n    fungsi sapa() { kembali \"Aku {ini.nama}\" }\n}\ntulis Hewan(\"Kuro\").sapa()</pre>", "tugas": "Buat kelas <code>Akun</code>: <code>bangun(saldo = 0)</code>, <code>setor(n)</code> menambah saldo, dan <code>tarik(n)</code> mengurangi saldo atau memanggil <code>lempar \"saldo tidak cukup\"</code> jika saldo kurang.", "starter": "kelas Akun {\n    # lengkapi\n}\n", "tests": [{"post": "a = Akun(100); a.setor(50); tulis a.saldo", "out": "150"}, {"post": "a = Akun(); a.setor(20); a.tarik(5); tulis a.saldo", "out": "15"}, {"post": "coba { Akun(10).tarik(50) } tangkap e { tulis e }", "out": "saldo tidak cukup"}], "solusi": "kelas Akun {\n    fungsi bangun(saldo = 0) { ini.saldo = saldo }\n    fungsi setor(n) { ini.saldo += n }\n    fungsi tarik(n) {\n        jika n > ini.saldo { lempar \"saldo tidak cukup\" }\n        ini.saldo -= n\n    }\n}"}, {"judul": "Menangani error", "teks": "<p><code>coba { } tangkap e { }</code> menangkap error, dan <code>lempar</code> membuat error sendiri.</p><pre class='code'>coba {\n    tulis 10 / 0\n} tangkap e {\n    tulis \"Error:\", e\n}</pre>", "tugas": "Buat fungsi <code>bagi_aman(a, b)</code> yang mengembalikan a dibagi b, atau teks <code>tidak bisa dibagi nol</code> jika b bernilai 0.", "starter": "fungsi bagi_aman(a, b) {\n    # lengkapi\n}\n", "tests": [{"post": "tulis bagi_aman(10, 2)", "out": "5"}, {"post": "tulis bagi_aman(1, 0)", "out": "tidak bisa dibagi nol"}], "solusi": "fungsi bagi_aman(a, b) {\n    jika b == 0 { kembali \"tidak bisa dibagi nol\" }\n    kembali a / b\n}"}, {"judul": "Modul bawaan", "teks": "<p>Modul seperti <code>matematika</code>, <code>statistik</code>, <code>acak</code>, dan <code>json</code> langsung tersedia.</p><pre class='code'>tulis matematika.akar(144)\ntulis statistik.rata([2, 4, 6])</pre>", "tugas": "Daftar <code>data</code> sudah ada. Cetak median lalu rata-ratanya dalam satu baris, memakai modul <code>statistik</code>.", "starter": "# data sudah ada\n", "tests": [{"pre": "data = [4, 8, 15, 16, 23, 42]; ", "out": "15.5 18"}, {"pre": "data = [1, 2, 3]; ", "out": "2 2"}], "solusi": "tulis statistik.median(data), statistik.rata(data)"}, {"judul": "Format teks", "teks": "<p>Tambahkan <code>:spesifikasi</code> di dalam <code>{ }</code> untuk mengatur tampilan: <code>.2f</code> dua desimal, <code>,</code> pemisah ribuan, <code>05d</code> lebar dengan nol, <code>&gt;8</code> rata kanan.</p><pre class='code'>x = 3.14159\ntulis \"{x:.2f}\"\ntulis \"[{7:03d}] [{1500:,}]\"</pre>", "tugas": "Variabel <code>harga</code> sudah ada. Cetak <code>Rp1,234,567.89</code> (awalan Rp, pemisah ribuan koma, dua desimal).", "starter": "# harga sudah ada\n", "tests": [{"pre": "harga = 1234567.891; ", "out": "Rp1,234,567.89"}, {"pre": "harga = 999.5; ", "out": "Rp999.50"}, {"pre": "harga = 1000; ", "out": "Rp1,000.00"}], "solusi": "tulis \"Rp{harga:,.2f}\""}, {"judul": "Closure", "teks": "<p>Fungsi di dalam fungsi mengingat variabel di sekitarnya, bahkan setelah fungsi luar selesai. Itu disebut closure.</p><pre class='code'>fungsi pembuat(x) {\n    fungsi tambah(y) { kembali x + y }\n    kembali tambah\n}\nlima = pembuat(5)\ntulis lima(3)</pre>", "tugas": "Buat fungsi <code>penghitung()</code> yang mengembalikan sebuah fungsi. Setiap kali fungsi itu dipanggil, ia mengembalikan angka berikutnya mulai dari 1. Tiap <code>penghitung()</code> punya hitungannya sendiri.", "starter": "fungsi penghitung() {\n    # lengkapi\n}\n", "tests": [{"post": "c = penghitung(); c(); c(); tulis c()", "out": "3"}, {"post": "a = penghitung(); b = penghitung(); a(); a(); tulis b()", "out": "1"}], "solusi": "fungsi penghitung() {\n    n = 0\n    fungsi tambah() {\n        n += 1\n        kembali n\n    }\n    kembali tambah\n}"}];
+const LESSONS=[{"judul": "Halo, dunia!", "teks": "<p>Setiap program Plexity dimulai dari <code>tulis</code>. Perintah ini mencetak nilai ke layar. Teks ditulis di antara tanda kutip.</p><pre class='code'>tulis \"Halo!\"\ntulis 2 + 3</pre>", "tugas": "Cetak tepat <code>Halo, dunia!</code>.", "starter": "# tulis programmu di sini\n", "tests": [{"out": "Halo, dunia!"}], "solusi": "tulis \"Halo, dunia!\""}, {"judul": "Variabel dan angka", "teks": "<p>Variabel dibuat dengan <code>=</code> tanpa deklarasi. Operator hitung: <code>+ - * / // % **</code>.</p><pre class='code'>lebar = 4\ntinggi = 3\ntulis lebar * tinggi</pre>", "tugas": "Variabel <code>lebar</code> dan <code>tinggi</code> sudah dibuat. Cetak luas persegi panjangnya.", "starter": "# lebar dan tinggi sudah ada\n", "tests": [{"pre": "lebar = 8; tinggi = 5; ", "out": "40"}, {"pre": "lebar = 3; tinggi = 3; ", "out": "9"}, {"pre": "lebar = 10; tinggi = 2; ", "out": "20"}], "solusi": "tulis lebar * tinggi"}, {"judul": "Teks dan interpolasi", "teks": "<p>Tulis ekspresi di dalam <code>{ }</code> untuk menyisipkannya ke teks.</p><pre class='code'>nama = \"Ani\"\ntulis \"Halo {nama}, 1 + 1 = {1 + 1}\"</pre>", "tugas": "Variabel <code>nama</code> dan <code>umur</code> sudah ada. Cetak <code>Halo Alkha, umurmu 17 tahun.</code> (dengan nilai variabelnya).", "starter": "# nama dan umur sudah ada\n", "tests": [{"pre": "nama = \"Alkha\"; umur = 17; ", "out": "Halo Alkha, umurmu 17 tahun."}, {"pre": "nama = \"Budi\"; umur = 20; ", "out": "Halo Budi, umurmu 20 tahun."}], "solusi": "tulis \"Halo {nama}, umurmu {umur} tahun.\""}, {"judul": "Percabangan jika", "teks": "<p><code>jika</code>, <code>lain jika</code>, dan <code>lain</code> memilih jalur program. Blok memakai kurung kurawal.</p><pre class='code'>jika x > 10 {\n    tulis \"besar\"\n} lain {\n    tulis \"kecil\"\n}</pre>", "tugas": "Variabel <code>nilai</code> sudah ada. Cetak <code>A</code> jika nilai 90 ke atas, <code>B</code> jika 80 ke atas, selain itu <code>C</code>.", "starter": "# nilai sudah ada\n", "tests": [{"pre": "nilai = 95; ", "out": "A"}, {"pre": "nilai = 85; ", "out": "B"}, {"pre": "nilai = 70; ", "out": "C"}, {"pre": "nilai = 80; ", "out": "B"}, {"pre": "nilai = 90; ", "out": "A"}], "solusi": "jika nilai >= 90 {\n    tulis \"A\"\n} lain jika nilai >= 80 {\n    tulis \"B\"\n} lain {\n    tulis \"C\"\n}"}, {"judul": "Perulangan", "teks": "<p><code>ulang i = 1 sampai 5 { }</code> menghitung dari 1 sampai 5. <code>selama kondisi { }</code> mengulang selama kondisi benar.</p><pre class='code'>jumlah = 0\nulang i = 1 sampai 3 {\n    jumlah += i\n}\ntulis jumlah</pre>", "tugas": "Variabel <code>n</code> sudah ada. Cetak jumlah semua bilangan dari 1 sampai <code>n</code>.", "starter": "# n sudah ada\n", "tests": [{"pre": "n = 10; ", "out": "55"}, {"pre": "n = 3; ", "out": "6"}, {"pre": "n = 100; ", "out": "5050"}], "solusi": "jumlah = 0\nulang i = 1 sampai n {\n    jumlah += i\n}\ntulis jumlah"}, {"judul": "Daftar", "teks": "<p>Daftar ditulis dengan <code>[ ]</code>, indeks mulai dari 0. <code>untuk x dalam daftar { }</code> menelusuri isinya. Metode berguna: <code>jumlah()</code>, <code>maks()</code>, <code>min()</code>, <code>panjang()</code>.</p><pre class='code'>buah = [\"apel\", \"jeruk\"]\nbuah.dorong(\"mangga\")\ntulis buah[0], buah.panjang()</pre>", "tugas": "Daftar <code>angka</code> sudah ada. Cetak jumlahnya dan nilai terbesarnya dalam satu baris, dipisah spasi.", "starter": "# angka sudah ada\n", "tests": [{"pre": "angka = [3, 1, 4, 1, 5]; ", "out": "14 5"}, {"pre": "angka = [10, 20]; ", "out": "30 20"}, {"pre": "angka = [7]; ", "out": "7 7"}], "solusi": "tulis angka.jumlah(), angka.maks()"}, {"judul": "Fungsi", "teks": "<p>Fungsi dibuat dengan <code>fungsi</code> dan mengembalikan nilai dengan <code>kembali</code>.</p><pre class='code'>fungsi sapa(nama = \"dunia\") {\n    kembali \"Halo {nama}!\"\n}\ntulis sapa(\"Ani\")</pre>", "tugas": "Buat fungsi <code>kuadrat(n)</code> yang mengembalikan n dikali n.", "starter": "fungsi kuadrat(n) {\n    # lengkapi\n}\n", "tests": [{"post": "tulis kuadrat(7)", "out": "49"}, {"post": "tulis kuadrat(-3), kuadrat(0)", "out": "9 0"}], "solusi": "fungsi kuadrat(n) {\n    kembali n * n\n}"}, {"judul": "Kamus", "teks": "<p>Kamus menyimpan pasangan kunci dan nilai: <code>{nama: \"Ani\", umur: 17}</code>. Akses dengan <code>data.nama</code> atau <code>data[\"nama\"]</code>.</p><pre class='code'>orang = {nama: \"Ani\", umur: 17}\norang.kota = \"Rembang\"\ntulis orang.kunci()</pre>", "tugas": "Kamus <code>siswa</code> (berisi <code>nama</code> dan daftar <code>nilai</code>) sudah ada. Cetak <code>Ani rata-rata 90</code> memakai nama dan rata-rata nilainya.", "starter": "# siswa sudah ada\n", "tests": [{"pre": "siswa = {nama: \"Ani\", nilai: [80, 90, 100]}; ", "out": "Ani rata-rata 90"}, {"pre": "siswa = {nama: \"Budi\", nilai: [70, 80]}; ", "out": "Budi rata-rata 75"}], "solusi": "tulis \"{siswa.nama} rata-rata {siswa.nilai.rata()}\""}, {"judul": "Fungsi kecil dan comprehension", "teks": "<p>Fungsi kecil: <code>x => x * 2</code>. Comprehension membuat daftar baru dalam satu baris.</p><pre class='code'>a = [1, 2, 3, 4]\ntulis [x * 10 untuk x dalam a jika x > 2]\ntulis a.petakan(x => x + 1)</pre>", "tugas": "Daftar <code>angka</code> sudah ada. Cetak daftar kuadrat dari angka-angka yang genap saja.", "starter": "# angka sudah ada\n", "tests": [{"pre": "angka = [1, 2, 3, 4, 5, 6]; ", "out": "[4, 16, 36]"}, {"pre": "angka = [2, 3, 4]; ", "out": "[4, 16]"}], "solusi": "tulis [x * x untuk x dalam angka jika x % 2 == 0]"}, {"judul": "Kelas", "teks": "<p>Kelas mengelompokkan data dan fungsi. <code>bangun</code> dipanggil saat objek dibuat, <code>ini</code> menunjuk ke objek itu.</p><pre class='code'>kelas Hewan {\n    fungsi bangun(nama) { ini.nama = nama }\n    fungsi sapa() { kembali \"Aku {ini.nama}\" }\n}\ntulis Hewan(\"Kuro\").sapa()</pre>", "tugas": "Buat kelas <code>Akun</code>: <code>bangun(saldo = 0)</code>, <code>setor(n)</code> menambah saldo, dan <code>tarik(n)</code> mengurangi saldo atau memanggil <code>lempar \"saldo tidak cukup\"</code> jika saldo kurang.", "starter": "kelas Akun {\n    # lengkapi\n}\n", "tests": [{"post": "a = Akun(100); a.setor(50); tulis a.saldo", "out": "150"}, {"post": "a = Akun(); a.setor(20); a.tarik(5); tulis a.saldo", "out": "15"}, {"post": "coba { Akun(10).tarik(50) } tangkap e { tulis e }", "out": "saldo tidak cukup"}], "solusi": "kelas Akun {\n    fungsi bangun(saldo = 0) { ini.saldo = saldo }\n    fungsi setor(n) { ini.saldo += n }\n    fungsi tarik(n) {\n        jika n > ini.saldo { lempar \"saldo tidak cukup\" }\n        ini.saldo -= n\n    }\n}"}, {"judul": "Menangani error", "teks": "<p><code>coba { } tangkap e { }</code> menangkap error, dan <code>lempar</code> membuat error sendiri.</p><pre class='code'>coba {\n    tulis 10 / 0\n} tangkap e {\n    tulis \"Error:\", e\n}</pre>", "tugas": "Buat fungsi <code>bagi_aman(a, b)</code> yang mengembalikan a dibagi b, atau teks <code>tidak bisa dibagi nol</code> jika b bernilai 0.", "starter": "fungsi bagi_aman(a, b) {\n    # lengkapi\n}\n", "tests": [{"post": "tulis bagi_aman(10, 2)", "out": "5"}, {"post": "tulis bagi_aman(1, 0)", "out": "tidak bisa dibagi nol"}], "solusi": "fungsi bagi_aman(a, b) {\n    jika b == 0 { kembali \"tidak bisa dibagi nol\" }\n    kembali a / b\n}"}, {"judul": "Modul bawaan", "teks": "<p>Modul seperti <code>matematika</code>, <code>statistik</code>, <code>acak</code>, dan <code>json</code> langsung tersedia.</p><pre class='code'>tulis matematika.akar(144)\ntulis statistik.rata([2, 4, 6])</pre>", "tugas": "Daftar <code>data</code> sudah ada. Cetak median lalu rata-ratanya dalam satu baris, memakai modul <code>statistik</code>.", "starter": "# data sudah ada\n", "tests": [{"pre": "data = [4, 8, 15, 16, 23, 42]; ", "out": "15.5 18"}, {"pre": "data = [1, 2, 3]; ", "out": "2 2"}], "solusi": "tulis statistik.median(data), statistik.rata(data)"}, {"judul": "Format teks", "teks": "<p>Tambahkan <code>:spesifikasi</code> di dalam <code>{ }</code> untuk mengatur tampilan: <code>.2f</code> dua desimal, <code>,</code> pemisah ribuan, <code>05d</code> lebar dengan nol, <code>&gt;8</code> rata kanan.</p><pre class='code'>x = 3.14159\ntulis \"{x:.2f}\"\ntulis \"[{7:03d}] [{1500:,}]\"</pre>", "tugas": "Variabel <code>harga</code> sudah ada. Cetak <code>Rp1,234,567.89</code> (awalan Rp, pemisah ribuan koma, dua desimal).", "starter": "# harga sudah ada\n", "tests": [{"pre": "harga = 1234567.891; ", "out": "Rp1,234,567.89"}, {"pre": "harga = 999.5; ", "out": "Rp999.50"}, {"pre": "harga = 1000; ", "out": "Rp1,000.00"}], "solusi": "tulis \"Rp{harga:,.2f}\""}, {"judul": "Closure", "teks": "<p>Fungsi di dalam fungsi mengingat variabel di sekitarnya, bahkan setelah fungsi luar selesai. Itu disebut closure.</p><pre class='code'>fungsi pembuat(x) {\n    fungsi tambah(y) { kembali x + y }\n    kembali tambah\n}\nlima = pembuat(5)\ntulis lima(3)</pre>", "tugas": "Buat fungsi <code>penghitung()</code> yang mengembalikan sebuah fungsi. Setiap kali fungsi itu dipanggil, ia mengembalikan angka berikutnya mulai dari 1. Tiap <code>penghitung()</code> punya hitungannya sendiri.", "starter": "fungsi penghitung() {\n    # lengkapi\n}\n", "tests": [{"post": "c = penghitung(); c(); c(); tulis c()", "out": "3"}, {"post": "a = penghitung(); b = penghitung(); a(); a(); tulis b()", "out": "1"}], "solusi": "fungsi penghitung() {\n    n = 0\n    fungsi tambah() {\n        n += 1\n        kembali n\n    }\n    kembali tambah\n}"}, {"judul": "Kelas lanjutan", "teks": "<p>Metode <code>ke_teks</code> menentukan bagaimana objek tampil saat dicetak. <code>statis fungsi</code> membuat fungsi milik kelas itu sendiri, dipanggil lewat nama kelas tanpa membuat objek.</p><pre class='code'>kelas Hewan {\n    fungsi bangun(nama) { ini.nama = nama }\n    fungsi ke_teks() { kembali \"Hewan {ini.nama}\" }\n    statis fungsi kucing() { kembali Hewan(\"Kuro\") }\n}\ntulis Hewan.kucing()</pre>", "tugas": "Buat kelas <code>Titik</code> dengan <code>bangun(x, y)</code>, metode <code>ke_teks</code> yang mengembalikan teks seperti <code>(1, 2)</code>, dan <code>statis fungsi asal()</code> yang mengembalikan <code>Titik(0, 0)</code>.", "starter": "kelas Titik {\n    # lengkapi\n}\n", "tests": [{"post": "tulis Titik(1, 2)", "out": "(1, 2)"}, {"post": "tulis Titik.asal()", "out": "(0, 0)"}, {"post": "t = Titik(5, -3); tulis \"titik {t}\"", "out": "titik (5, -3)"}], "solusi": "kelas Titik {\n    fungsi bangun(x, y) {\n        ini.x = x\n        ini.y = y\n    }\n    fungsi ke_teks() { kembali \"({ini.x}, {ini.y})\" }\n    statis fungsi asal() { kembali Titik(0, 0) }\n}"}];
 const KEY="plexity-belajar-v1";
 let st;try{st=JSON.parse(localStorage.getItem(KEY)||"null");}catch(_){st=null;}
 if(!st)st={done:{},code:{},cur:0};

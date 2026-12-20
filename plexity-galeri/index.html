@@ -80,7 +80,7 @@ pre.code{margin:0;padding:12px 14px;background:#0b1324;color:#e2e8f0;border-radi
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "4.4";
+const VERSION = "4.5";
 const MAX_DEPTH = 5000;
 const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'"};
 const KEYWORDS = new Set(Object.keys(KEYWORD_DOCS));
@@ -139,6 +139,7 @@ class Lexer {
         else if (src[this.i] === ".") { this.advance(); out.push(this.tok("OP", "?.", line, col)); }
         else throw new PlexityError("karakter '?' tidak dikenal. Gunakan '??' atau '?.'.", line);
       }
+      else if (c === ":" && src[this.i + 1] === "=") { const line = this.line, col = this.col; this.advance(); this.advance(); out.push(this.tok("OP", ":=", line, col)); }
       else if ("&|^~@".includes(c)) { out.push(this.tok("OP", c, this.line, this.col)); this.advance(); }
       else if ((c === "<" || c === ">") && src[this.i + 1] === c) {
         const line = this.line, col = this.col; this.advance(); this.advance(); out.push(this.tok("OP", c + c, line, col));
@@ -475,15 +476,16 @@ class Parser {
     if (this.isKw("turunan")) { this.advance(); parent = this.expectIdent("nama kelas induk"); }
     this.skipSep();
     this.expectOp("{", "kelas harus dibuka dengan '{'.");
-    const methods = [];
+    const methods = [], statics = [];
     this.skipSep();
     while (!this.isOp("}")) {
-      if (!this.isKw("fungsi")) throw new PlexityError("di dalam 'kelas' hanya boleh ada 'fungsi'.", this.current.line);
-      methods.push(this.functionStmt());
+      if (this.current.type === "IDENT" && this.current.value === "statis" && this.peek().type === "KEYWORD" && this.peek().value === "fungsi") { this.advance(); statics.push(this.functionStmt()); }
+      else if (!this.isKw("fungsi")) throw new PlexityError("di dalam 'kelas' hanya boleh ada 'fungsi' atau 'statis fungsi'.", this.current.line);
+      else methods.push(this.functionStmt());
       this.skipSep();
     }
     this.expectOp("}", "kelas belum ditutup dengan '}'.");
-    return { type: "Class", name, parent, methods, line };
+    return { type: "Class", name, parent, methods, statics, line };
   }
   dictComp(key, val, line) {
     this.advance();
@@ -671,7 +673,11 @@ class Parser {
     if (tok.type === "OP") {
       if (tok.value === "(") {
         this.advance(); this.skipSep();
-        const expr = this.expression();
+        let expr;
+        if (this.current.type === "IDENT" && this.peek().type === "OP" && this.peek().value === ":=") {
+          const nm = this.advance(); this.advance();
+          expr = { type: "Walrus", name: nm.value, value: this.expression(), line: nm.line };
+        } else expr = this.expression();
         this.skipSep();
         if (this.isOp(",")) {
           const items = [expr];
@@ -784,12 +790,33 @@ class Parser {
 }
 
 // ---------------- Runtime ----------------
+function lev(a, b) {
+  const m = a.length, n = b.length; let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+function didYou(name, list) {
+  const lower = String(name).toLowerCase(), maxd = lower.length <= 3 ? 1 : lower.length <= 7 ? 2 : 3;
+  let best = null, bd = 99;
+  for (const c of list) {
+    if (c === name || String(c).startsWith("__")) continue;
+    const d = lev(lower, String(c).toLowerCase());
+    if (d < bd) { bd = d; best = c; }
+  }
+  return best !== null && bd <= maxd ? " Maksudmu '" + best + "'?" : "";
+}
 class Environment {
   constructor(parent) { this.values = new Map(); this.parent = parent || null; }
   define(n, v) { this.values.set(n, v); }
   get(n, line) {
     for (let e = this; e; e = e.parent) if (e.values.has(n)) return e.values.get(n);
-    throw new PlexityError("variabel '" + n + "' belum dibuat.", line);
+    const names = [];
+    for (let e = this; e; e = e.parent) for (const k of e.values.keys()) names.push(k);
+    throw new PlexityError("variabel '" + n + "' belum dibuat." + didYou(n, names), line);
   }
   set(n, v) {
     for (let e = this; e; e = e.parent) if (e.values.has(n)) { e.values.set(n, v); return; }
@@ -1262,6 +1289,7 @@ class Interpreter {
   async ev_Lambda(e, env) {
     return { type: "Function", name: "<lambda>", params: e.params.map((p) => [p, null]), body: [{ type: "Return", value: e.body, line: e.line }], closure: env, line: e.line };
   }
+  async ev_Walrus(e, env) { const v = await this.evaluate(e.value, env); env.set(e.name, v); return v; }
   async ev_Format(e, env) { return formatValue(await this.evaluate(e.expr, env), e.spec, e.line); }
   async ex_Decorated(s, env) {
     await this.execute(s.fn, env);
@@ -1366,9 +1394,16 @@ class Interpreter {
     return this["ev_" + e.type](e, env);
   }
 
+  async show(v) {
+    if (v instanceof Map && v.has("ke_teks")) {
+      const f = v.get("ke_teks");
+      if (typeof f === "function") return toText(await f([]));
+    }
+    return toText(v);
+  }
   async ex_Print(s, env) {
     const parts = [];
-    for (const v of s.values) parts.push(toText(await this.evaluate(v, env)));
+    for (const v of s.values) parts.push(await this.show(await this.evaluate(v, env)));
     this.io.print(parts.join(" "));
   }
   async ex_ExprStmt(s, env) { await this.evaluate(s.expr, env); }
@@ -1501,6 +1536,8 @@ class Interpreter {
       return inst;
     };
     ctor.$class = cls; ctor.$kw = true;
+    ctor.$ns = {};
+    for (const m of (s.statics || [])) ctor.$ns[m.name] = Object.assign({}, m, { closure: env });
     env.define(s.name, ctor);
   }
   async ex_Throw(s, env) { throw new PlexityError(toText(await this.evaluate(s.value, env)), s.line); }
@@ -1539,7 +1576,7 @@ class Interpreter {
   // ----- ekspresi -----
   async ev_Interp(e, env) {
     const out = [];
-    for (const p of e.parts) out.push(typeof p === "string" ? p : toText(await this.evaluate(p, env)));
+    for (const p of e.parts) out.push(typeof p === "string" ? p : await this.show(await this.evaluate(p, env)));
     return out.join("");
   }
   async ev_ListLiteral(e, env) {
@@ -1797,7 +1834,7 @@ class Interpreter {
   async callMethod(target, name, args, line, env, hasParens, kw) {
     const kind = kindOf(target);
     if (typeof target === "function" && target.$ns) {
-      if (!has(target.$ns, name)) throw new PlexityError("modul tidak punya '" + name + "'.", line);
+      if (!has(target.$ns, name)) throw new PlexityError("modul tidak punya '" + name + "'." + didYou(name, Object.keys(target.$ns)), line);
       const mv = target.$ns[name];
       return hasParens ? this.callValue(mv, args, line, kw) : mv;
     }
@@ -1815,8 +1852,8 @@ class Interpreter {
     let f = null;
     try { f = env.get(name); } catch (_) { f = null; }
     if (f !== null && (typeof f === "function" || (f && f.type === "Function"))) return this.callValue(f, [target].concat(args), line, kw);
-    if (kind === "kamus" && !hasParens) throw new PlexityError("kunci '" + name + "' tidak ada di kamus.", line);
-    throw new PlexityError("tipe " + kind + " tidak punya metode '" + name + "'.", line);
+    if (kind === "kamus" && !hasParens) throw new PlexityError("kunci '" + name + "' tidak ada di kamus." + didYou(name, Array.from(target.keys()).filter((k) => typeof k === "string")), line);
+    throw new PlexityError("tipe " + kind + " tidak punya metode '" + name + "'." + didYou(name, Object.keys(this.methods[kind] || {}).concat(Object.keys(this.methods.any || {}))), line);
   }
 
   // ----- metode -----
@@ -2296,7 +2333,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){navigator.
 
 $("#nav").innerHTML=navHtml("galeri");
 
-const GAL=[{"judul": "Kalkulator sederhana", "kat": "Dasar", "desk": "Dua angka dan empat operasi dasar.", "kode": "a = angka(masukan(\"Angka pertama: \"), 0)\nb = angka(masukan(\"Angka kedua : \"), 0)\ntulis \"{a} + {b} = {a + b}\"\ntulis \"{a} - {b} = {a - b}\"\ntulis \"{a} x {b} = {a * b}\"\njika b != 0 {\n    tulis \"{a} : {b} = {(a / b).bulat(2)}\"\n} lain {\n    tulis \"tidak bisa dibagi nol\"\n}"}, {"judul": "Tebak angka", "kat": "Game", "desk": "Tebak angka 1 sampai 10 sampai benar.", "kode": "rahasia = acak.antara(1, 10)\ncoba_ke = 0\nselama benar {\n    t = angka(masukan(\"Tebak 1-10: \"), 0)\n    coba_ke += 1\n    jika t == rahasia {\n        tulis \"Benar! Butuh {coba_ke} tebakan.\"\n        putus\n    }\n    tulis \"Terlalu kecil\" jika t < rahasia lain \"Terlalu besar\"\n}"}, {"judul": "Tabel perkalian", "kat": "Dasar", "desk": "Tabel perkalian 1 sampai 5 dengan rapi.", "kode": "ulang i = 1 sampai 5 {\n    baris = \"\"\n    ulang j = 1 sampai 5 {\n        baris += teks(i * j).isi_kiri(4)\n    }\n    tulis baris\n}"}, {"judul": "Bilangan prima", "kat": "Matematika", "desk": "Semua bilangan prima sampai 50.", "kode": "fungsi prima(n) {\n    jika n < 2 { kembali salah }\n    i = 2\n    selama i * i <= n {\n        jika n % i == 0 { kembali salah }\n        i += 1\n    }\n    kembali benar\n}\ntulis [n untuk n dalam rentang(50) jika prima(n)]"}, {"judul": "Pohon natal", "kat": "Teks", "desk": "Pohon dari bintang, selamat Natal.", "kode": "tinggi = 7\nulang i = 1 sampai tinggi {\n    tulis \" \" * (tinggi - i) + \"*\" * (2 * i - 1)\n}\ntulis \" \" * (tinggi - 1) + \"|\"\ntulis \"Selamat Natal!\""}, {"judul": "Menara Hanoi", "kat": "Matematika", "desk": "Rekursi klasik: pindahkan 3 cakram.", "kode": "fungsi hanoi(n, dari, ke, via) {\n    jika n == 0 { kembali }\n    hanoi(n - 1, dari, via, ke)\n    tulis \"Pindahkan cakram {n}: {dari} -> {ke}\"\n    hanoi(n - 1, via, ke, dari)\n}\nhanoi(3, \"A\", \"C\", \"B\")"}, {"judul": "Hitung frekuensi kata", "kat": "Teks", "desk": "Menghitung kata yang paling sering muncul.", "kode": "kalimat = masukan(\"Kalimat: \").kecil()\nhitung = koleksi.hitung(kalimat.pecah())\nuntuk kata, n dalam koleksi.paling_umum(kalimat.pecah(), 3) {\n    tulis \"{kata}: {n}\"\n}"}, {"judul": "Rekening bank", "kat": "Kelas", "desk": "Kelas Akun dengan setor, tarik, dan error.", "kode": "kelas Akun {\n    fungsi bangun(pemilik, saldo = 0) {\n        ini.pemilik = pemilik\n        ini.saldo = saldo\n    }\n    fungsi setor(n) { ini.saldo += n }\n    fungsi tarik(n) {\n        jika n > ini.saldo { lempar \"saldo tidak cukup\" }\n        ini.saldo -= n\n    }\n}\n\na = Akun(\"Alkha\", 100)\na.setor(50)\ncoba {\n    a.tarik(500)\n} tangkap e {\n    tulis \"Gagal:\", e\n}\ntulis \"{a.pemilik}: {a.saldo}\""}, {"judul": "Kasir mini", "kat": "Data", "desk": "Daftar belanja, total, dan format rupiah.", "kode": "fungsi rupiah(n) { kembali \"Rp\" + teks(n.bulat()) }\nkeranjang = [\n    {nama: \"Buku\", harga: 12000, jumlah: 3},\n    {nama: \"Pensil\", harga: 2500, jumlah: 10}\n]\ntotal = 0\nuntuk item dalam keranjang {\n    sub = item.harga * item.jumlah\n    total += sub\n    tulis \"{item.nama.isi_kanan(8)} x{item.jumlah} = {rupiah(sub)}\"\n}\ntulis \"Total:\", rupiah(total)"}, {"judul": "JSON dan sandi", "kat": "Data", "desk": "Mengubah data ke JSON dan Base64.", "kode": "data = {nama: \"Alkha\", hobi: [\"kode\", \"musik\"]}\nteks_json = json.teks(data)\ntulis teks_json\ntulis json.urai(teks_json).hobi\nsandi_b64 = sandi.base64(\"Plexity\")\ntulis sandi_b64, sandi.dari_base64(sandi_b64)"}, {"judul": "Fungsi serentak", "kat": "Lanjutan", "desk": "Dua tugas berjalan bersamaan dengan serentak dan tunggu.", "kode": "serentak fungsi kerja(nama, detik) {\n    tunggu waktu.tunda(detik)\n    tulis \"{nama} selesai\"\n    kembali nama\n}\nhasil = tunggu tunggu_semua([kerja(\"A\", 0.4), kerja(\"B\", 0.1)])\ntulis hasil"}, {"judul": "Kamus dan comprehension", "kat": "Lanjutan", "desk": "Memproses data dengan comprehension dan himpunan.", "kode": "nilai = {Ani: 90, Budi: 72, Citra: 85, Dedi: 60}\nlulus = {n: v untuk n, v dalam nilai jika v >= 75}\ntulis lulus\ntulis \"rata-rata:\", statistik.rata(nilai.nilai())\ntulis himpunan(\"mississippi\")"}, {"judul": "Spiral kura-kura", "kat": "Grafik", "desk": "Spiral warna-warni digambar kura-kura.", "kode": "grafik.ukuran(320, 320)\ngrafik.bersih(\"#0b1120\")\nkura.tebal(2)\nulang i = 1 sampai 90 {\n    kura.warna(\"hsl({i * 4}, 80%, 60%)\")\n    kura.maju(i * 2.2)\n    kura.kanan(91)\n}"}, {"judul": "Bintang kura-kura", "kat": "Grafik", "desk": "Bintang lima sudut.", "kode": "grafik.ukuran(320, 320)\nkura.warna(\"#fbbf24\")\nkura.tebal(3)\nkura.angkat()\nkura.ke(-70, 40)\nkura.turun()\nulang 5 {\n    kura.maju(140)\n    kura.kanan(144)\n}"}, {"judul": "Bendera Indonesia", "kat": "Grafik", "desk": "Merah putih dengan kotak dan teks.", "kode": "grafik.ukuran(300, 200)\ngrafik.bersih(\"#f8fafc\")\ngrafik.kotak(0, 0, 300, 100, \"#dc2626\")\ngrafik.teks(88, 190, \"INDONESIA\", \"#0f172a\", 18)"}, {"judul": "Hujan lingkaran acak", "kat": "Grafik", "desk": "Seratus lingkaran dengan warna acak.", "kode": "grafik.ukuran(320, 240)\ngrafik.bersih(\"#020617\")\nulang 100 {\n    x = acak.antara(0, 320)\n    y = acak.antara(0, 240)\n    r = acak.antara(3, 22)\n    grafik.lingkaran(x, y, r, grafik.warna_acak(), salah)\n}"}, {"judul": "Papan catur", "kat": "Grafik", "desk": "Papan catur 8x8 memakai dua perulangan.", "kode": "ukuran = 36\ngrafik.ukuran(ukuran * 8, ukuran * 8)\nulang baris = 0 sampai 7 {\n    ulang kolom = 0 sampai 7 {\n        warna = \"#e2e8f0\" jika (baris + kolom) % 2 == 0 lain \"#1e293b\"\n        grafik.kotak(kolom * ukuran, baris * ukuran, ukuran, ukuran, warna)\n    }\n}"}, {"judul": "Struk belanja", "kat": "Data", "desk": "Tabel rapi memakai format teks dan pemisah ribuan.", "kode": "barang = [[\"Buku\", 3, 12000], [\"Pensil\", 10, 2500], [\"Penghapus\", 2, 1500]]\ntulis format(\"Barang\", \"<10\") + format(\"Jml\", \">4\") + format(\"Subtotal\", \">12\")\ntotal = 0\nuntuk item dalam barang {\n    nama = item[0]\n    jml = item[1]\n    sub = item[1] * item[2]\n    total += sub\n    tulis \"{nama:<10}{jml:>4}{sub:>12,}\"\n}\ntulis \"-\" * 26\nlabel = \"Total\"\ntulis \"{label:<14}{total:>12,}\""}, {"judul": "Dekorator pencatat", "kat": "Lanjutan", "desk": "Dekorator membungkus fungsi untuk mencatat setiap pemanggilan.", "kode": "fungsi catat(f) {\n    fungsi bungkus(*args) {\n        hasil = f(*args)\n        tulis \"dipanggil dengan {args} -> {hasil}\"\n        kembali hasil\n    }\n    kembali bungkus\n}\n\n@catat\nfungsi tambah(a, b) { kembali a + b }\n\n@catat\nfungsi kali(a, b) { kembali a * b }\n\ntambah(2, 3)\nkali(4, 5)"}, {"judul": "Bit dan himpunan", "kat": "Lanjutan", "desk": "Operator bit, geser, dan operasi himpunan.", "kode": "angka_ = 202\ntulis \"biner: {angka_:b} heksa: {angka_:x}\"\ntulis \"bit rendah:\", angka_ & 15, \"geser kanan 4:\", angka_ >> 4\nkelas_a = {\"ani\", \"budi\", \"citra\"}\nkelas_b = {\"budi\", \"dedi\"}\ntulis \"gabungan:\", kelas_a | kelas_b\ntulis \"irisan  :\", kelas_a & kelas_b\ntulis \"beda    :\", kelas_a ^ kelas_b\ntulis \"eko\" tidak dalam kelas_a"}, {"judul": "Penghitung closure", "kat": "Lanjutan", "desk": "Fungsi yang mengingat nilai antar pemanggilan.", "kode": "fungsi penghitung(awal = 0) {\n    n = awal\n    kembali fungsi() {\n        n += 1\n        kembali n\n    }\n}\na = penghitung()\nb = penghitung(100)\ntulis a(), a(), a()\ntulis b(), b()\nalamat = kosong\ntulis alamat ?? \"belum diisi\""}];
+const GAL=[{"judul": "Kalkulator sederhana", "kat": "Dasar", "desk": "Dua angka dan empat operasi dasar.", "kode": "a = angka(masukan(\"Angka pertama: \"), 0)\nb = angka(masukan(\"Angka kedua : \"), 0)\ntulis \"{a} + {b} = {a + b}\"\ntulis \"{a} - {b} = {a - b}\"\ntulis \"{a} x {b} = {a * b}\"\njika b != 0 {\n    tulis \"{a} : {b} = {(a / b).bulat(2)}\"\n} lain {\n    tulis \"tidak bisa dibagi nol\"\n}"}, {"judul": "Tebak angka", "kat": "Game", "desk": "Tebak angka 1 sampai 10 sampai benar.", "kode": "rahasia = acak.antara(1, 10)\ncoba_ke = 0\nselama benar {\n    t = angka(masukan(\"Tebak 1-10: \"), 0)\n    coba_ke += 1\n    jika t == rahasia {\n        tulis \"Benar! Butuh {coba_ke} tebakan.\"\n        putus\n    }\n    tulis \"Terlalu kecil\" jika t < rahasia lain \"Terlalu besar\"\n}"}, {"judul": "Tabel perkalian", "kat": "Dasar", "desk": "Tabel perkalian 1 sampai 5 dengan rapi.", "kode": "ulang i = 1 sampai 5 {\n    baris = \"\"\n    ulang j = 1 sampai 5 {\n        baris += teks(i * j).isi_kiri(4)\n    }\n    tulis baris\n}"}, {"judul": "Bilangan prima", "kat": "Matematika", "desk": "Semua bilangan prima sampai 50.", "kode": "fungsi prima(n) {\n    jika n < 2 { kembali salah }\n    i = 2\n    selama i * i <= n {\n        jika n % i == 0 { kembali salah }\n        i += 1\n    }\n    kembali benar\n}\ntulis [n untuk n dalam rentang(50) jika prima(n)]"}, {"judul": "Pohon natal", "kat": "Teks", "desk": "Pohon dari bintang, selamat Natal.", "kode": "tinggi = 7\nulang i = 1 sampai tinggi {\n    tulis \" \" * (tinggi - i) + \"*\" * (2 * i - 1)\n}\ntulis \" \" * (tinggi - 1) + \"|\"\ntulis \"Selamat Natal!\""}, {"judul": "Menara Hanoi", "kat": "Matematika", "desk": "Rekursi klasik: pindahkan 3 cakram.", "kode": "fungsi hanoi(n, dari, ke, via) {\n    jika n == 0 { kembali }\n    hanoi(n - 1, dari, via, ke)\n    tulis \"Pindahkan cakram {n}: {dari} -> {ke}\"\n    hanoi(n - 1, via, ke, dari)\n}\nhanoi(3, \"A\", \"C\", \"B\")"}, {"judul": "Hitung frekuensi kata", "kat": "Teks", "desk": "Menghitung kata yang paling sering muncul.", "kode": "kalimat = masukan(\"Kalimat: \").kecil()\nhitung = koleksi.hitung(kalimat.pecah())\nuntuk kata, n dalam koleksi.paling_umum(kalimat.pecah(), 3) {\n    tulis \"{kata}: {n}\"\n}"}, {"judul": "Rekening bank", "kat": "Kelas", "desk": "Kelas Akun dengan setor, tarik, dan error.", "kode": "kelas Akun {\n    fungsi bangun(pemilik, saldo = 0) {\n        ini.pemilik = pemilik\n        ini.saldo = saldo\n    }\n    fungsi setor(n) { ini.saldo += n }\n    fungsi tarik(n) {\n        jika n > ini.saldo { lempar \"saldo tidak cukup\" }\n        ini.saldo -= n\n    }\n}\n\na = Akun(\"Alkha\", 100)\na.setor(50)\ncoba {\n    a.tarik(500)\n} tangkap e {\n    tulis \"Gagal:\", e\n}\ntulis \"{a.pemilik}: {a.saldo}\""}, {"judul": "Kasir mini", "kat": "Data", "desk": "Daftar belanja, total, dan format rupiah.", "kode": "fungsi rupiah(n) { kembali \"Rp\" + teks(n.bulat()) }\nkeranjang = [\n    {nama: \"Buku\", harga: 12000, jumlah: 3},\n    {nama: \"Pensil\", harga: 2500, jumlah: 10}\n]\ntotal = 0\nuntuk item dalam keranjang {\n    sub = item.harga * item.jumlah\n    total += sub\n    tulis \"{item.nama.isi_kanan(8)} x{item.jumlah} = {rupiah(sub)}\"\n}\ntulis \"Total:\", rupiah(total)"}, {"judul": "JSON dan sandi", "kat": "Data", "desk": "Mengubah data ke JSON dan Base64.", "kode": "data = {nama: \"Alkha\", hobi: [\"kode\", \"musik\"]}\nteks_json = json.teks(data)\ntulis teks_json\ntulis json.urai(teks_json).hobi\nsandi_b64 = sandi.base64(\"Plexity\")\ntulis sandi_b64, sandi.dari_base64(sandi_b64)"}, {"judul": "Fungsi serentak", "kat": "Lanjutan", "desk": "Dua tugas berjalan bersamaan dengan serentak dan tunggu.", "kode": "serentak fungsi kerja(nama, detik) {\n    tunggu waktu.tunda(detik)\n    tulis \"{nama} selesai\"\n    kembali nama\n}\nhasil = tunggu tunggu_semua([kerja(\"A\", 0.4), kerja(\"B\", 0.1)])\ntulis hasil"}, {"judul": "Kamus dan comprehension", "kat": "Lanjutan", "desk": "Memproses data dengan comprehension dan himpunan.", "kode": "nilai = {Ani: 90, Budi: 72, Citra: 85, Dedi: 60}\nlulus = {n: v untuk n, v dalam nilai jika v >= 75}\ntulis lulus\ntulis \"rata-rata:\", statistik.rata(nilai.nilai())\ntulis himpunan(\"mississippi\")"}, {"judul": "Spiral kura-kura", "kat": "Grafik", "desk": "Spiral warna-warni digambar kura-kura.", "kode": "grafik.ukuran(320, 320)\ngrafik.bersih(\"#0b1120\")\nkura.tebal(2)\nulang i = 1 sampai 90 {\n    kura.warna(\"hsl({i * 4}, 80%, 60%)\")\n    kura.maju(i * 2.2)\n    kura.kanan(91)\n}"}, {"judul": "Bintang kura-kura", "kat": "Grafik", "desk": "Bintang lima sudut.", "kode": "grafik.ukuran(320, 320)\nkura.warna(\"#fbbf24\")\nkura.tebal(3)\nkura.angkat()\nkura.ke(-70, 40)\nkura.turun()\nulang 5 {\n    kura.maju(140)\n    kura.kanan(144)\n}"}, {"judul": "Bendera Indonesia", "kat": "Grafik", "desk": "Merah putih dengan kotak dan teks.", "kode": "grafik.ukuran(300, 200)\ngrafik.bersih(\"#f8fafc\")\ngrafik.kotak(0, 0, 300, 100, \"#dc2626\")\ngrafik.teks(88, 190, \"INDONESIA\", \"#0f172a\", 18)"}, {"judul": "Hujan lingkaran acak", "kat": "Grafik", "desk": "Seratus lingkaran dengan warna acak.", "kode": "grafik.ukuran(320, 240)\ngrafik.bersih(\"#020617\")\nulang 100 {\n    x = acak.antara(0, 320)\n    y = acak.antara(0, 240)\n    r = acak.antara(3, 22)\n    grafik.lingkaran(x, y, r, grafik.warna_acak(), salah)\n}"}, {"judul": "Papan catur", "kat": "Grafik", "desk": "Papan catur 8x8 memakai dua perulangan.", "kode": "ukuran = 36\ngrafik.ukuran(ukuran * 8, ukuran * 8)\nulang baris = 0 sampai 7 {\n    ulang kolom = 0 sampai 7 {\n        warna = \"#e2e8f0\" jika (baris + kolom) % 2 == 0 lain \"#1e293b\"\n        grafik.kotak(kolom * ukuran, baris * ukuran, ukuran, ukuran, warna)\n    }\n}"}, {"judul": "Struk belanja", "kat": "Data", "desk": "Tabel rapi memakai format teks dan pemisah ribuan.", "kode": "barang = [[\"Buku\", 3, 12000], [\"Pensil\", 10, 2500], [\"Penghapus\", 2, 1500]]\ntulis format(\"Barang\", \"<10\") + format(\"Jml\", \">4\") + format(\"Subtotal\", \">12\")\ntotal = 0\nuntuk item dalam barang {\n    nama = item[0]\n    jml = item[1]\n    sub = item[1] * item[2]\n    total += sub\n    tulis \"{nama:<10}{jml:>4}{sub:>12,}\"\n}\ntulis \"-\" * 26\nlabel = \"Total\"\ntulis \"{label:<14}{total:>12,}\""}, {"judul": "Dekorator pencatat", "kat": "Lanjutan", "desk": "Dekorator membungkus fungsi untuk mencatat setiap pemanggilan.", "kode": "fungsi catat(f) {\n    fungsi bungkus(*args) {\n        hasil = f(*args)\n        tulis \"dipanggil dengan {args} -> {hasil}\"\n        kembali hasil\n    }\n    kembali bungkus\n}\n\n@catat\nfungsi tambah(a, b) { kembali a + b }\n\n@catat\nfungsi kali(a, b) { kembali a * b }\n\ntambah(2, 3)\nkali(4, 5)"}, {"judul": "Bit dan himpunan", "kat": "Lanjutan", "desk": "Operator bit, geser, dan operasi himpunan.", "kode": "angka_ = 202\ntulis \"biner: {angka_:b} heksa: {angka_:x}\"\ntulis \"bit rendah:\", angka_ & 15, \"geser kanan 4:\", angka_ >> 4\nkelas_a = {\"ani\", \"budi\", \"citra\"}\nkelas_b = {\"budi\", \"dedi\"}\ntulis \"gabungan:\", kelas_a | kelas_b\ntulis \"irisan  :\", kelas_a & kelas_b\ntulis \"beda    :\", kelas_a ^ kelas_b\ntulis \"eko\" tidak dalam kelas_a"}, {"judul": "Penghitung closure", "kat": "Lanjutan", "desk": "Fungsi yang mengingat nilai antar pemanggilan.", "kode": "fungsi penghitung(awal = 0) {\n    n = awal\n    kembali fungsi() {\n        n += 1\n        kembali n\n    }\n}\na = penghitung()\nb = penghitung(100)\ntulis a(), a(), a()\ntulis b(), b()\nalamat = kosong\ntulis alamat ?? \"belum diisi\""}, {"judul": "Daftar kontak", "kat": "Kelas", "desk": "Kelas dengan ke_teks dan fungsi statis.", "kode": "kelas Kontak {\n    fungsi bangun(nama, telp) {\n        ini.nama = nama\n        ini.telp = telp\n    }\n    fungsi ke_teks() { kembali \"{ini.nama} <{ini.telp}>\" }\n    statis fungsi dari_teks(baris) {\n        bagian = baris.pecah(\",\")\n        kembali Kontak(bagian[0].bersih(), bagian[1].bersih())\n    }\n}\ndata = [\"Ani, 0812\", \"Budi, 0857\"]\nkontak = [Kontak.dari_teks(b) untuk b dalam data]\nuntuk k dalam kontak { tulis k }"}, {"judul": "Hitung dengan walrus", "kat": "Lanjutan", "desk": "Operator := menyimpan nilai sekaligus memakainya.", "kode": "kalimat = \"belajar plexity itu menyenangkan sekali\"\njika (n := kalimat.pecah().panjang()) > 3 {\n    tulis \"kalimat panjang: {n} kata\"\n}\ni = 0\nselama (i := i + 1) <= 3 {\n    tulis \"putaran {i}\"\n}"}];
 let cat="Semua";
 function draw(){
   const q=$("#q").value.trim().toLowerCase();const g=$("#grid");g.innerHTML="";

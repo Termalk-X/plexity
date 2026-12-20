@@ -97,7 +97,7 @@ pre.code{margin:0;padding:12px 14px;background:#0b1324;color:#e2e8f0;border-radi
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "4.4";
+const VERSION = "4.5";
 const MAX_DEPTH = 5000;
 const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'"};
 const KEYWORDS = new Set(Object.keys(KEYWORD_DOCS));
@@ -156,6 +156,7 @@ class Lexer {
         else if (src[this.i] === ".") { this.advance(); out.push(this.tok("OP", "?.", line, col)); }
         else throw new PlexityError("karakter '?' tidak dikenal. Gunakan '??' atau '?.'.", line);
       }
+      else if (c === ":" && src[this.i + 1] === "=") { const line = this.line, col = this.col; this.advance(); this.advance(); out.push(this.tok("OP", ":=", line, col)); }
       else if ("&|^~@".includes(c)) { out.push(this.tok("OP", c, this.line, this.col)); this.advance(); }
       else if ((c === "<" || c === ">") && src[this.i + 1] === c) {
         const line = this.line, col = this.col; this.advance(); this.advance(); out.push(this.tok("OP", c + c, line, col));
@@ -492,15 +493,16 @@ class Parser {
     if (this.isKw("turunan")) { this.advance(); parent = this.expectIdent("nama kelas induk"); }
     this.skipSep();
     this.expectOp("{", "kelas harus dibuka dengan '{'.");
-    const methods = [];
+    const methods = [], statics = [];
     this.skipSep();
     while (!this.isOp("}")) {
-      if (!this.isKw("fungsi")) throw new PlexityError("di dalam 'kelas' hanya boleh ada 'fungsi'.", this.current.line);
-      methods.push(this.functionStmt());
+      if (this.current.type === "IDENT" && this.current.value === "statis" && this.peek().type === "KEYWORD" && this.peek().value === "fungsi") { this.advance(); statics.push(this.functionStmt()); }
+      else if (!this.isKw("fungsi")) throw new PlexityError("di dalam 'kelas' hanya boleh ada 'fungsi' atau 'statis fungsi'.", this.current.line);
+      else methods.push(this.functionStmt());
       this.skipSep();
     }
     this.expectOp("}", "kelas belum ditutup dengan '}'.");
-    return { type: "Class", name, parent, methods, line };
+    return { type: "Class", name, parent, methods, statics, line };
   }
   dictComp(key, val, line) {
     this.advance();
@@ -688,7 +690,11 @@ class Parser {
     if (tok.type === "OP") {
       if (tok.value === "(") {
         this.advance(); this.skipSep();
-        const expr = this.expression();
+        let expr;
+        if (this.current.type === "IDENT" && this.peek().type === "OP" && this.peek().value === ":=") {
+          const nm = this.advance(); this.advance();
+          expr = { type: "Walrus", name: nm.value, value: this.expression(), line: nm.line };
+        } else expr = this.expression();
         this.skipSep();
         if (this.isOp(",")) {
           const items = [expr];
@@ -801,12 +807,33 @@ class Parser {
 }
 
 // ---------------- Runtime ----------------
+function lev(a, b) {
+  const m = a.length, n = b.length; let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+function didYou(name, list) {
+  const lower = String(name).toLowerCase(), maxd = lower.length <= 3 ? 1 : lower.length <= 7 ? 2 : 3;
+  let best = null, bd = 99;
+  for (const c of list) {
+    if (c === name || String(c).startsWith("__")) continue;
+    const d = lev(lower, String(c).toLowerCase());
+    if (d < bd) { bd = d; best = c; }
+  }
+  return best !== null && bd <= maxd ? " Maksudmu '" + best + "'?" : "";
+}
 class Environment {
   constructor(parent) { this.values = new Map(); this.parent = parent || null; }
   define(n, v) { this.values.set(n, v); }
   get(n, line) {
     for (let e = this; e; e = e.parent) if (e.values.has(n)) return e.values.get(n);
-    throw new PlexityError("variabel '" + n + "' belum dibuat.", line);
+    const names = [];
+    for (let e = this; e; e = e.parent) for (const k of e.values.keys()) names.push(k);
+    throw new PlexityError("variabel '" + n + "' belum dibuat." + didYou(n, names), line);
   }
   set(n, v) {
     for (let e = this; e; e = e.parent) if (e.values.has(n)) { e.values.set(n, v); return; }
@@ -1279,6 +1306,7 @@ class Interpreter {
   async ev_Lambda(e, env) {
     return { type: "Function", name: "<lambda>", params: e.params.map((p) => [p, null]), body: [{ type: "Return", value: e.body, line: e.line }], closure: env, line: e.line };
   }
+  async ev_Walrus(e, env) { const v = await this.evaluate(e.value, env); env.set(e.name, v); return v; }
   async ev_Format(e, env) { return formatValue(await this.evaluate(e.expr, env), e.spec, e.line); }
   async ex_Decorated(s, env) {
     await this.execute(s.fn, env);
@@ -1383,9 +1411,16 @@ class Interpreter {
     return this["ev_" + e.type](e, env);
   }
 
+  async show(v) {
+    if (v instanceof Map && v.has("ke_teks")) {
+      const f = v.get("ke_teks");
+      if (typeof f === "function") return toText(await f([]));
+    }
+    return toText(v);
+  }
   async ex_Print(s, env) {
     const parts = [];
-    for (const v of s.values) parts.push(toText(await this.evaluate(v, env)));
+    for (const v of s.values) parts.push(await this.show(await this.evaluate(v, env)));
     this.io.print(parts.join(" "));
   }
   async ex_ExprStmt(s, env) { await this.evaluate(s.expr, env); }
@@ -1518,6 +1553,8 @@ class Interpreter {
       return inst;
     };
     ctor.$class = cls; ctor.$kw = true;
+    ctor.$ns = {};
+    for (const m of (s.statics || [])) ctor.$ns[m.name] = Object.assign({}, m, { closure: env });
     env.define(s.name, ctor);
   }
   async ex_Throw(s, env) { throw new PlexityError(toText(await this.evaluate(s.value, env)), s.line); }
@@ -1556,7 +1593,7 @@ class Interpreter {
   // ----- ekspresi -----
   async ev_Interp(e, env) {
     const out = [];
-    for (const p of e.parts) out.push(typeof p === "string" ? p : toText(await this.evaluate(p, env)));
+    for (const p of e.parts) out.push(typeof p === "string" ? p : await this.show(await this.evaluate(p, env)));
     return out.join("");
   }
   async ev_ListLiteral(e, env) {
@@ -1814,7 +1851,7 @@ class Interpreter {
   async callMethod(target, name, args, line, env, hasParens, kw) {
     const kind = kindOf(target);
     if (typeof target === "function" && target.$ns) {
-      if (!has(target.$ns, name)) throw new PlexityError("modul tidak punya '" + name + "'.", line);
+      if (!has(target.$ns, name)) throw new PlexityError("modul tidak punya '" + name + "'." + didYou(name, Object.keys(target.$ns)), line);
       const mv = target.$ns[name];
       return hasParens ? this.callValue(mv, args, line, kw) : mv;
     }
@@ -1832,8 +1869,8 @@ class Interpreter {
     let f = null;
     try { f = env.get(name); } catch (_) { f = null; }
     if (f !== null && (typeof f === "function" || (f && f.type === "Function"))) return this.callValue(f, [target].concat(args), line, kw);
-    if (kind === "kamus" && !hasParens) throw new PlexityError("kunci '" + name + "' tidak ada di kamus.", line);
-    throw new PlexityError("tipe " + kind + " tidak punya metode '" + name + "'.", line);
+    if (kind === "kamus" && !hasParens) throw new PlexityError("kunci '" + name + "' tidak ada di kamus." + didYou(name, Array.from(target.keys()).filter((k) => typeof k === "string")), line);
+    throw new PlexityError("tipe " + kind + " tidak punya metode '" + name + "'." + didYou(name, Object.keys(this.methods[kind] || {}).concat(Object.keys(this.methods.any || {}))), line);
   }
 
   // ----- metode -----
@@ -2313,7 +2350,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){navigator.
 
 $("#nav").innerHTML=navHtml("tantangan");
 
-const CH=[{"judul": "Jumlah dua angka", "tingkat": "Mudah", "soal": "Baca dua angka (masing-masing satu baris) lalu cetak jumlahnya.", "starter": "a = angka(masukan(), 0)\nb = angka(masukan(), 0)\n# cetak jumlahnya\n", "tests": [{"input": ["3", "4"], "out": "7"}, {"input": ["-5", "12"], "out": "7"}, {"input": ["0", "0"], "out": "0"}], "solusi": "a = angka(masukan(), 0)\nb = angka(masukan(), 0)\ntulis a + b"}, {"judul": "Genap atau ganjil", "tingkat": "Mudah", "soal": "Baca satu bilangan bulat. Cetak <code>genap</code> atau <code>ganjil</code>.", "starter": "n = angka(masukan(), 0)\n", "tests": [{"input": ["4"], "out": "genap"}, {"input": ["7"], "out": "ganjil"}, {"input": ["0"], "out": "genap"}], "solusi": "n = angka(masukan(), 0)\ntulis \"genap\" jika n % 2 == 0 lain \"ganjil\""}, {"judul": "Faktorial", "tingkat": "Mudah", "soal": "Baca <code>n</code> (0 sampai 15). Cetak n! (n faktorial).", "starter": "n = angka(masukan(), 0)\n", "tests": [{"input": ["5"], "out": "120"}, {"input": ["0"], "out": "1"}, {"input": ["10"], "out": "3628800"}], "solusi": "n = angka(masukan(), 0)\nhasil = 1\nulang i = 2 sampai n { hasil *= i }\ntulis hasil"}, {"judul": "Bilangan Fibonacci", "tingkat": "Mudah", "soal": "Baca <code>n</code>. Cetak bilangan Fibonacci ke-n, dengan F(0)=0 dan F(1)=1.", "starter": "n = angka(masukan(), 0)\n", "tests": [{"input": ["10"], "out": "55"}, {"input": ["0"], "out": "0"}, {"input": ["1"], "out": "1"}, {"input": ["20"], "out": "6765"}], "solusi": "n = angka(masukan(), 0)\na, b = 0, 1\nulang n { a, b = b, a + b }\ntulis a"}, {"judul": "Palindrom", "tingkat": "Mudah", "soal": "Baca satu kata. Cetak <code>ya</code> jika kata itu sama saat dibaca terbalik, selain itu <code>tidak</code>.", "starter": "kata = masukan()\n", "tests": [{"input": ["katak"], "out": "ya"}, {"input": ["plexity"], "out": "tidak"}, {"input": ["a"], "out": "ya"}, {"input": ["malam"], "out": "ya"}], "solusi": "kata = masukan()\ntulis \"ya\" jika kata == kata[::-1] lain \"tidak\""}, {"judul": "Hitung huruf vokal", "tingkat": "Mudah", "soal": "Baca satu kalimat. Cetak jumlah huruf vokal (a, i, u, e, o), tanpa membedakan huruf besar dan kecil.", "starter": "kalimat = masukan()\n", "tests": [{"input": ["Halo dunia"], "out": "5"}, {"input": ["xyz"], "out": "0"}, {"input": ["AIUEO"], "out": "5"}], "solusi": "kalimat = masukan().kecil()\ntulis [h untuk h dalam kalimat jika h dalam \"aiueo\"].panjang()"}, {"judul": "FizzBuzz", "tingkat": "Mudah", "soal": "Baca <code>n</code>. Untuk 1 sampai n, cetak <code>Fizz</code> jika habis dibagi 3, <code>Buzz</code> jika habis dibagi 5, <code>FizzBuzz</code> jika keduanya, selain itu angkanya. Satu per baris.", "starter": "n = angka(masukan(), 0)\n", "tests": [{"input": ["5"], "out": "1\n2\nFizz\n4\nBuzz"}, {"input": ["15"], "out": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz"}], "solusi": "n = angka(masukan(), 0)\nulang i = 1 sampai n {\n    jika i % 15 == 0 { tulis \"FizzBuzz\" }\n    lain jika i % 3 == 0 { tulis \"Fizz\" }\n    lain jika i % 5 == 0 { tulis \"Buzz\" }\n    lain { tulis i }\n}"}, {"judul": "Bilangan prima", "tingkat": "Sedang", "soal": "Baca <code>n</code>. Cetak <code>prima</code> jika n bilangan prima, selain itu <code>bukan</code>.", "starter": "n = angka(masukan(), 0)\n", "tests": [{"input": ["7"], "out": "prima"}, {"input": ["1"], "out": "bukan"}, {"input": ["2"], "out": "prima"}, {"input": ["15"], "out": "bukan"}, {"input": ["97"], "out": "prima"}], "solusi": "n = angka(masukan(), 0)\nprima = n >= 2\ni = 2\nselama i * i <= n {\n    jika n % i == 0 {\n        prima = salah\n        putus\n    }\n    i += 1\n}\ntulis \"prima\" jika prima lain \"bukan\""}, {"judul": "Balik urutan kata", "tingkat": "Sedang", "soal": "Baca satu kalimat. Cetak kata-katanya dengan urutan dibalik (dipisah satu spasi).", "starter": "kalimat = masukan()\n", "tests": [{"input": ["saya suka kode"], "out": "kode suka saya"}, {"input": ["satu"], "out": "satu"}], "solusi": "kalimat = masukan()\ntulis kalimat.pecah().balik().gabung(\" \")"}, {"judul": "Jumlah digit", "tingkat": "Mudah", "soal": "Baca bilangan bulat tak negatif. Cetak jumlah semua digitnya.", "starter": "n = masukan()\n", "tests": [{"input": ["123"], "out": "6"}, {"input": ["0"], "out": "0"}, {"input": ["9999"], "out": "36"}], "solusi": "n = masukan()\ntotal = 0\nuntuk d dalam n { total += angka(d, 0) }\ntulis total"}, {"judul": "Angka terbesar", "tingkat": "Mudah", "soal": "Baca satu baris berisi angka-angka dipisah spasi. Cetak angka terbesar.", "starter": "baris = masukan()\n", "tests": [{"input": ["3 9 2"], "out": "9"}, {"input": ["-5 -1 -9"], "out": "-1"}, {"input": ["42"], "out": "42"}], "solusi": "baris = masukan()\ntulis maks(baris.pecah().petakan(x => angka(x, 0)))"}, {"judul": "Kata unik", "tingkat": "Sedang", "soal": "Baca satu kalimat. Cetak jumlah kata yang berbeda (tanpa membedakan huruf besar dan kecil).", "starter": "kalimat = masukan()\n", "tests": [{"input": ["a b a c b"], "out": "3"}, {"input": ["Saya saya SAYA"], "out": "1"}, {"input": ["satu dua tiga"], "out": "3"}], "solusi": "kalimat = masukan().kecil()\ntulis himpunan(kalimat.pecah()).panjang()"}, {"judul": "Celsius ke Fahrenheit", "tingkat": "Mudah", "soal": "Baca suhu Celsius. Cetak suhu Fahrenheit dibulatkan 1 desimal (F = C * 9 / 5 + 32).", "starter": "c = angka(masukan(), 0)\n", "tests": [{"input": ["100"], "out": "212"}, {"input": ["0"], "out": "32"}, {"input": ["36.6"], "out": "97.9"}, {"input": ["-40"], "out": "-40"}], "solusi": "c = angka(masukan(), 0)\ntulis (c * 9 / 5 + 32).bulat(1)"}, {"judul": "Anagram", "tingkat": "Sedang", "soal": "Baca dua kata (dua baris). Cetak <code>ya</code> jika keduanya anagram (huruf sama, urutan boleh beda), selain itu <code>tidak</code>.", "starter": "a = masukan()\nb = masukan()\n", "tests": [{"input": ["listen", "silent"], "out": "ya"}, {"input": ["kata", "kota"], "out": "tidak"}, {"input": ["abc", "cab"], "out": "ya"}], "solusi": "a = masukan()\nb = masukan()\ntulis \"ya\" jika a.huruf().urutkan() == b.huruf().urutkan() lain \"tidak\""}, {"judul": "Segitiga bintang", "tingkat": "Mudah", "soal": "Baca <code>n</code>. Cetak segitiga bintang setinggi n baris: baris ke-i berisi i bintang (<code>*</code>).", "starter": "n = angka(masukan(), 0)\n", "tests": [{"input": ["3"], "out": "*\n**\n***"}, {"input": ["1"], "out": "*"}, {"input": ["5"], "out": "*\n**\n***\n****\n*****"}], "solusi": "n = angka(masukan(), 0)\nulang i = 1 sampai n { tulis \"*\" * i }"}, {"judul": "FPB", "tingkat": "Sedang", "soal": "Baca dua bilangan bulat positif (dua baris). Cetak faktor persekutuan terbesarnya.", "starter": "a = angka(masukan(), 0)\nb = angka(masukan(), 0)\n", "tests": [{"input": ["12", "18"], "out": "6"}, {"input": ["17", "5"], "out": "1"}, {"input": ["100", "75"], "out": "25"}], "solusi": "a = angka(masukan(), 0)\nb = angka(masukan(), 0)\nselama b != 0 { a, b = b, a % b }\ntulis a"}, {"judul": "Desimal ke biner", "tingkat": "Sedang", "soal": "Baca bilangan bulat tak negatif. Cetak representasi binernya.", "starter": "n = angka(masukan(), 0)\n", "tests": [{"input": ["10"], "out": "1010"}, {"input": ["0"], "out": "0"}, {"input": ["255"], "out": "11111111"}, {"input": ["1"], "out": "1"}], "solusi": "n = angka(masukan(), 0)\nhasil = \"\"\nselama n > 0 {\n    hasil = teks(n % 2) + hasil\n    n = n // 2\n}\ntulis hasil jika hasil lain \"0\""}, {"judul": "Angka Armstrong", "tingkat": "Sedang", "soal": "Baca bilangan tiga digit. Cetak <code>ya</code> jika jumlah pangkat tiga tiap digitnya sama dengan bilangan itu (contoh 153), selain itu <code>tidak</code>.", "starter": "n = masukan()\n", "tests": [{"input": ["153"], "out": "ya"}, {"input": ["154"], "out": "tidak"}, {"input": ["370"], "out": "ya"}, {"input": ["100"], "out": "tidak"}], "solusi": "n = masukan()\ntotal = 0\nuntuk d dalam n { total += angka(d, 0) ** 3 }\ntulis \"ya\" jika total == angka(n, 0) lain \"tidak\""}, {"judul": "Hitung bit satu", "tingkat": "Sedang", "soal": "Baca bilangan bulat tak negatif. Cetak jumlah bit bernilai 1 pada bentuk binernya. Gunakan operator bit bila mau.", "starter": "n = angka(masukan(), 0)\n", "tests": [{"input": ["7"], "out": "3"}, {"input": ["8"], "out": "1"}, {"input": ["0"], "out": "0"}, {"input": ["255"], "out": "8"}, {"input": ["1023"], "out": "10"}], "solusi": "n = angka(masukan(), 0)\ntotal = 0\nselama n > 0 {\n    total += n & 1\n    n = n >> 1\n}\ntulis total"}, {"judul": "Format rupiah", "tingkat": "Mudah", "soal": "Baca bilangan bulat. Cetak dalam format rupiah dengan titik sebagai pemisah ribuan, misalnya <code>Rp1.234.567</code>.", "starter": "n = angka(masukan(), 0)\n", "tests": [{"input": ["1234567"], "out": "Rp1.234.567"}, {"input": ["500"], "out": "Rp500"}, {"input": ["1000"], "out": "Rp1.000"}], "solusi": "n = angka(masukan(), 0)\ntulis \"Rp\" + format(n, \",\").ganti(\",\", \".\")"}];
+const CH=[{"judul": "Jumlah dua angka", "tingkat": "Mudah", "soal": "Baca dua angka (masing-masing satu baris) lalu cetak jumlahnya.", "starter": "a = angka(masukan(), 0)\nb = angka(masukan(), 0)\n# cetak jumlahnya\n", "tests": [{"input": ["3", "4"], "out": "7"}, {"input": ["-5", "12"], "out": "7"}, {"input": ["0", "0"], "out": "0"}], "solusi": "a = angka(masukan(), 0)\nb = angka(masukan(), 0)\ntulis a + b"}, {"judul": "Genap atau ganjil", "tingkat": "Mudah", "soal": "Baca satu bilangan bulat. Cetak <code>genap</code> atau <code>ganjil</code>.", "starter": "n = angka(masukan(), 0)\n", "tests": [{"input": ["4"], "out": "genap"}, {"input": ["7"], "out": "ganjil"}, {"input": ["0"], "out": "genap"}], "solusi": "n = angka(masukan(), 0)\ntulis \"genap\" jika n % 2 == 0 lain \"ganjil\""}, {"judul": "Faktorial", "tingkat": "Mudah", "soal": "Baca <code>n</code> (0 sampai 15). Cetak n! (n faktorial).", "starter": "n = angka(masukan(), 0)\n", "tests": [{"input": ["5"], "out": "120"}, {"input": ["0"], "out": "1"}, {"input": ["10"], "out": "3628800"}], "solusi": "n = angka(masukan(), 0)\nhasil = 1\nulang i = 2 sampai n { hasil *= i }\ntulis hasil"}, {"judul": "Bilangan Fibonacci", "tingkat": "Mudah", "soal": "Baca <code>n</code>. Cetak bilangan Fibonacci ke-n, dengan F(0)=0 dan F(1)=1.", "starter": "n = angka(masukan(), 0)\n", "tests": [{"input": ["10"], "out": "55"}, {"input": ["0"], "out": "0"}, {"input": ["1"], "out": "1"}, {"input": ["20"], "out": "6765"}], "solusi": "n = angka(masukan(), 0)\na, b = 0, 1\nulang n { a, b = b, a + b }\ntulis a"}, {"judul": "Palindrom", "tingkat": "Mudah", "soal": "Baca satu kata. Cetak <code>ya</code> jika kata itu sama saat dibaca terbalik, selain itu <code>tidak</code>.", "starter": "kata = masukan()\n", "tests": [{"input": ["katak"], "out": "ya"}, {"input": ["plexity"], "out": "tidak"}, {"input": ["a"], "out": "ya"}, {"input": ["malam"], "out": "ya"}], "solusi": "kata = masukan()\ntulis \"ya\" jika kata == kata[::-1] lain \"tidak\""}, {"judul": "Hitung huruf vokal", "tingkat": "Mudah", "soal": "Baca satu kalimat. Cetak jumlah huruf vokal (a, i, u, e, o), tanpa membedakan huruf besar dan kecil.", "starter": "kalimat = masukan()\n", "tests": [{"input": ["Halo dunia"], "out": "5"}, {"input": ["xyz"], "out": "0"}, {"input": ["AIUEO"], "out": "5"}], "solusi": "kalimat = masukan().kecil()\ntulis [h untuk h dalam kalimat jika h dalam \"aiueo\"].panjang()"}, {"judul": "FizzBuzz", "tingkat": "Mudah", "soal": "Baca <code>n</code>. Untuk 1 sampai n, cetak <code>Fizz</code> jika habis dibagi 3, <code>Buzz</code> jika habis dibagi 5, <code>FizzBuzz</code> jika keduanya, selain itu angkanya. Satu per baris.", "starter": "n = angka(masukan(), 0)\n", "tests": [{"input": ["5"], "out": "1\n2\nFizz\n4\nBuzz"}, {"input": ["15"], "out": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz"}], "solusi": "n = angka(masukan(), 0)\nulang i = 1 sampai n {\n    jika i % 15 == 0 { tulis \"FizzBuzz\" }\n    lain jika i % 3 == 0 { tulis \"Fizz\" }\n    lain jika i % 5 == 0 { tulis \"Buzz\" }\n    lain { tulis i }\n}"}, {"judul": "Bilangan prima", "tingkat": "Sedang", "soal": "Baca <code>n</code>. Cetak <code>prima</code> jika n bilangan prima, selain itu <code>bukan</code>.", "starter": "n = angka(masukan(), 0)\n", "tests": [{"input": ["7"], "out": "prima"}, {"input": ["1"], "out": "bukan"}, {"input": ["2"], "out": "prima"}, {"input": ["15"], "out": "bukan"}, {"input": ["97"], "out": "prima"}], "solusi": "n = angka(masukan(), 0)\nprima = n >= 2\ni = 2\nselama i * i <= n {\n    jika n % i == 0 {\n        prima = salah\n        putus\n    }\n    i += 1\n}\ntulis \"prima\" jika prima lain \"bukan\""}, {"judul": "Balik urutan kata", "tingkat": "Sedang", "soal": "Baca satu kalimat. Cetak kata-katanya dengan urutan dibalik (dipisah satu spasi).", "starter": "kalimat = masukan()\n", "tests": [{"input": ["saya suka kode"], "out": "kode suka saya"}, {"input": ["satu"], "out": "satu"}], "solusi": "kalimat = masukan()\ntulis kalimat.pecah().balik().gabung(\" \")"}, {"judul": "Jumlah digit", "tingkat": "Mudah", "soal": "Baca bilangan bulat tak negatif. Cetak jumlah semua digitnya.", "starter": "n = masukan()\n", "tests": [{"input": ["123"], "out": "6"}, {"input": ["0"], "out": "0"}, {"input": ["9999"], "out": "36"}], "solusi": "n = masukan()\ntotal = 0\nuntuk d dalam n { total += angka(d, 0) }\ntulis total"}, {"judul": "Angka terbesar", "tingkat": "Mudah", "soal": "Baca satu baris berisi angka-angka dipisah spasi. Cetak angka terbesar.", "starter": "baris = masukan()\n", "tests": [{"input": ["3 9 2"], "out": "9"}, {"input": ["-5 -1 -9"], "out": "-1"}, {"input": ["42"], "out": "42"}], "solusi": "baris = masukan()\ntulis maks(baris.pecah().petakan(x => angka(x, 0)))"}, {"judul": "Kata unik", "tingkat": "Sedang", "soal": "Baca satu kalimat. Cetak jumlah kata yang berbeda (tanpa membedakan huruf besar dan kecil).", "starter": "kalimat = masukan()\n", "tests": [{"input": ["a b a c b"], "out": "3"}, {"input": ["Saya saya SAYA"], "out": "1"}, {"input": ["satu dua tiga"], "out": "3"}], "solusi": "kalimat = masukan().kecil()\ntulis himpunan(kalimat.pecah()).panjang()"}, {"judul": "Celsius ke Fahrenheit", "tingkat": "Mudah", "soal": "Baca suhu Celsius. Cetak suhu Fahrenheit dibulatkan 1 desimal (F = C * 9 / 5 + 32).", "starter": "c = angka(masukan(), 0)\n", "tests": [{"input": ["100"], "out": "212"}, {"input": ["0"], "out": "32"}, {"input": ["36.6"], "out": "97.9"}, {"input": ["-40"], "out": "-40"}], "solusi": "c = angka(masukan(), 0)\ntulis (c * 9 / 5 + 32).bulat(1)"}, {"judul": "Anagram", "tingkat": "Sedang", "soal": "Baca dua kata (dua baris). Cetak <code>ya</code> jika keduanya anagram (huruf sama, urutan boleh beda), selain itu <code>tidak</code>.", "starter": "a = masukan()\nb = masukan()\n", "tests": [{"input": ["listen", "silent"], "out": "ya"}, {"input": ["kata", "kota"], "out": "tidak"}, {"input": ["abc", "cab"], "out": "ya"}], "solusi": "a = masukan()\nb = masukan()\ntulis \"ya\" jika a.huruf().urutkan() == b.huruf().urutkan() lain \"tidak\""}, {"judul": "Segitiga bintang", "tingkat": "Mudah", "soal": "Baca <code>n</code>. Cetak segitiga bintang setinggi n baris: baris ke-i berisi i bintang (<code>*</code>).", "starter": "n = angka(masukan(), 0)\n", "tests": [{"input": ["3"], "out": "*\n**\n***"}, {"input": ["1"], "out": "*"}, {"input": ["5"], "out": "*\n**\n***\n****\n*****"}], "solusi": "n = angka(masukan(), 0)\nulang i = 1 sampai n { tulis \"*\" * i }"}, {"judul": "FPB", "tingkat": "Sedang", "soal": "Baca dua bilangan bulat positif (dua baris). Cetak faktor persekutuan terbesarnya.", "starter": "a = angka(masukan(), 0)\nb = angka(masukan(), 0)\n", "tests": [{"input": ["12", "18"], "out": "6"}, {"input": ["17", "5"], "out": "1"}, {"input": ["100", "75"], "out": "25"}], "solusi": "a = angka(masukan(), 0)\nb = angka(masukan(), 0)\nselama b != 0 { a, b = b, a % b }\ntulis a"}, {"judul": "Desimal ke biner", "tingkat": "Sedang", "soal": "Baca bilangan bulat tak negatif. Cetak representasi binernya.", "starter": "n = angka(masukan(), 0)\n", "tests": [{"input": ["10"], "out": "1010"}, {"input": ["0"], "out": "0"}, {"input": ["255"], "out": "11111111"}, {"input": ["1"], "out": "1"}], "solusi": "n = angka(masukan(), 0)\nhasil = \"\"\nselama n > 0 {\n    hasil = teks(n % 2) + hasil\n    n = n // 2\n}\ntulis hasil jika hasil lain \"0\""}, {"judul": "Angka Armstrong", "tingkat": "Sedang", "soal": "Baca bilangan tiga digit. Cetak <code>ya</code> jika jumlah pangkat tiga tiap digitnya sama dengan bilangan itu (contoh 153), selain itu <code>tidak</code>.", "starter": "n = masukan()\n", "tests": [{"input": ["153"], "out": "ya"}, {"input": ["154"], "out": "tidak"}, {"input": ["370"], "out": "ya"}, {"input": ["100"], "out": "tidak"}], "solusi": "n = masukan()\ntotal = 0\nuntuk d dalam n { total += angka(d, 0) ** 3 }\ntulis \"ya\" jika total == angka(n, 0) lain \"tidak\""}, {"judul": "Hitung bit satu", "tingkat": "Sedang", "soal": "Baca bilangan bulat tak negatif. Cetak jumlah bit bernilai 1 pada bentuk binernya. Gunakan operator bit bila mau.", "starter": "n = angka(masukan(), 0)\n", "tests": [{"input": ["7"], "out": "3"}, {"input": ["8"], "out": "1"}, {"input": ["0"], "out": "0"}, {"input": ["255"], "out": "8"}, {"input": ["1023"], "out": "10"}], "solusi": "n = angka(masukan(), 0)\ntotal = 0\nselama n > 0 {\n    total += n & 1\n    n = n >> 1\n}\ntulis total"}, {"judul": "Format rupiah", "tingkat": "Mudah", "soal": "Baca bilangan bulat. Cetak dalam format rupiah dengan titik sebagai pemisah ribuan, misalnya <code>Rp1.234.567</code>.", "starter": "n = angka(masukan(), 0)\n", "tests": [{"input": ["1234567"], "out": "Rp1.234.567"}, {"input": ["500"], "out": "Rp500"}, {"input": ["1000"], "out": "Rp1.000"}], "solusi": "n = angka(masukan(), 0)\ntulis \"Rp\" + format(n, \",\").ganti(\",\", \".\")"}, {"judul": "Kata terpanjang", "tingkat": "Mudah", "soal": "Baca satu kalimat. Cetak kata terpanjang. Bila ada yang sama panjang, cetak yang pertama.", "starter": "kalimat = masukan()\n", "tests": [{"input": ["saya suka kopi hitam"], "out": "hitam"}, {"input": ["a bb cc"], "out": "bb"}, {"input": ["satu"], "out": "satu"}], "solusi": "kalimat = masukan()\nterbaik = \"\"\nuntuk kata dalam kalimat.pecah() {\n    jika kata.panjang() > terbaik.panjang() { terbaik = kata }\n}\ntulis terbaik"}];
 const KEY="plexity-tantangan-v1";
 let st;try{st=JSON.parse(localStorage.getItem(KEY)||"null");}catch(_){st=null;}
 if(!st)st={solved:{},days:{}};

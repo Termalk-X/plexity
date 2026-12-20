@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dokumentasi Plexity 4.4</title>
+<title>Dokumentasi Plexity 4.5</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
-<meta name="description" content="Dokumentasi bahasa pemrograman Plexity 4.4 (.pxy): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
+<meta name="description" content="Dokumentasi bahasa pemrograman Plexity 4.5 (.pxy): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
 <style>
 :root {
   --bg: #f8fafc; --panel: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
@@ -120,7 +120,7 @@ code { overflow-wrap: anywhere; }
 <body>
 <header class="topbar">
   <button class="icon-btn" id="menu-btn" aria-label="Menu">&#9776;</button>
-  <a class="brand" href="#pengantar"><span class="logo">P</span> Plexity <small>v4.4</small></a>
+  <a class="brand" href="#pengantar"><span class="logo">P</span> Plexity <small>v4.5</small></a>
   <span class="spacer"></span>
   <input class="search" id="search" type="search" placeholder="Cari kata kunci atau metode ( / )" aria-label="Cari">
   <a class="icon-btn cmp-btn" id="cmp-top" href="/plexity-compiler/" target="_blank" rel="noopener">&#9654; Compiler</a>
@@ -154,8 +154,9 @@ code { overflow-wrap: anywhere; }
 <a href="#kelas">Kelas</a>
 <a href="#lanjutan2">Fitur lanjutan 4.1</a>
 <a href="#fitur42">Fitur baru 4.2</a>
-<a href="#fitur44">Fitur baru 4.4</a>
 <a href="#fitur43">Fitur baru 4.3</a>
+<a href="#fitur44">Fitur baru 4.4</a>
+<a href="#fitur45">Fitur baru 4.5</a>
 <a href="#modul-bawaan">Modul bawaan</a>
 <h4>Referensi</h4>
 <a href="#kata-kunci">Kata kunci</a>
@@ -170,7 +171,7 @@ code { overflow-wrap: anywhere; }
 <main>
 <section id="pengantar">
   <div class="hero">
-    <h1>Dokumentasi Plexity 4.4</h1>
+    <h1>Dokumentasi Plexity 4.5</h1>
     <p class="lead">Bahasa pemrograman sederhana berbahasa Indonesia dengan file berekstensi <code>.pxy</code>. Tanpa indentasi wajib, tanpa titik dua, dan semua kata kuncinya mudah dibaca.</p>
     <div class="badges"><span class="badge">ekstensi .pxy</span><span class="badge">berbahasa Indonesia</span><span class="badge">plugin Acode</span><span class="badge">jalan di browser &amp; Node.js</span></div>
     <a class="hero-cta" href="/plexity-compiler/" target="_blank" rel="noopener">&#9654; Buka Compiler Online</a><a class="hero-cta alt" href="/plexity-belajar/" target="_blank" rel="noopener">Belajar interaktif</a><a class="hero-cta alt" href="/plexity-galeri/" target="_blank" rel="noopener">Galeri</a><a class="hero-cta alt" href="/plexity-tantangan/" target="_blank" rel="noopener">Tantangan harian</a>
@@ -534,6 +535,8 @@ tulis kali_dua(21)</code></pre>
 <tr><td><code>a &amp; b, a | b, a ^ b, ~a, a &lt;&lt; n</code></td><td>sama</td></tr>
 <tr><td><code>a if a is not None else b</code></td><td><code>a ?? b</code></td></tr>
 <tr><td><code>{1, 2, 3}</code></td><td><code>{1, 2, 3}</code></td></tr>
+<tr><td><code>__str__</code>, <code>@staticmethod</code></td><td><code>ke_teks()</code>, <code>statis fungsi</code></td></tr>
+<tr><td><code>(n := f())</code></td><td><code>(n := f())</code></td></tr>
 <tr><td><code>yield x</code></td><td><code>hasilkan x (dikumpulkan ke daftar)</code></td></tr>
 <tr><td><code>a[::-1], a[::2]</code></td><td><code>a[::-1], a[::2]</code></td></tr>
 <tr><td><code>[*a, *b], {**d}</code></td><td><code>[*a, *b], {**d}</code></td></tr>
@@ -548,7 +551,7 @@ tulis kali_dua(21)</code></pre>
 <tr><td><code>1 &lt; x &lt; 10</code></td><td><code>1 &lt; x &lt; 10</code></td></tr>
 <tr><td><code>{k: v for k, v in d.items()}</code></td><td><code>{k: v untuk k, v dalam d}</code></td></tr>
 </tbody></table></div>
-  <div class="note warn">Belum tersedia: operator walrus <code>:=</code>, metode statis di kelas, serta modul pihak ketiga seperti numpy. Tuple ditulis sebagai daftar biasa, dan <code>global</code> tidak perlu karena fungsi langsung bisa mengubah variabel global. Plexity bukan penerjemah otomatis dari kode Python; padanan di atas dipakai saat menulis kode Plexity.</div>
+  <div class="note warn">Belum tersedia: generator sungguhan (<code>hasilkan</code> hanya mengumpulkan ke daftar), serta modul pihak ketiga seperti numpy. Tuple ditulis sebagai daftar biasa, dan <code>global</code> tidak perlu karena fungsi langsung bisa mengubah variabel global. Plexity bukan penerjemah otomatis dari kode Python; padanan di atas dipakai saat menulis kode Plexity.</div>
 </section>
 
 <section id="lanjutan">
@@ -788,6 +791,43 @@ g = 4</pre>
 </div>
 </section>
 
+<section id="fitur43">
+  <h2>Fitur baru 4.3</h2>
+  <h3>Serentak dan tunggu</h3>
+  <p><code>serentak fungsi</code> membuat fungsi yang mulai berjalan saat dipanggil dan mengembalikan <b>janji</b>. <code>tunggu</code> menunggu hasilnya. <code>tunggu_semua(daftar)</code> menunggu banyak janji sekaligus, dan <code>waktu.tunda(detik)</code> adalah jeda yang tidak memblokir tugas lain. Pada contoh ini B selesai lebih dulu karena jedanya lebih pendek.</p>
+  <div class="example">
+<div class="bar"><span class="grow">plexity</span></div>
+<pre><code class="pxy">serentak fungsi kerja(nama, detik) {
+    tunggu waktu.tunda(detik)
+    tulis &quot;{nama} selesai&quot;
+    kembali nama
+}
+hasil = tunggu tunggu_semua([kerja(&quot;A&quot;, 0.3), kerja(&quot;B&quot;, 0.1)])
+tulis hasil</code></pre>
+<pre class="out">B selesai
+A selesai
+[A, B]</pre>
+</div>
+  <h3>Dengan: menutup sumber otomatis</h3>
+  <p><code>dengan ... sebagai nama { }</code> menjalankan blok, lalu otomatis memanggil <code>tutup()</code> atau <code>keluar()</code> milik objeknya. <code>buka(nama, mode)</code> membuka berkas dengan mode <code>"r"</code>, <code>"w"</code>, atau <code>"a"</code>. Kelas buatan sendiri juga bisa ikut dengan menyediakan metode <code>masuk</code> dan <code>keluar</code>. Akses berkas mengikuti lingkungan: di Compiler Online berkas disimpan di browser.</p>
+  <div class="example" data-try="no"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">dengan buka(&quot;catatan.txt&quot;, &quot;w&quot;) sebagai f {
+    f.tulis(&quot;baris satu\n&quot;)
+    f.tulis(&quot;baris dua&quot;)
+}
+
+dengan buka(&quot;catatan.txt&quot;) sebagai f {
+    untuk baris dalam f.baris() { tulis baris }
+}</code></pre></div>
+  <h3>Modul grafik, kura, dan sistem</h3>
+  <p><code>grafik</code> menggambar di kanvas: <code>ukuran</code>, <code>bersih</code>, <code>garis</code>, <code>kotak</code>, <code>lingkaran</code>, <code>teks</code>, <code>titik</code>, <code>warna_acak</code>. <code>kura</code> adalah kura-kura ala Logo: <code>maju</code>, <code>mundur</code>, <code>kanan</code>, <code>kiri</code>, <code>angkat</code>, <code>turun</code>, <code>warna</code>, <code>tebal</code>, <code>ke</code>, <code>lingkaran</code>. Keduanya hanya tampil di <a href="/plexity-compiler/" target="_blank" rel="noopener">Compiler Online</a> dan <a href="/plexity-galeri/" target="_blank" rel="noopener">Galeri</a>. <code>sistem</code> berisi <code>platform()</code>, <code>versi()</code>, dan <code>bahasa()</code>.</p>
+  <div class="example" data-try="no"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">grafik.ukuran(320, 320)
+kura.warna(&quot;#fbbf24&quot;)
+ulang 5 {
+    kura.maju(140)
+    kura.kanan(144)
+}</code></pre></div>
+</section>
+
 <section id="fitur44">
   <h2>Fitur baru 4.4</h2>
   <h3>Fungsi bersarang, fungsi tanpa nama, dan dekorator</h3>
@@ -879,41 +919,46 @@ selalu dijalankan</pre>
 </div>
 </section>
 
-<section id="fitur43">
-  <h2>Fitur baru 4.3</h2>
-  <h3>Serentak dan tunggu</h3>
-  <p><code>serentak fungsi</code> membuat fungsi yang mulai berjalan saat dipanggil dan mengembalikan <b>janji</b>. <code>tunggu</code> menunggu hasilnya. <code>tunggu_semua(daftar)</code> menunggu banyak janji sekaligus, dan <code>waktu.tunda(detik)</code> adalah jeda yang tidak memblokir tugas lain. Pada contoh ini B selesai lebih dulu karena jedanya lebih pendek.</p>
+<section id="fitur45">
+  <h2>Fitur baru 4.5</h2>
+  <h3>Pesan error yang menyarankan perbaikan</h3>
+  <p>Saat nama variabel, fungsi, metode, anggota modul, atau kunci kamus salah ketik, Plexity menyarankan nama yang mirip.</p>
+  <div class="example" data-try="no"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">nama = &quot;Ani&quot;
+tulis nmaa</code></pre><pre class="out">Plexity Error: Baris 2: variabel 'nmaa' belum dibuat. Maksudmu 'nama'?</pre></div>
+  <h3>Kelas: ke_teks dan statis fungsi</h3>
+  <p>Metode <code>ke_teks()</code> menentukan bagaimana objek tampil saat dicetak atau disisipkan ke teks. <code>statis fungsi</code> membuat fungsi milik kelas yang dipanggil lewat nama kelas, tanpa membuat objek lebih dulu.</p>
   <div class="example">
 <div class="bar"><span class="grow">plexity</span></div>
-<pre><code class="pxy">serentak fungsi kerja(nama, detik) {
-    tunggu waktu.tunda(detik)
-    tulis &quot;{nama} selesai&quot;
-    kembali nama
+<pre><code class="pxy">kelas Titik {
+    fungsi bangun(x, y) {
+        ini.x = x
+        ini.y = y
+    }
+    fungsi ke_teks() { kembali &quot;({ini.x}, {ini.y})&quot; }
+    statis fungsi asal() { kembali Titik(0, 0) }
 }
-hasil = tunggu tunggu_semua([kerja(&quot;A&quot;, 0.3), kerja(&quot;B&quot;, 0.1)])
-tulis hasil</code></pre>
-<pre class="out">B selesai
-A selesai
-[A, B]</pre>
+tulis Titik(3, 4)
+tulis &quot;mulai dari {Titik.asal()}&quot;</code></pre>
+<pre class="out">(3, 4)
+mulai dari (0, 0)</pre>
 </div>
-  <h3>Dengan: menutup sumber otomatis</h3>
-  <p><code>dengan ... sebagai nama { }</code> menjalankan blok, lalu otomatis memanggil <code>tutup()</code> atau <code>keluar()</code> milik objeknya. <code>buka(nama, mode)</code> membuka berkas dengan mode <code>"r"</code>, <code>"w"</code>, atau <code>"a"</code>. Kelas buatan sendiri juga bisa ikut dengan menyediakan metode <code>masuk</code> dan <code>keluar</code>. Akses berkas mengikuti lingkungan: di Compiler Online berkas disimpan di browser.</p>
-  <div class="example" data-try="no"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">dengan buka(&quot;catatan.txt&quot;, &quot;w&quot;) sebagai f {
-    f.tulis(&quot;baris satu\n&quot;)
-    f.tulis(&quot;baris dua&quot;)
+  <h3>Operator walrus</h3>
+  <p><code>(nama := ekspresi)</code> menyimpan hasil ke variabel sekaligus memakainya di tempat itu juga. Tulis di dalam tanda kurung.</p>
+  <div class="example">
+<div class="bar"><span class="grow">plexity</span></div>
+<pre><code class="pxy">data = [4, 8, 15, 16, 23, 42]
+jika (n := data.panjang()) &gt; 5 {
+    tulis &quot;datanya {n} buah&quot;
 }
-
-dengan buka(&quot;catatan.txt&quot;) sebagai f {
-    untuk baris dalam f.baris() { tulis baris }
-}</code></pre></div>
-  <h3>Modul grafik, kura, dan sistem</h3>
-  <p><code>grafik</code> menggambar di kanvas: <code>ukuran</code>, <code>bersih</code>, <code>garis</code>, <code>kotak</code>, <code>lingkaran</code>, <code>teks</code>, <code>titik</code>, <code>warna_acak</code>. <code>kura</code> adalah kura-kura ala Logo: <code>maju</code>, <code>mundur</code>, <code>kanan</code>, <code>kiri</code>, <code>angkat</code>, <code>turun</code>, <code>warna</code>, <code>tebal</code>, <code>ke</code>, <code>lingkaran</code>. Keduanya hanya tampil di <a href="/plexity-compiler/" target="_blank" rel="noopener">Compiler Online</a> dan <a href="/plexity-galeri/" target="_blank" rel="noopener">Galeri</a>. <code>sistem</code> berisi <code>platform()</code>, <code>versi()</code>, dan <code>bahasa()</code>.</p>
-  <div class="example" data-try="no"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">grafik.ukuran(320, 320)
-kura.warna(&quot;#fbbf24&quot;)
-ulang 5 {
-    kura.maju(140)
-    kura.kanan(144)
-}</code></pre></div>
+i = 0
+selama (i := i + 1) &lt;= 3 {
+    tulis &quot;putaran {i}&quot;
+}</code></pre>
+<pre class="out">datanya 6 buah
+putaran 1
+putaran 2
+putaran 3</pre>
+</div>
 </section>
 
 <section id="modul-bawaan">
@@ -1257,13 +1302,13 @@ Halo Alkha!</pre>
 </section>
 </main>
 
-<footer>Dokumentasi Plexity 4.4 &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter Plexity.</footer>
+<footer>Dokumentasi Plexity 4.5 &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter Plexity.</footer>
 
 <script>
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "4.4";
+const VERSION = "4.5";
 const MAX_DEPTH = 5000;
 const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'"};
 const KEYWORDS = new Set(Object.keys(KEYWORD_DOCS));
@@ -1322,6 +1367,7 @@ class Lexer {
         else if (src[this.i] === ".") { this.advance(); out.push(this.tok("OP", "?.", line, col)); }
         else throw new PlexityError("karakter '?' tidak dikenal. Gunakan '??' atau '?.'.", line);
       }
+      else if (c === ":" && src[this.i + 1] === "=") { const line = this.line, col = this.col; this.advance(); this.advance(); out.push(this.tok("OP", ":=", line, col)); }
       else if ("&|^~@".includes(c)) { out.push(this.tok("OP", c, this.line, this.col)); this.advance(); }
       else if ((c === "<" || c === ">") && src[this.i + 1] === c) {
         const line = this.line, col = this.col; this.advance(); this.advance(); out.push(this.tok("OP", c + c, line, col));
@@ -1658,15 +1704,16 @@ class Parser {
     if (this.isKw("turunan")) { this.advance(); parent = this.expectIdent("nama kelas induk"); }
     this.skipSep();
     this.expectOp("{", "kelas harus dibuka dengan '{'.");
-    const methods = [];
+    const methods = [], statics = [];
     this.skipSep();
     while (!this.isOp("}")) {
-      if (!this.isKw("fungsi")) throw new PlexityError("di dalam 'kelas' hanya boleh ada 'fungsi'.", this.current.line);
-      methods.push(this.functionStmt());
+      if (this.current.type === "IDENT" && this.current.value === "statis" && this.peek().type === "KEYWORD" && this.peek().value === "fungsi") { this.advance(); statics.push(this.functionStmt()); }
+      else if (!this.isKw("fungsi")) throw new PlexityError("di dalam 'kelas' hanya boleh ada 'fungsi' atau 'statis fungsi'.", this.current.line);
+      else methods.push(this.functionStmt());
       this.skipSep();
     }
     this.expectOp("}", "kelas belum ditutup dengan '}'.");
-    return { type: "Class", name, parent, methods, line };
+    return { type: "Class", name, parent, methods, statics, line };
   }
   dictComp(key, val, line) {
     this.advance();
@@ -1854,7 +1901,11 @@ class Parser {
     if (tok.type === "OP") {
       if (tok.value === "(") {
         this.advance(); this.skipSep();
-        const expr = this.expression();
+        let expr;
+        if (this.current.type === "IDENT" && this.peek().type === "OP" && this.peek().value === ":=") {
+          const nm = this.advance(); this.advance();
+          expr = { type: "Walrus", name: nm.value, value: this.expression(), line: nm.line };
+        } else expr = this.expression();
         this.skipSep();
         if (this.isOp(",")) {
           const items = [expr];
@@ -1967,12 +2018,33 @@ class Parser {
 }
 
 // ---------------- Runtime ----------------
+function lev(a, b) {
+  const m = a.length, n = b.length; let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+function didYou(name, list) {
+  const lower = String(name).toLowerCase(), maxd = lower.length <= 3 ? 1 : lower.length <= 7 ? 2 : 3;
+  let best = null, bd = 99;
+  for (const c of list) {
+    if (c === name || String(c).startsWith("__")) continue;
+    const d = lev(lower, String(c).toLowerCase());
+    if (d < bd) { bd = d; best = c; }
+  }
+  return best !== null && bd <= maxd ? " Maksudmu '" + best + "'?" : "";
+}
 class Environment {
   constructor(parent) { this.values = new Map(); this.parent = parent || null; }
   define(n, v) { this.values.set(n, v); }
   get(n, line) {
     for (let e = this; e; e = e.parent) if (e.values.has(n)) return e.values.get(n);
-    throw new PlexityError("variabel '" + n + "' belum dibuat.", line);
+    const names = [];
+    for (let e = this; e; e = e.parent) for (const k of e.values.keys()) names.push(k);
+    throw new PlexityError("variabel '" + n + "' belum dibuat." + didYou(n, names), line);
   }
   set(n, v) {
     for (let e = this; e; e = e.parent) if (e.values.has(n)) { e.values.set(n, v); return; }
@@ -2445,6 +2517,7 @@ class Interpreter {
   async ev_Lambda(e, env) {
     return { type: "Function", name: "<lambda>", params: e.params.map((p) => [p, null]), body: [{ type: "Return", value: e.body, line: e.line }], closure: env, line: e.line };
   }
+  async ev_Walrus(e, env) { const v = await this.evaluate(e.value, env); env.set(e.name, v); return v; }
   async ev_Format(e, env) { return formatValue(await this.evaluate(e.expr, env), e.spec, e.line); }
   async ex_Decorated(s, env) {
     await this.execute(s.fn, env);
@@ -2549,9 +2622,16 @@ class Interpreter {
     return this["ev_" + e.type](e, env);
   }
 
+  async show(v) {
+    if (v instanceof Map && v.has("ke_teks")) {
+      const f = v.get("ke_teks");
+      if (typeof f === "function") return toText(await f([]));
+    }
+    return toText(v);
+  }
   async ex_Print(s, env) {
     const parts = [];
-    for (const v of s.values) parts.push(toText(await this.evaluate(v, env)));
+    for (const v of s.values) parts.push(await this.show(await this.evaluate(v, env)));
     this.io.print(parts.join(" "));
   }
   async ex_ExprStmt(s, env) { await this.evaluate(s.expr, env); }
@@ -2684,6 +2764,8 @@ class Interpreter {
       return inst;
     };
     ctor.$class = cls; ctor.$kw = true;
+    ctor.$ns = {};
+    for (const m of (s.statics || [])) ctor.$ns[m.name] = Object.assign({}, m, { closure: env });
     env.define(s.name, ctor);
   }
   async ex_Throw(s, env) { throw new PlexityError(toText(await this.evaluate(s.value, env)), s.line); }
@@ -2722,7 +2804,7 @@ class Interpreter {
   // ----- ekspresi -----
   async ev_Interp(e, env) {
     const out = [];
-    for (const p of e.parts) out.push(typeof p === "string" ? p : toText(await this.evaluate(p, env)));
+    for (const p of e.parts) out.push(typeof p === "string" ? p : await this.show(await this.evaluate(p, env)));
     return out.join("");
   }
   async ev_ListLiteral(e, env) {
@@ -2980,7 +3062,7 @@ class Interpreter {
   async callMethod(target, name, args, line, env, hasParens, kw) {
     const kind = kindOf(target);
     if (typeof target === "function" && target.$ns) {
-      if (!has(target.$ns, name)) throw new PlexityError("modul tidak punya '" + name + "'.", line);
+      if (!has(target.$ns, name)) throw new PlexityError("modul tidak punya '" + name + "'." + didYou(name, Object.keys(target.$ns)), line);
       const mv = target.$ns[name];
       return hasParens ? this.callValue(mv, args, line, kw) : mv;
     }
@@ -2998,8 +3080,8 @@ class Interpreter {
     let f = null;
     try { f = env.get(name); } catch (_) { f = null; }
     if (f !== null && (typeof f === "function" || (f && f.type === "Function"))) return this.callValue(f, [target].concat(args), line, kw);
-    if (kind === "kamus" && !hasParens) throw new PlexityError("kunci '" + name + "' tidak ada di kamus.", line);
-    throw new PlexityError("tipe " + kind + " tidak punya metode '" + name + "'.", line);
+    if (kind === "kamus" && !hasParens) throw new PlexityError("kunci '" + name + "' tidak ada di kamus." + didYou(name, Array.from(target.keys()).filter((k) => typeof k === "string")), line);
+    throw new PlexityError("tipe " + kind + " tidak punya metode '" + name + "'." + didYou(name, Object.keys(this.methods[kind] || {}).concat(Object.keys(this.methods.any || {}))), line);
   }
 
   // ----- metode -----
