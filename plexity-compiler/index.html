@@ -144,7 +144,7 @@ html[data-theme=light] .qt button{color:#0f172a}
 .drawer{position:fixed;top:0;bottom:0;left:0;width:min(84%,340px);background:var(--hdr);color:var(--hdr-text);z-index:41;display:flex;flex-direction:column;box-shadow:6px 0 24px #0008;transform:translateX(-105%);transition:transform .2s}
 .drawer.open{transform:none}
 .drawer .dh{padding:16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);font-weight:700;font-size:18px}
-.logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;display:grid;place-items:center;font-weight:800}
+.logo{width:30px;height:30px;border-radius:8px;background:#0b0f1a;overflow:hidden;color:#fff;display:grid;place-items:center;font-weight:800}
 .drawer .db{flex:1;overflow:auto;padding:6px 0}
 .drawer h4{margin:14px 16px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--hdr-muted)}
 .di{display:flex;align-items:center;gap:10px;padding:10px 16px;cursor:pointer}
@@ -3905,7 +3905,7 @@ $("#bEdit").onclick=renameFile;
 
 /* ---------- drawer & menu ---------- */
 function paintDrawer(){
-  const d=$("#drawer");d.innerHTML='<div class="dh"><span class="logo">P</span>Ple<i class="xx">X</i>ity Online</div><div class="db"></div>';
+  const d=$("#drawer");d.innerHTML='<div class="dh"><span class="logo"><img src="/logo-emblem.png" alt="" width="30" height="30" style="width:100%;height:100%;display:block"></span>Ple<i class="xx">X</i>ity Online</div><div class="db"></div>';
   const db=$(".db",d);
   function sec(t){const h=document.createElement("h4");h.textContent=t;db.appendChild(h);}
   function item(txt,fn,on,icon,x){const i=document.createElement("div");i.className="di"+(on?" on":"");i.innerHTML=icon?ic(icon):"";const s=document.createElement("span");s.textContent=txt;i.appendChild(s);

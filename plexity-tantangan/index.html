@@ -21,7 +21,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
 .nav::-webkit-scrollbar{display:none}
 .nav .brand{display:flex;align-items:center;gap:8px;font-weight:700;margin-right:8px;white-space:nowrap;color:var(--text)}
-.logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;display:grid;place-items:center;font-weight:800}
+.logo{width:28px;height:28px;border-radius:8px;background:#0b0f1a;overflow:hidden;color:#fff;display:grid;place-items:center;font-weight:800}
 .nav a.l{padding:6px 12px;border-radius:999px;color:var(--muted);white-space:nowrap;font-size:14px}
 .nav a.l:hover{background:var(--panel2);text-decoration:none}
 .nav a.l.on{background:var(--accent);color:#fff}
@@ -3448,7 +3448,7 @@ function miniEditor(host,init){
 }
 function navHtml(active){
   const L=[["Dokumentasi","/","docs"],["Compiler","/plexity-compiler/","compiler"],["Belajar","/plexity-belajar/","belajar"],["Galeri","/plexity-galeri/","galeri"],["Tantangan","/plexity-tantangan/","tantangan"]];
-  return '<nav class="nav"><a class="brand" href="/"><span class="logo">P</span>Ple<i class="xx">X</i>ity</a>'+L.map(function(x){return'<a class="l'+(x[2]===active?" on":"")+'" href="'+x[1]+'">'+x[0]+"</a>";}).join("")+'<span class="sp"></span></nav>';
+  return '<nav class="nav"><a class="brand" href="/"><span class="logo"><img src="/logo-emblem.png" alt="" width="30" height="30" style="width:100%;height:100%;display:block"></span>Ple<i class="xx">X</i>ity</a>'+L.map(function(x){return'<a class="l'+(x[2]===active?" on":"")+'" href="'+x[1]+'">'+x[0]+"</a>";}).join("")+'<span class="sp"></span></nav>';
 }
 (function(){const t=localStorage.getItem("plexity-theme");if(t)document.documentElement.setAttribute("data-theme",t);})();
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register("/sw.js").catch(function(){});}

@@ -28,7 +28,7 @@ a:hover { text-decoration: underline; }
 .topbar { position: fixed; inset: 0 0 auto 0; height: 60px; z-index: 50; display: flex; align-items: center; gap: 12px;
   padding: 0 16px; background: var(--panel); border-bottom: 1px solid var(--border); }
 .brand { font-weight: 700; font-size: 18px; display: flex; align-items: center; gap: 8px; color: var(--text); }
-.brand .logo { width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff;
+.brand .logo { width: 30px; height: 30px; border-radius: 8px; background:#0b0f1a;overflow:hidden; color: #fff;
   display: grid; place-items: center; font-weight: 800; }
 .brand small { font-weight: 500; color: var(--muted); font-size: 12px; }
 .spacer { flex: 1; }
@@ -121,7 +121,7 @@ code { overflow-wrap: anywhere; }
 <body>
 <header class="topbar">
   <button class="icon-btn" id="menu-btn" aria-label="Menu">&#9776;</button>
-  <a class="brand" href="#pengantar"><span class="logo">P</span> Ple<i class="xx">X</i>ity <small>v6.3 Ty</small></a>
+  <a class="brand" href="#pengantar"><span class="logo"><img src="/logo-emblem.png" alt="" width="30" height="30" style="width:100%;height:100%;display:block"></span> Ple<i class="xx">X</i>ity <small>v6.3 Ty</small></a>
   <span class="spacer"></span>
   <input class="search" id="search" type="search" placeholder="Cari kata kunci atau metode ( / )" aria-label="Cari">
   <a class="icon-btn cmp-btn" id="cmp-top" href="/plexity-compiler/" target="_blank" rel="noopener">&#9654; Compiler</a>
