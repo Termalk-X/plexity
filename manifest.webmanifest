@@ -2,7 +2,7 @@
   "name": "Plexity Online",
   "short_name": "Plexity",
   "description": "Compiler, tutorial, dan dokumentasi bahasa pemrograman Plexity.",
-  "start_url": "/plexity-compiler",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
