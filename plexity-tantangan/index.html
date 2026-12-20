@@ -98,7 +98,7 @@ pre.code{margin:0;padding:12px 14px;background:#0b1324;color:#e2e8f0;border-radi
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "5.9 Rz";
+const VERSION = "6 Ty";
 const MAX_DEPTH = 5000;
 const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'", "tetap": "Konstanta yang tidak bisa diubah: tetap PI2 = 6.28", "uji": "Blok uji otomatis: uji \"nama\" { pastikan 1 + 1 adalah 2 }"};
 const KEYWORDS = new Set(Object.keys(KEYWORD_DOCS));
@@ -1516,6 +1516,116 @@ class Interpreter {
       mata_angin: (a) => { needN("mata_angin", a, 1); const d = (((N2("mata_angin", a[0]) % 360) + 360) % 360); return ARAH8[Math.round(d / 45) % 8]; },
       derajat_dms: (a) => { needN("derajat_dms", a, 1); const v = N2("derajat_dms", a[0]), x = Math.abs(v); let d = Math.floor(x), m = Math.floor((x - d) * 60), s = Math.round(((x - d) * 60 - m) * 60); if (s === 60) { s = 0; m++; } if (m === 60) { m = 0; d++; } return (v < 0 ? "-" : "") + d + "\u00B0" + m + "'" + s + '"'; },
     });
+
+    // ----- modul baru 6 Ty -----
+    const evalRumus = (src, vars) => {
+      if (src.length > 500) throw new PlexityError("'hitung' membatasi rumus sampai 500 karakter.");
+      const toks = []; const re = /\s*(?:(\d+\.?\d*(?:[eE][+-]?\d+)?|\.\d+)|([\p{L}_][\p{L}\p{N}_]*)|(.))/guy; let m;
+      while (re.lastIndex < src.length && (m = re.exec(src))) { if (m[1] !== undefined) toks.push({ t: "n", v: Number(m[1]) }); else if (m[2] !== undefined) toks.push({ t: "i", v: m[2] }); else toks.push({ t: "o", v: m[3] }); }
+      let p = 0, depth = 0;
+      const FN = { sin: Math.sin, cos: Math.cos, tan: Math.tan, asin: Math.asin, acos: Math.acos, atan: Math.atan, akar: Math.sqrt, sqrt: Math.sqrt, mutlak: Math.abs, abs: Math.abs, ln: Math.log, log: Math.log10, log2: Math.log2, exp: Math.exp, lantai: Math.floor, langit: Math.ceil, bulat: Math.round };
+      const FN2 = { maks: Math.max, min: Math.min, pangkat: Math.pow, atan2: Math.atan2 };
+      const CONST = { pi: Math.PI, e: Math.E };
+      const peek = () => toks[p], op = (c) => toks[p] && toks[p].t === "o" && toks[p].v === c;
+      const need = (c) => { if (!op(c)) throw new PlexityError("rumus tidak valid: diharapkan '" + c + "'."); p++; };
+      const num = (v) => { if (typeof v !== "number" || Number.isNaN(v)) throw new PlexityError("rumus menghasilkan nilai yang bukan angka."); return v; };
+      const prim = () => {
+        const k = toks[p++]; if (!k) throw new PlexityError("rumus tidak valid: berakhir terlalu cepat.");
+        if (k.t === "n") return k.v;
+        if (k.t === "o" && k.v === "(") { if (++depth > 100) throw new PlexityError("rumus terlalu bersarang."); const v = add(); need(")"); depth--; return v; }
+        if (k.t === "i") {
+          if (op("(")) { p++; const args = []; if (!op(")")) { args.push(add()); while (op(",")) { p++; args.push(add()); } } need(")"); const nm = k.v.toLowerCase();
+            if (has(FN, nm)) { if (args.length !== 1) throw new PlexityError("fungsi '" + k.v + "' membutuhkan 1 argumen."); return num(FN[nm](args[0])); }
+            if (has(FN2, nm)) { if (nm === "maks" || nm === "min") { if (!args.length) throw new PlexityError("fungsi '" + k.v + "' membutuhkan argumen."); return FN2[nm](...args); } if (args.length !== 2) throw new PlexityError("fungsi '" + k.v + "' membutuhkan 2 argumen."); return num(FN2[nm](args[0], args[1])); }
+            throw new PlexityError("fungsi '" + k.v + "' tidak dikenal dalam rumus."); }
+          if (vars && vars.has(k.v)) { const v = vars.get(k.v); if (!isNum(v)) throw new PlexityError("variabel '" + k.v + "' harus berupa angka."); return v; }
+          const lo = k.v.toLowerCase(); if (has(CONST, lo)) return CONST[lo];
+          throw new PlexityError("variabel '" + k.v + "' tidak diberi nilai.");
+        }
+        throw new PlexityError("rumus tidak valid: karakter '" + k.v + "'.");
+      };
+      const unary = () => { if (op("-")) { p++; return -unary(); } if (op("+")) { p++; return unary(); } return pow(); };
+      const pow = () => { const b = prim(); if (op("^")) { p++; return num(Math.pow(b, unary())); } return b; };
+      const mul = () => { let v = unary(); while (op("*") || op("/") || op("%")) { const o = toks[p++].v; const r = unary(); if (o === "*") v *= r; else { if (r === 0) throw new PlexityError("pembagian dengan nol dalam rumus."); v = o === "/" ? v / r : v % r; } } return v; };
+      const add = () => { let v = mul(); while (op("+") || op("-")) { const o = toks[p++].v; const r = mul(); v = o === "+" ? v + r : v - r; } return v; };
+      if (!toks.length) throw new PlexityError("rumus kosong.");
+      const out = add(); if (p < toks.length) throw new PlexityError("rumus tidak valid: sisa '" + toks[p].v + "'."); return num(out);
+    };
+    mod("rumus", {
+      hitung: (a) => { needN("hitung", a, 1, 2); const v = a.length === 2 ? a[1] : null; if (v !== null && !(v instanceof Map)) throw new PlexityError("'hitung' membutuhkan kamus untuk variabel, misalnya {x: 2}."); return evalRumus(S2("hitung", a[0]), v); },
+      valid: (a) => { needN("valid", a, 1, 2); const v = a.length === 2 && a[1] instanceof Map ? a[1] : new Map(); try { evalRumus(S2("valid", a[0]), new Proxy(v, { get(t, k) { if (k === "has") return () => true; if (k === "get") return () => 2.5; return Reflect.get(t, k); } })); return true; } catch (e) { if (e instanceof PlexityError) return false; throw e; } },
+      tabel: async (a) => { needN("tabel", a, 4); const s = S2("tabel", a[0]), nm = S2("tabel", a[1]), lo = N2("tabel", a[2]), hi = N2("tabel", a[3]); const n = 11; const o = []; for (let i = 0; i < n; i++) { const x = lo + (hi - lo) * i / (n - 1); o.push([x, evalRumus(s, new Map([[nm, x]]))]); } return o; },
+    });
+    const vecArg = (nm, v, n) => { L2(nm, v); if (!v.length || !v.every(isNum)) throw new PlexityError("'" + nm + "' membutuhkan vektor berupa daftar angka."); if (n && v.length !== n) throw new PlexityError("'" + nm + "' membutuhkan vektor " + n + " dimensi."); return v; };
+    const pair = (nm, a) => { needN(nm, a, 2); const x = vecArg(nm, a[0]), y = vecArg(nm, a[1]); if (x.length !== y.length) throw new PlexityError("'" + nm + "' membutuhkan dua vektor berdimensi sama."); return [x, y]; };
+    const vlen = (v) => Math.sqrt(v.reduce((s, x) => s + x * x, 0));
+    const dotp = (x, y) => x.reduce((s, v, i) => s + v * y[i], 0);
+    mod("vektor", {
+      tambah: (a) => { const [x, y] = pair("tambah", a); return x.map((v, i) => v + y[i]); },
+      kurang: (a) => { const [x, y] = pair("kurang", a); return x.map((v, i) => v - y[i]); },
+      skalar: (a) => { needN("skalar", a, 2); return vecArg("skalar", a[0]).map((v) => v * N2("skalar", a[1])); },
+      titik: (a) => { const [x, y] = pair("titik", a); return dotp(x, y); },
+      silang: (a) => { needN("silang", a, 2); const x = vecArg("silang", a[0], 3), y = vecArg("silang", a[1], 3); return [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]]; },
+      panjang: (a) => { needN("panjang", a, 1); return vlen(vecArg("panjang", a[0])); },
+      normal: (a) => { needN("normal", a, 1); const v = vecArg("normal", a[0]), l = vlen(v); if (l === 0) throw new PlexityError("'normal' tidak bisa untuk vektor nol."); return v.map((x) => x / l); },
+      sudut: (a) => { const [x, y] = pair("sudut", a); const d = vlen(x) * vlen(y); if (d === 0) throw new PlexityError("'sudut' tidak bisa untuk vektor nol."); return Math.acos(Math.max(-1, Math.min(1, dotp(x, y) / d))) * 180 / Math.PI; },
+      proyeksi: (a) => { const [x, y] = pair("proyeksi", a); const d = dotp(y, y); if (d === 0) throw new PlexityError("'proyeksi' tidak bisa ke vektor nol."); const k = dotp(x, y) / d; return y.map((v) => v * k); },
+      jarak: (a) => { const [x, y] = pair("jarak", a); return vlen(x.map((v, i) => v - y[i])); },
+    });
+    const bl = (v) => truthy(v);
+    mod("logika", {
+      dan: (a) => { needN("dan", a, 2); return bl(a[0]) && bl(a[1]); },
+      atau: (a) => { needN("atau", a, 2); return bl(a[0]) || bl(a[1]); },
+      xor: (a) => { needN("xor", a, 2); return bl(a[0]) !== bl(a[1]); },
+      nand: (a) => { needN("nand", a, 2); return !(bl(a[0]) && bl(a[1])); },
+      nor: (a) => { needN("nor", a, 2); return !(bl(a[0]) || bl(a[1])); },
+      implikasi: (a) => { needN("implikasi", a, 2); return !bl(a[0]) || bl(a[1]); },
+      ekuivalen: (a) => { needN("ekuivalen", a, 2); return bl(a[0]) === bl(a[1]); },
+      semua: (a) => { needN("semua", a, 1); return L2("semua", a[0]).every(bl); },
+      ada: (a) => { needN("ada", a, 1); return L2("ada", a[0]).some(bl); },
+      tabel_kebenaran: async (a) => { needN("tabel_kebenaran", a, 2); const f = fnArg("tabel_kebenaran", a[0]); const n = Z2("tabel_kebenaran", a[1]); if (n < 1 || n > 4) throw new PlexityError("'tabel_kebenaran' membutuhkan 1 sampai 4 variabel."); const o = []; for (let i = 0; i < (1 << n); i++) { const row = []; for (let j = n - 1; j >= 0; j--) row.push(!((i >> j) & 1)); o.push(row.concat([bl(await I.callValue(f, row, null))])); } return o; },
+    });
+    const gridOut = (rows) => rows.join("\n");
+    const chr1 = (nm, a, i) => { const c = a.length > i ? S2(nm, a[i]) : "*"; if (Array.from(c).length !== 1) throw new PlexityError("'" + nm + "' membutuhkan satu karakter."); return c; };
+    mod("pola", {
+      pascal: (a) => { needN("pascal", a, 1); const n = posInt("pascal", a[0], 1, 50); const r = [[1]]; for (let i = 1; i < n; i++) { const p = r[i - 1], q = [1]; for (let j = 1; j < i; j++) q.push(p[j - 1] + p[j]); q.push(1); r.push(q); } return r; },
+      spiral: (a) => { needN("spiral", a, 1); const n = posInt("spiral", a[0], 1, 50); const m = Array.from({ length: n }, () => new Array(n).fill(0)); let t = 0, b = n - 1, l = 0, r = n - 1, k = 1; while (t <= b && l <= r) { for (let j = l; j <= r; j++) m[t][j] = k++; t++; for (let i = t; i <= b; i++) m[i][r] = k++; r--; if (t <= b) { for (let j = r; j >= l; j--) m[b][j] = k++; b--; } if (l <= r) { for (let i = b; i >= t; i--) m[i][l] = k++; l++; } } return m; },
+      segitiga: (a) => { needN("segitiga", a, 1, 2); const n = posInt("segitiga", a[0], 1, 100), c = chr1("segitiga", a, 1); return gridOut(Array.from({ length: n }, (_, i) => c.repeat(i + 1))); },
+      piramida: (a) => { needN("piramida", a, 1, 2); const n = posInt("piramida", a[0], 1, 100), c = chr1("piramida", a, 1); return gridOut(Array.from({ length: n }, (_, i) => " ".repeat(n - i - 1) + c.repeat(2 * i + 1))); },
+      belah_ketupat: (a) => { needN("belah_ketupat", a, 1, 2); const n = posInt("belah_ketupat", a[0], 1, 60), c = chr1("belah_ketupat", a, 1); const up = Array.from({ length: n }, (_, i) => " ".repeat(n - i - 1) + c.repeat(2 * i + 1)); return gridOut(up.concat(up.slice(0, -1).reverse())); },
+      papan_catur: (a) => { needN("papan_catur", a, 1); const n = posInt("papan_catur", a[0], 1, 50); return gridOut(Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => ((i + j) % 2 ? "." : "#")).join(""))); },
+      fizzbuzz: (a) => { needN("fizzbuzz", a, 1); const n = posInt("fizzbuzz", a[0], 1, 10000); return Array.from({ length: n }, (_, i) => { const k = i + 1; return k % 15 === 0 ? "FizzBuzz" : k % 3 === 0 ? "Fizz" : k % 5 === 0 ? "Buzz" : String(k); }); },
+    });
+    const erfc = (x) => { if (x < 0) return 2 - erfc(-x); if (x < 2.5) { let s = x, t = x; for (let n = 1; n < 100; n++) { t *= -x * x / n; const d = t / (2 * n + 1); s += d; if (Math.abs(d) < 1e-17) break; } return 1 - 2 / Math.sqrt(Math.PI) * s; } let f = x; for (let k = 80; k >= 1; k--) f = x + (k / 2) / f; return Math.exp(-x * x) / (Math.sqrt(Math.PI) * f); };
+    const lgam = (n) => { let s = 0; for (let i = 2; i <= n; i++) s += Math.log(i); return s; };
+    const prob = (nm, p) => { N2(nm, p); if (p < 0 || p > 1) throw new PlexityError("'" + nm + "' membutuhkan peluang 0 sampai 1."); return p; };
+    const binPmf = (n, k, p) => { if (k < 0 || k > n) return 0; if (p === 0) return k === 0 ? 1 : 0; if (p === 1) return k === n ? 1 : 0; return Math.exp(lgam(n) - lgam(k) - lgam(n - k) + k * Math.log(p) + (n - k) * Math.log(1 - p)); };
+    mod("peluang", {
+      binomial: (a) => { needN("binomial", a, 3); const n = posInt("binomial", a[0], 0, 100000), k = Z2("binomial", a[1]); return binPmf(n, k, prob("binomial", a[2])); },
+      kumulatif_binomial: (a) => { needN("kumulatif_binomial", a, 3); const n = posInt("kumulatif_binomial", a[0], 0, 100000), k = Z2("kumulatif_binomial", a[1]), p = prob("kumulatif_binomial", a[2]); let s = 0; for (let i = 0; i <= Math.min(k, n); i++) s += binPmf(n, i, p); return Math.min(1, s); },
+      poisson: (a) => { needN("poisson", a, 2); const k = Z2("poisson", a[0]), l = N2("poisson", a[1]); if (l <= 0) throw new PlexityError("'poisson' membutuhkan lambda lebih dari nol."); if (k < 0) return 0; return Math.exp(-l + k * Math.log(l) - lgam(k)); },
+      geometrik: (a) => { needN("geometrik", a, 2); const k = Z2("geometrik", a[0]), p = prob("geometrik", a[1]); return k < 1 ? 0 : Math.pow(1 - p, k - 1) * p; },
+      minimal_satu: (a) => { needN("minimal_satu", a, 2); const p = prob("minimal_satu", a[0]), n = posInt("minimal_satu", a[1], 0, 1000000); return 1 - Math.pow(1 - p, n); },
+      normal_pdf: (a) => { needN("normal_pdf", a, 1, 3); const x = N2("normal_pdf", a[0]), mu = a.length > 1 ? N2("normal_pdf", a[1]) : 0, s = a.length > 2 ? N2("normal_pdf", a[2]) : 1; if (s <= 0) throw new PlexityError("'normal_pdf' membutuhkan simpangan baku lebih dari nol."); const z = (x - mu) / s; return Math.exp(-z * z / 2) / (s * Math.sqrt(2 * Math.PI)); },
+      normal_cdf: (a) => { needN("normal_cdf", a, 1, 3); const x = N2("normal_cdf", a[0]), mu = a.length > 1 ? N2("normal_cdf", a[1]) : 0, s = a.length > 2 ? N2("normal_cdf", a[2]) : 1; if (s <= 0) throw new PlexityError("'normal_cdf' membutuhkan simpangan baku lebih dari nol."); return 0.5 * erfc(-(x - mu) / (s * Math.SQRT2)); },
+      harapan: (a) => { needN("harapan", a, 2); const v = nums58("harapan", a[0]), p = nums58("harapan", a[1]); if (v.length !== p.length) throw new PlexityError("'harapan' membutuhkan nilai dan peluang berjumlah sama."); if (Math.abs(p.reduce((s, x) => s + x, 0) - 1) > 1e-9 || p.some((x) => x < 0)) throw new PlexityError("'harapan' membutuhkan peluang tidak negatif yang berjumlah 1."); return v.reduce((s, x, i) => s + x * p[i], 0); },
+    });
+    const cnt = (nm, n) => posInt(nm, n, 0, 100000);
+    mod("deret", {
+      aritmetika: (a) => { needN("aritmetika", a, 3); const s = N2("aritmetika", a[0]), d = N2("aritmetika", a[1]), n = cnt("aritmetika", a[2]); return Array.from({ length: n }, (_, i) => s + i * d); },
+      geometri: (a) => { needN("geometri", a, 3); const s = N2("geometri", a[0]), r = N2("geometri", a[1]), n = cnt("geometri", a[2]); return Array.from({ length: n }, (_, i) => s * Math.pow(r, i)); },
+      jumlah_aritmetika: (a) => { needN("jumlah_aritmetika", a, 3); const s = N2("jumlah_aritmetika", a[0]), d = N2("jumlah_aritmetika", a[1]), n = cnt("jumlah_aritmetika", a[2]); return n * (2 * s + (n - 1) * d) / 2; },
+      jumlah_geometri: (a) => { needN("jumlah_geometri", a, 3); const s = N2("jumlah_geometri", a[0]), r = N2("jumlah_geometri", a[1]), n = cnt("jumlah_geometri", a[2]); return r === 1 ? s * n : s * (Math.pow(r, n) - 1) / (r - 1); },
+      tak_hingga: (a) => { needN("tak_hingga", a, 2); const s = N2("tak_hingga", a[0]), r = N2("tak_hingga", a[1]); if (Math.abs(r) >= 1) throw new PlexityError("'tak_hingga' membutuhkan rasio antara -1 dan 1 (tidak termasuk)."); return s / (1 - r); },
+      segitiga: (a) => { needN("segitiga", a, 1); const n = cnt("segitiga", a[0]); return Array.from({ length: n }, (_, i) => (i + 1) * (i + 2) / 2); },
+      kuadrat: (a) => { needN("kuadrat", a, 1); const n = cnt("kuadrat", a[0]); return Array.from({ length: n }, (_, i) => (i + 1) * (i + 1)); },
+      collatz: (a) => { needN("collatz", a, 1); let n = Z2("collatz", a[0]); if (n < 1) throw new PlexityError("'collatz' membutuhkan bilangan bulat positif."); const o = [n]; while (n !== 1 && o.length < 10000) { n = n % 2 ? 3 * n + 1 : n / 2; o.push(n); } return o; },
+      tebak_pola: (a) => { needN("tebak_pola", a, 1); const v = nums58("tebak_pola", a[0], 3); const d = v[1] - v[0]; if (v.every((x, i) => i === 0 || Math.abs(x - v[i - 1] - d) < 1e-9)) return M2({ jenis: "aritmetika", selisih: d, berikut: v[v.length - 1] + d }); if (v[0] !== 0) { const r = v[1] / v[0]; if (v.every((x, i) => i === 0 || (v[i - 1] !== 0 && Math.abs(x / v[i - 1] - r) < 1e-9))) return M2({ jenis: "geometri", rasio: r, berikut: v[v.length - 1] * r }); } return null; },
+    });
+    G.define("ukur", async (a) => { I.need("ukur", a, 1); const f = fnArg("ukur", a[0]); const t0 = Date.now(); const h = await I.callValue(f, [], null); return M2({ hasil: h, milidetik: Date.now() - t0 }); });
+    G.define("bandingkan", (a) => { I.need("bandingkan", a, 2); const x = a[0], y = a[1]; if (!((isNum(x) && isNum(y)) || (typeof x === "string" && typeof y === "string"))) throw new PlexityError("'bandingkan' membutuhkan dua angka atau dua teks."); return x < y ? -1 : x > y ? 1 : 0; });
+    G.define("salin_dalam", (a) => { I.need("salin_dalam", a, 1); const cp2 = (v) => Array.isArray(v) ? v.map(cp2) : v instanceof Map ? new Map(Array.from(v, ([k, x]) => [k, cp2(x)])) : v instanceof Set ? new Set(Array.from(v, cp2)) : v; return cp2(a[0]); });
+    G.define("bantuan", (a) => { I.need("bantuan", a, 1); const n = I.strArg("bantuan", a[0]); if (has(KEYWORD_DOCS, n)) return n + ": " + KEYWORD_DOCS[n]; const v = G.values.get(n); if (typeof v === "function" && v.$ns) return n + ": " + Object.keys(v.$ns).join(", "); throw new PlexityError("'" + n + "' bukan kata kunci atau modul. Coba bantuan(\"jika\") atau bantuan(\"peta\")."); });
     mod("kata", {
       jumlah_kata: (a) => { needN("jumlah_kata", a, 1); const t = S2("jumlah_kata", a[0]).trim(); return t ? t.split(/\s+/).length : 0; },
       palindrom: (a) => { needN("palindrom", a, 1); const t = Array.from(S2("palindrom", a[0]).toLowerCase()).filter((c) => /[\p{L}\p{N}]/u.test(c)); return t.length > 0 && t.join("") === t.slice().reverse().join(""); },
@@ -2929,7 +3039,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = PlexityCor
 
 const META=PlexityCore.meta();
 const KW=new Set(META.keywords),CONST=new Set(META.consts.concat(["ini","induk"])),BUILTIN=new Set(META.builtins);
-const MODS=new Set(["matematika","acak","waktu","tanggal","json","regex","statistik","koleksi","sandi","web","grafik","kura","sistem","kata","susunan","bilangan","uang","warna","satuan","geometri","kalender","matriks","validasi","csv","url","hash","uuid","pengaturan","bit","aljabar","kode","graf","fisika","algoritma","pecahan","kompleks","analisis","tampil","struktur","simulasi","naskah","permainan","jam","peta"]);
+const MODS=new Set(["matematika","acak","waktu","tanggal","json","regex","statistik","koleksi","sandi","web","grafik","kura","sistem","kata","susunan","bilangan","uang","warna","satuan","geometri","kalender","matriks","validasi","csv","url","hash","uuid","pengaturan","bit","aljabar","kode","graf","fisika","algoritma","pecahan","kompleks","analisis","tampil","struktur","simulasi","naskah","permainan","jam","peta","rumus","vektor","logika","pola","peluang","deret"]);
 const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>Array.from((r||document).querySelectorAll(s));
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const TOKEN=/(#.*$)|("(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\])*'?)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_\u00C0-\u024F][A-Za-z0-9_\u00C0-\u024F]*)|(=>|[+\-*\/%=<>!]+)|([\s\S])/g;
