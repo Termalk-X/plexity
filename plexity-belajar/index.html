@@ -99,7 +99,7 @@ pre.code{margin:0;padding:12px 14px;background:#0b1324;color:#e2e8f0;border-radi
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "5.1 Rz";
+const VERSION = "5.2 Rz";
 const MAX_DEPTH = 5000;
 const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'", "tetap": "Konstanta yang tidak bisa diubah: tetap PI2 = 6.28", "uji": "Blok uji otomatis: uji \"nama\" { pastikan 1 + 1 adalah 2 }"};
 const KEYWORDS = new Set(Object.keys(KEYWORD_DOCS));
@@ -1214,6 +1214,219 @@ class Interpreter {
       bersih: () => { cv().clear(null); T.x = 0; T.y = 0; T.h = 0; T.down = true; return null; },
     });
     mod("sistem", { platform: () => (typeof window !== "undefined" ? "browser" : "node"), versi: () => VERSION, bahasa: () => (typeof navigator !== "undefined" && navigator.language) || "id" });
+
+    // ----- modul baru 5.2 -----
+    const S2 = (nm, x) => I.strArg(nm, x);
+    const N2 = (nm, x) => { if (typeof x !== "number" || Number.isNaN(x)) throw new PlexityError("'" + nm + "' membutuhkan angka."); return x; };
+    const Z2 = (nm, x) => { if (!Number.isInteger(x)) throw new PlexityError("'" + nm + "' membutuhkan bilangan bulat."); return x; };
+    const L2 = (nm, x) => { if (!Array.isArray(x)) throw new PlexityError("'" + nm + "' membutuhkan daftar."); return x; };
+    const M2 = (o) => { const m = new Map(); for (const k of Object.keys(o)) m.set(k, o[k]); return m; };
+    const needN = (nm, a, lo, hi) => { I.need(nm, a, lo, hi === undefined ? lo : hi); };
+    const eqv = (x, y) => eq(x, y);
+    const has2 = (arr, v) => arr.some((q) => eqv(q, v));
+    const uniq2 = (arr) => { const o = []; for (const v of arr) if (!has2(o, v)) o.push(v); return o; };
+    const isPrime = (n) => { if (n < 2) return false; if (n % 2 === 0) return n === 2; for (let i = 3; i * i <= n; i += 2) if (n % i === 0) return false; return true; };
+    const SAT = ["", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "delapan", "sembilan", "sepuluh", "sebelas"];
+    const terb = (n) => {
+      if (n < 12) return SAT[n];
+      if (n < 20) return terb(n - 10) + " belas";
+      if (n < 100) return terb(Math.floor(n / 10)) + " puluh" + (n % 10 ? " " + terb(n % 10) : "");
+      if (n < 200) return "seratus" + (n % 100 ? " " + terb(n % 100) : "");
+      if (n < 1000) return terb(Math.floor(n / 100)) + " ratus" + (n % 100 ? " " + terb(n % 100) : "");
+      if (n < 2000) return "seribu" + (n % 1000 ? " " + terb(n % 1000) : "");
+      const units = [[1e12, "triliun"], [1e9, "miliar"], [1e6, "juta"], [1e3, "ribu"]];
+      for (const [u, nm] of units) if (n >= u) return terb(Math.floor(n / u)) + " " + nm + (n % u ? " " + terb(n % u) : "");
+      return "";
+    };
+    const ROM = [[1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
+    const ribu = (n, d, sepT, sepD) => { const neg = n < 0; const f = Math.abs(n).toFixed(d); let [i, fr] = f.split("."); i = i.replace(/\B(?=(\d{3})+(?!\d))/g, sepT); return (neg ? "-" : "") + i + (fr ? sepD + fr : ""); };
+    const hexRgb = (nm, h) => { h = S2(nm, h).replace("#", ""); if (h.length === 3) h = h.split("").map((c) => c + c).join(""); if (!/^[0-9a-fA-F]{6}$/.test(h)) throw new PlexityError("'" + nm + "' membutuhkan warna hex seperti #1a2b3c."); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; };
+    const rgbHex = (c) => "#" + c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+    const FAKTOR = {
+      suhu: null,
+      panjang: { m: 1, km: 1000, cm: 0.01, mm: 0.001, mil: 1609.344, kaki: 0.3048, inci: 0.0254, yard: 0.9144 },
+      berat: { kg: 1, g: 0.001, mg: 0.000001, ton: 1000, pon: 0.45359237, ons: 0.0283495231 },
+      luas: { m2: 1, km2: 1e6, cm2: 0.0001, hektar: 10000, are: 100, ha: 10000 },
+      volume: { l: 1, ml: 0.001, m3: 1000, cc: 0.001, galon: 3.785411784 },
+    };
+    const konv = (jenis, a) => {
+      needN(jenis, a, 3); const v = N2(jenis, a[0]), d = S2(jenis, a[1]).toLowerCase(), k = S2(jenis, a[2]).toLowerCase();
+      if (jenis === "suhu") {
+        const toC = { c: (x) => x, f: (x) => (x - 32) * 5 / 9, k: (x) => x - 273.15, r: (x) => x * 5 / 4 };
+        const fromC = { c: (x) => x, f: (x) => x * 9 / 5 + 32, k: (x) => x + 273.15, r: (x) => x * 4 / 5 };
+        if (!toC[d] || !fromC[k]) throw new PlexityError("satuan suhu: c, f, k, r.");
+        return fromC[k](toC[d](v));
+      }
+      const t = FAKTOR[jenis];
+      if (!t[d] || !t[k]) throw new PlexityError("satuan " + jenis + " yang dikenal: " + Object.keys(t).join(", ") + ".");
+      return v * t[d] / t[k];
+    };
+    const leap = (y) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+    const dim = (y, m) => [31, leap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
+    const dayNum = (y, m, d) => Math.round(Date.UTC(y, m - 1, d) / 86400000);
+    const chkDate = (nm, y, m, d) => { Z2(nm, y); Z2(nm, m); Z2(nm, d); if (m < 1 || m > 12 || d < 1 || d > dim(y, m)) throw new PlexityError("tanggal tidak valid: " + y + "-" + m + "-" + d + "."); };
+    const det = (m) => {
+      const n2 = m.length; if (n2 === 1) return m[0][0]; if (n2 === 2) return m[0][0] * m[1][1] - m[0][1] * m[1][0];
+      let s = 0; for (let c = 0; c < n2; c++) s += (c % 2 ? -1 : 1) * m[0][c] * det(m.slice(1).map((r) => r.filter((_, j) => j !== c))); return s;
+    };
+    const mat = (nm, m) => { L2(nm, m); if (!m.length || !m.every((r) => Array.isArray(r) && r.length === m[0].length && r.every(isNum))) throw new PlexityError("'" + nm + "' membutuhkan matriks (daftar of daftar angka) berukuran sama."); return m; };
+    const crcT = (() => { const t = []; for (let n3 = 0; n3 < 256; n3++) { let c = n3; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n3] = c >>> 0; } return t; })();
+    const utf8 = (s) => Array.from(new TextEncoder().encode(s));
+    mod("kata", {
+      jumlah_kata: (a) => { needN("jumlah_kata", a, 1); const t = S2("jumlah_kata", a[0]).trim(); return t ? t.split(/\s+/).length : 0; },
+      palindrom: (a) => { needN("palindrom", a, 1); const t = Array.from(S2("palindrom", a[0]).toLowerCase()).filter((c) => /[\p{L}\p{N}]/u.test(c)); return t.length > 0 && t.join("") === t.slice().reverse().join(""); },
+      anagram: (a) => { needN("anagram", a, 2); const f = (s) => Array.from(S2("anagram", s).toLowerCase()).filter((c) => /[\p{L}\p{N}]/u.test(c)).sort().join(""); return f(a[0]) === f(a[1]); },
+      slug: (a) => { needN("slug", a, 1); return S2("slug", a[0]).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); },
+      balik_kata: (a) => { needN("balik_kata", a, 1); return S2("balik_kata", a[0]).split(/\s+/).reverse().join(" "); },
+      jumlah_vokal: (a) => { needN("jumlah_vokal", a, 1); return (S2("jumlah_vokal", a[0]).toLowerCase().match(/[aiueo]/g) || []).length; },
+      hitung_huruf: (a) => { needN("hitung_huruf", a, 1); const m = new Map(); for (const c of Array.from(S2("hitung_huruf", a[0]).toLowerCase())) if (/\p{L}/u.test(c)) m.set(c, (m.get(c) || 0) + 1); return m; },
+      sensor: (a) => { needN("sensor", a, 1, 3); const t = Array.from(S2("sensor", a[0])), k = a.length > 1 ? Z2("sensor", a[1]) : 2, g = a.length > 2 ? S2("sensor", a[2]) : "*"; return t.map((c, i) => (i < k || /\s/.test(c) ? c : g)).join(""); },
+      singkat: (a) => { needN("singkat", a, 2, 3); const t = Array.from(S2("singkat", a[0])), k = Z2("singkat", a[1]); return t.length <= k ? t.join("") : t.slice(0, Math.max(0, k)).join("") + (a.length > 2 ? S2("singkat", a[2]) : "..."); },
+      kata_terpanjang: (a) => { needN("kata_terpanjang", a, 1); const w = S2("kata_terpanjang", a[0]).split(/\s+/).filter(Boolean); return w.reduce((b, c) => (Array.from(c).length > Array.from(b).length ? c : b), ""); },
+    });
+    mod("susunan", {
+      irisan: (a) => { needN("irisan", a, 2); return uniq2(L2("irisan", a[0]).filter((x) => has2(L2("irisan", a[1]), x))); },
+      gabungan: (a) => { needN("gabungan", a, 2); return uniq2(L2("gabungan", a[0]).concat(L2("gabungan", a[1]))); },
+      selisih: (a) => { needN("selisih", a, 2); return uniq2(L2("selisih", a[0]).filter((x) => !has2(L2("selisih", a[1]), x))); },
+      transpos: (a) => { needN("transpos", a, 1); const m = L2("transpos", a[0]); return m.length ? m[0].map((_, j) => m.map((r) => r[j])) : []; },
+      permutasi: (a) => { needN("permutasi", a, 1); const d = L2("permutasi", a[0]); if (d.length > 8) throw new PlexityError("'permutasi' dibatasi 8 item."); const out = []; const rec = (cur, rest) => { if (!rest.length) { out.push(cur); return; } rest.forEach((x, i) => rec(cur.concat([x]), rest.filter((_, j) => j !== i))); }; rec([], d); return out; },
+      kombinasi: (a) => { needN("kombinasi", a, 2); const d = L2("kombinasi", a[0]), k = Z2("kombinasi", a[1]); const out = []; const rec = (s, cur) => { if (out.length > 5000) throw new PlexityError("'kombinasi' menghasilkan terlalu banyak."); if (cur.length === k) { out.push(cur); return; } for (let i = s; i < d.length; i++) rec(i + 1, cur.concat([d[i]])); }; if (k >= 0) rec(0, []); return out; },
+      acak_urut: (a) => { needN("acak_urut", a, 1); const d = L2("acak_urut", a[0]).slice(); for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } return d; },
+      ratakan_dalam: (a) => { needN("ratakan_dalam", a, 1); const f = (x) => (Array.isArray(x) ? x.reduce((o, y) => o.concat(f(y)), []) : [x]); return f(L2("ratakan_dalam", a[0])); },
+      jumlah_kumulatif: (a) => { needN("jumlah_kumulatif", a, 1); let s = 0; return L2("jumlah_kumulatif", a[0]).map((x) => (s += N2("jumlah_kumulatif", x))); },
+      berpasangan: (a) => { needN("berpasangan", a, 1); const d = L2("berpasangan", a[0]); const o = []; for (let i = 0; i + 1 < d.length; i++) o.push([d[i], d[i + 1]]); return o; },
+      selisih_berurutan: (a) => { needN("selisih_berurutan", a, 1); const d = L2("selisih_berurutan", a[0]); const o = []; for (let i = 0; i + 1 < d.length; i++) o.push(N2("selisih_berurutan", d[i + 1]) - N2("selisih_berurutan", d[i])); return o; },
+    });
+    mod("bilangan", {
+      prima: (a) => { needN("prima", a, 1); return isPrime(Z2("prima", a[0])); },
+      prima_hingga: (a) => { needN("prima_hingga", a, 1); const n3 = Z2("prima_hingga", a[0]); if (n3 > 1000000) throw new PlexityError("'prima_hingga' dibatasi 1.000.000."); const s = new Uint8Array(n3 + 1); const o = []; for (let i = 2; i <= n3; i++) { if (!s[i]) { o.push(i); for (let j = i * i; j <= n3; j += i) s[j] = 1; } } return o; },
+      faktor_prima: (a) => { needN("faktor_prima", a, 1); let n3 = Z2("faktor_prima", a[0]); if (n3 < 2) return []; const o = []; for (let p = 2; p * p <= n3; p++) while (n3 % p === 0) { o.push(p); n3 /= p; } if (n3 > 1) o.push(n3); return o; },
+      faktor: (a) => { needN("faktor", a, 1); const n3 = Z2("faktor", a[0]); if (n3 < 1) throw new PlexityError("'faktor' membutuhkan bilangan positif."); const o = []; for (let i = 1; i * i <= n3; i++) if (n3 % i === 0) { o.push(i); if (i * i !== n3) o.push(n3 / i); } return o.sort((x, y) => x - y); },
+      fibonacci: (a) => { needN("fibonacci", a, 1); const n3 = Z2("fibonacci", a[0]); if (n3 < 0 || n3 > 1000) throw new PlexityError("'fibonacci' menerima 0 sampai 1000."); let x = 0, y = 1; for (let i = 0; i < n3; i++) [x, y] = [y, x + y]; return x; },
+      fpb: (a) => { needN("fpb", a, 2); return gcd(Z2("fpb", a[0]), Z2("fpb", a[1])); },
+      kpk: (a) => { needN("kpk", a, 2); const x = Z2("kpk", a[0]), y = Z2("kpk", a[1]); return x === 0 || y === 0 ? 0 : Math.abs(x * y) / gcd(x, y); },
+      kombinasi: (a) => { needN("kombinasi", a, 2); const n3 = Z2("kombinasi", a[0]), k = Z2("kombinasi", a[1]); if (k < 0 || k > n3) return 0; let r = 1; for (let i = 1; i <= Math.min(k, n3 - k); i++) r = r * (n3 - i + 1) / i; return Math.round(r); },
+      ke_biner: (a) => { needN("ke_biner", a, 1); return Z2("ke_biner", a[0]).toString(2); },
+      dari_biner: (a) => { needN("dari_biner", a, 1); const t = S2("dari_biner", a[0]); if (!/^[01]+$/.test(t)) throw new PlexityError("'dari_biner' membutuhkan teks 0 dan 1."); return parseInt(t, 2); },
+      ke_heksa: (a) => { needN("ke_heksa", a, 1); return Z2("ke_heksa", a[0]).toString(16); },
+      dari_heksa: (a) => { needN("dari_heksa", a, 1); const t = S2("dari_heksa", a[0]).replace(/^0x/i, ""); if (!/^[0-9a-fA-F]+$/.test(t)) throw new PlexityError("'dari_heksa' membutuhkan teks heksadesimal."); return parseInt(t, 16); },
+      ke_romawi: (a) => { needN("ke_romawi", a, 1); let n3 = Z2("ke_romawi", a[0]); if (n3 < 1 || n3 > 3999) throw new PlexityError("'ke_romawi' menerima 1 sampai 3999."); let o = ""; for (const [v, s] of ROM) while (n3 >= v) { o += s; n3 -= v; } return o; },
+      dari_romawi: (a) => { needN("dari_romawi", a, 1); let t = S2("dari_romawi", a[0]).toUpperCase(), r = 0; if (!/^[MDCLXVI]+$/.test(t)) throw new PlexityError("'dari_romawi' membutuhkan angka romawi."); for (const [v, s] of ROM) while (t.startsWith(s)) { r += v; t = t.slice(s.length); } return r; },
+      terbilang: (a) => { needN("terbilang", a, 1); const n3 = Z2("terbilang", a[0]); if (Math.abs(n3) >= 1e15) throw new PlexityError("'terbilang' dibatasi di bawah 1 kuadriliun."); return n3 === 0 ? "nol" : (n3 < 0 ? "minus " : "") + terb(Math.abs(n3)); },
+      digit: (a) => { needN("digit", a, 1); return Array.from(String(Math.abs(Z2("digit", a[0])))).map(Number); },
+      jumlah_digit: (a) => { needN("jumlah_digit", a, 1); return Array.from(String(Math.abs(Z2("jumlah_digit", a[0])))).reduce((s, c) => s + Number(c), 0); },
+      sempurna: (a) => { needN("sempurna", a, 1); const n3 = Z2("sempurna", a[0]); if (n3 < 2) return false; let s = 1; for (let i = 2; i * i <= n3; i++) if (n3 % i === 0) { s += i; if (i * i !== n3) s += n3 / i; } return s === n3; },
+      armstrong: (a) => { needN("armstrong", a, 1); const t = String(Math.abs(Z2("armstrong", a[0]))); return Array.from(t).reduce((s, c) => s + Math.pow(Number(c), t.length), 0) === Math.abs(a[0]); },
+    });
+    mod("uang", {
+      rupiah: (a) => { needN("rupiah", a, 1, 2); return "Rp " + ribu(N2("rupiah", a[0]), a.length > 1 ? Z2("rupiah", a[1]) : 0, ".", ","); },
+      format_angka: (a) => { needN("format_angka", a, 1, 2); return ribu(N2("format_angka", a[0]), a.length > 1 ? Z2("format_angka", a[1]) : 0, ".", ","); },
+      bunga_majemuk: (a) => { needN("bunga_majemuk", a, 3); return N2("bunga_majemuk", a[0]) * Math.pow(1 + N2("bunga_majemuk", a[1]) / 100, N2("bunga_majemuk", a[2])); },
+      cicilan: (a) => { needN("cicilan", a, 3); const p = N2("cicilan", a[0]), r = N2("cicilan", a[1]) / 100 / 12, b = Z2("cicilan", a[2]); if (b < 1) throw new PlexityError("'cicilan' membutuhkan jumlah bulan minimal 1."); return r === 0 ? p / b : p * r / (1 - Math.pow(1 + r, -b)); },
+      persen: (a) => { needN("persen", a, 2); const t = N2("persen", a[1]); if (t === 0) throw new PlexityError("'persen' tidak dapat membagi dengan nol."); return N2("persen", a[0]) / t * 100; },
+      diskon: (a) => { needN("diskon", a, 2); return N2("diskon", a[0]) * (1 - N2("diskon", a[1]) / 100); },
+      ppn: (a) => { needN("ppn", a, 1, 2); return N2("ppn", a[0]) * (1 + (a.length > 1 ? N2("ppn", a[1]) : 11) / 100); },
+      kembalian: (a) => { needN("kembalian", a, 2); const k = N2("kembalian", a[1]) - N2("kembalian", a[0]); return k; },
+    });
+    mod("warna", {
+      hex_ke_rgb: (a) => { needN("hex_ke_rgb", a, 1); return hexRgb("hex_ke_rgb", a[0]); },
+      rgb_ke_hex: (a) => { needN("rgb_ke_hex", a, 3); return rgbHex(a.map((v) => N2("rgb_ke_hex", v))); },
+      terang: (a) => { needN("terang", a, 2); const p = N2("terang", a[1]) / 100; return rgbHex(hexRgb("terang", a[0]).map((v) => v + (255 - v) * p)); },
+      gelap: (a) => { needN("gelap", a, 2); const p = N2("gelap", a[1]) / 100; return rgbHex(hexRgb("gelap", a[0]).map((v) => v * (1 - p))); },
+      campur: (a) => { needN("campur", a, 2, 3); const w = a.length > 2 ? N2("campur", a[2]) / 100 : 0.5, x = hexRgb("campur", a[0]), y = hexRgb("campur", a[1]); return rgbHex(x.map((v, i) => v * (1 - w) + y[i] * w)); },
+      kecerahan: (a) => { needN("kecerahan", a, 1); const [r, g, b] = hexRgb("kecerahan", a[0]); return Math.round(0.299 * r + 0.587 * g + 0.114 * b); },
+      acak: () => rgbHex([0, 0, 0].map(() => Math.floor(Math.random() * 256))),
+      kontras: (a) => { needN("kontras", a, 1); const [r, g, b] = hexRgb("kontras", a[0]); return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? "#000000" : "#ffffff"; },
+    });
+    mod("satuan", {
+      suhu: (a) => konv("suhu", a),
+      panjang: (a) => konv("panjang", a),
+      berat: (a) => konv("berat", a),
+      luas: (a) => konv("luas", a),
+      volume: (a) => konv("volume", a),
+      durasi: (a) => { needN("durasi", a, 1); let s = Math.floor(Math.abs(N2("durasi", a[0]))); const h = Math.floor(s / 86400), j = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), d = s % 60; const p = []; if (h) p.push(h + " hari"); if (j) p.push(j + " jam"); if (m) p.push(m + " menit"); if (d || !p.length) p.push(d + " detik"); return p.join(" "); },
+      ukuran_berkas: (a) => { needN("ukuran_berkas", a, 1); let v = N2("ukuran_berkas", a[0]); const u = ["B", "KB", "MB", "GB", "TB"]; let i = 0; while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; } return (Math.round(v * 100) / 100) + " " + u[i]; },
+    });
+    mod("geometri", {
+      luas_lingkaran: (a) => { needN("luas_lingkaran", a, 1); return Math.PI * N2("luas_lingkaran", a[0]) ** 2; },
+      keliling_lingkaran: (a) => { needN("keliling_lingkaran", a, 1); return 2 * Math.PI * N2("keliling_lingkaran", a[0]); },
+      luas_persegi_panjang: (a) => { needN("luas_persegi_panjang", a, 2); return N2("luas_persegi_panjang", a[0]) * N2("luas_persegi_panjang", a[1]); },
+      luas_segitiga: (a) => { needN("luas_segitiga", a, 2); return N2("luas_segitiga", a[0]) * N2("luas_segitiga", a[1]) / 2; },
+      luas_trapesium: (a) => { needN("luas_trapesium", a, 3); return (N2("luas_trapesium", a[0]) + N2("luas_trapesium", a[1])) * N2("luas_trapesium", a[2]) / 2; },
+      volume_bola: (a) => { needN("volume_bola", a, 1); return 4 / 3 * Math.PI * N2("volume_bola", a[0]) ** 3; },
+      volume_tabung: (a) => { needN("volume_tabung", a, 2); return Math.PI * N2("volume_tabung", a[0]) ** 2 * N2("volume_tabung", a[1]); },
+      volume_kerucut: (a) => { needN("volume_kerucut", a, 2); return Math.PI * N2("volume_kerucut", a[0]) ** 2 * N2("volume_kerucut", a[1]) / 3; },
+      volume_balok: (a) => { needN("volume_balok", a, 3); return N2("volume_balok", a[0]) * N2("volume_balok", a[1]) * N2("volume_balok", a[2]); },
+      hipotenusa: (a) => { needN("hipotenusa", a, 2); return Math.hypot(N2("hipotenusa", a[0]), N2("hipotenusa", a[1])); },
+      jarak: (a) => { needN("jarak", a, 4); return Math.hypot(N2("jarak", a[2]) - N2("jarak", a[0]), N2("jarak", a[3]) - N2("jarak", a[1])); },
+      titik_tengah: (a) => { needN("titik_tengah", a, 4); return [(N2("titik_tengah", a[0]) + N2("titik_tengah", a[2])) / 2, (N2("titik_tengah", a[1]) + N2("titik_tengah", a[3])) / 2]; },
+      derajat: (a) => { needN("derajat", a, 1); return N2("derajat", a[0]) * 180 / Math.PI; },
+      radian: (a) => { needN("radian", a, 1); return N2("radian", a[0]) * Math.PI / 180; },
+    });
+    const BLN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+    const HR = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    mod("kalender", {
+      kabisat: (a) => { needN("kabisat", a, 1); return leap(Z2("kabisat", a[0])); },
+      hari_dalam_bulan: (a) => { needN("hari_dalam_bulan", a, 2); const y = Z2("hari_dalam_bulan", a[0]), m = Z2("hari_dalam_bulan", a[1]); if (m < 1 || m > 12) throw new PlexityError("bulan harus 1 sampai 12."); return dim(y, m); },
+      nama_hari: (a) => { needN("nama_hari", a, 3); chkDate("nama_hari", a[0], a[1], a[2]); return HR[new Date(Date.UTC(a[0], a[1] - 1, a[2])).getUTCDay()]; },
+      nama_bulan: (a) => { needN("nama_bulan", a, 1); const m = Z2("nama_bulan", a[0]); if (m < 1 || m > 12) throw new PlexityError("bulan harus 1 sampai 12."); return BLN[m - 1]; },
+      hari_ke_tahun: (a) => { needN("hari_ke_tahun", a, 3); chkDate("hari_ke_tahun", a[0], a[1], a[2]); return dayNum(a[0], a[1], a[2]) - dayNum(a[0], 1, 1) + 1; },
+      selisih_hari: (a) => { needN("selisih_hari", a, 6); chkDate("selisih_hari", a[0], a[1], a[2]); chkDate("selisih_hari", a[3], a[4], a[5]); return dayNum(a[3], a[4], a[5]) - dayNum(a[0], a[1], a[2]); },
+      tambah_hari: (a) => { needN("tambah_hari", a, 4); chkDate("tambah_hari", a[0], a[1], a[2]); const d = new Date(Date.UTC(a[0], a[1] - 1, a[2] + Z2("tambah_hari", a[3]))); return [d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()]; },
+      akhir_pekan: (a) => { needN("akhir_pekan", a, 3); chkDate("akhir_pekan", a[0], a[1], a[2]); const w = new Date(Date.UTC(a[0], a[1] - 1, a[2])).getUTCDay(); return w === 0 || w === 6; },
+    });
+    mod("matriks", {
+      identitas: (a) => { needN("identitas", a, 1); const k = Z2("identitas", a[0]); return Array.from({ length: k }, (_, i) => Array.from({ length: k }, (_, j) => (i === j ? 1 : 0))); },
+      nol: (a) => { needN("nol", a, 2); return Array.from({ length: Z2("nol", a[0]) }, () => Array(Z2("nol", a[1])).fill(0)); },
+      tambah: (a) => { needN("tambah", a, 2); const x = mat("tambah", a[0]), y = mat("tambah", a[1]); if (x.length !== y.length || x[0].length !== y[0].length) throw new PlexityError("ukuran matriks harus sama."); return x.map((r, i) => r.map((v, j) => v + y[i][j])); },
+      kali: (a) => { needN("kali", a, 2); const x = mat("kali", a[0]), y = mat("kali", a[1]); if (x[0].length !== y.length) throw new PlexityError("kolom matriks pertama harus sama dengan baris matriks kedua."); return x.map((r) => y[0].map((_, j) => r.reduce((s, v, k) => s + v * y[k][j], 0))); },
+      skalar: (a) => { needN("skalar", a, 2); const c = N2("skalar", a[1]); return mat("skalar", a[0]).map((r) => r.map((v) => v * c)); },
+      transpos: (a) => { needN("transpos", a, 1); const m = mat("transpos", a[0]); return m[0].map((_, j) => m.map((r) => r[j])); },
+      determinan: (a) => { needN("determinan", a, 1); const m = mat("determinan", a[0]); if (m.length !== m[0].length) throw new PlexityError("'determinan' membutuhkan matriks persegi."); if (m.length > 8) throw new PlexityError("'determinan' dibatasi 8x8."); return det(m); },
+    });
+    mod("validasi", {
+      email: (a) => { needN("email", a, 1); return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(S2("email", a[0])); },
+      angka: (a) => { needN("angka", a, 1); const t = S2("angka", a[0]).trim(); return t !== "" && !Number.isNaN(Number(t)); },
+      url: (a) => { needN("url", a, 1); return /^https?:\/\/[^\s/$.?#][^\s]*$/i.test(S2("url", a[0])); },
+      kosong: (a) => { needN("kosong", a, 1); const v = a[0]; return v === null || v === undefined || (typeof v === "string" && v.trim() === "") || (Array.isArray(v) && !v.length) || (v instanceof Map && !v.size); },
+      telepon_id: (a) => { needN("telepon_id", a, 1); return /^(\+62|62|0)8[1-9][0-9]{6,10}$/.test(S2("telepon_id", a[0]).replace(/[\s-]/g, "")); },
+      huruf_saja: (a) => { needN("huruf_saja", a, 1); return /^\p{L}+$/u.test(S2("huruf_saja", a[0])); },
+      sandi_kuat: (a) => { needN("sandi_kuat", a, 1); const t = S2("sandi_kuat", a[0]); return t.length >= 8 && /[a-z]/.test(t) && /[A-Z]/.test(t) && /\d/.test(t); },
+      antara: (a) => { needN("antara", a, 3); return N2("antara", a[0]) >= N2("antara", a[1]) && a[0] <= N2("antara", a[2]); },
+    });
+    mod("csv", {
+      urai: (a) => {
+        needN("urai", a, 1, 2); const t = S2("urai", a[0]), sep = a.length > 1 ? S2("urai", a[1]) : ",";
+        const rows = []; let row = [], cur = "", q = false;
+        for (let i = 0; i < t.length; i++) {
+          const c = t[i];
+          if (q) { if (c === '"') { if (t[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+          else if (c === '"') q = true;
+          else if (t.startsWith(sep, i)) { row.push(cur); cur = ""; i += sep.length - 1; }
+          else if (c === "\n" || c === "\r") { if (c === "\r" && t[i + 1] === "\n") i++; row.push(cur); rows.push(row); row = []; cur = ""; }
+          else cur += c;
+        }
+        if (cur !== "" || row.length) { row.push(cur); rows.push(row); }
+        return rows;
+      },
+      ke_teks: (a) => { needN("ke_teks", a, 1, 2); const sep = a.length > 1 ? S2("ke_teks", a[1]) : ","; return L2("ke_teks", a[0]).map((r) => L2("ke_teks", r).map((v) => { const s = toText(v); return s.includes(sep) || /["\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(sep)).join("\n"); },
+    });
+    mod("url", {
+      encode: (a) => { needN("encode", a, 1); return encodeURIComponent(S2("encode", a[0])); },
+      decode: (a) => { needN("decode", a, 1); try { return decodeURIComponent(S2("decode", a[0])); } catch (_) { throw new PlexityError("'decode' menerima teks URL yang tidak valid."); } },
+      urai_query: (a) => { needN("urai_query", a, 1); const t = S2("urai_query", a[0]).replace(/^[^?]*\?/, "").replace(/#.*$/, ""); const m = new Map(); for (const p of t.split("&")) { if (!p) continue; const i = p.indexOf("="); const k = decodeURIComponent((i < 0 ? p : p.slice(0, i)).replace(/\+/g, " ")), v = i < 0 ? "" : decodeURIComponent(p.slice(i + 1).replace(/\+/g, " ")); m.set(k, v); } return m; },
+      buat_query: (a) => { needN("buat_query", a, 1); if (!(a[0] instanceof Map)) throw new PlexityError("'buat_query' membutuhkan kamus."); return Array.from(a[0]).map(([k, v]) => encodeURIComponent(String(k)) + "=" + encodeURIComponent(toText(v))).join("&"); },
+    });
+    mod("hash", {
+      djb2: (a) => { needN("djb2", a, 1); let h = 5381; for (const b of utf8(S2("djb2", a[0]))) h = ((h * 33) ^ b) >>> 0; return h; },
+      fnv1a: (a) => { needN("fnv1a", a, 1); let h = 0x811c9dc5; for (const b of utf8(S2("fnv1a", a[0]))) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; } return h; },
+      crc32: (a) => { needN("crc32", a, 1); let c = 0xFFFFFFFF; for (const b of utf8(S2("crc32", a[0]))) c = crcT[(c ^ b) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; },
+      heksa: (a) => { needN("heksa", a, 1); return utf8(S2("heksa", a[0])).map((b) => b.toString(16).padStart(2, "0")).join(""); },
+    });
+    mod("uuid", {
+      baru: () => "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => { const r = Math.floor(Math.random() * 16); return (c === "x" ? r : (r & 3) | 8).toString(16); }),
+      pendek: (a) => { needN("pendek", a, 0, 1); const n3 = a.length ? Z2("pendek", a[0]) : 8; if (n3 < 1 || n3 > 64) throw new PlexityError("'pendek' menerima panjang 1 sampai 64."); const ch = "abcdefghijklmnopqrstuvwxyz0123456789"; let o = ""; for (let i = 0; i < n3; i++) o += ch[Math.floor(Math.random() * ch.length)]; return o; },
+    });
     G.get("waktu").$ns.tunda = (a) => { const p = I.f_tidur(a); p.catch(() => {}); return new Janji(p); };
     G.define("tunggu_semua", (a) => {
       I.need("tunggu_semua", a, 1);
@@ -2456,7 +2669,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = PlexityCor
 
 const META=PlexityCore.meta();
 const KW=new Set(META.keywords),CONST=new Set(META.consts.concat(["ini","induk"])),BUILTIN=new Set(META.builtins);
-const MODS=new Set(["matematika","acak","waktu","tanggal","json","regex","statistik","koleksi","sandi","web","grafik","kura","sistem"]);
+const MODS=new Set(["matematika","acak","waktu","tanggal","json","regex","statistik","koleksi","sandi","web","grafik","kura","sistem","kata","susunan","bilangan","uang","warna","satuan","geometri","kalender","matriks","validasi","csv","url","hash","uuid"]);
 const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>Array.from((r||document).querySelectorAll(s));
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const TOKEN=/(#.*$)|("(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\])*'?)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_\u00C0-\u024F][A-Za-z0-9_\u00C0-\u024F]*)|(=>|[+\-*\/%=<>!]+)|([\s\S])/g;
