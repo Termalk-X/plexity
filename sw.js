@@ -1,6 +1,6 @@
 // Plexity service worker: jaringan dulu supaya versi terbaru langsung tampil, cache untuk offline.
-const CACHE = "plexity-v6.3ty";
-const PAGES = ["/", "/plexity-compiler/", "/plexity-belajar/", "/plexity-galeri/", "/plexity-tantangan/", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];
+const CACHE = "plexity-v6.4ty";
+const PAGES = ["/", "/plexity-compiler/", "/plexity-belajar/", "/plexity-galeri/", "/plexity-tantangan/", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/logo-emblem.png", "/logo-wordmark.png", "/logo-wordmark-dark.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(PAGES.map((u) => fetch(u, { cache: "reload" }).then((r) => (r && r.ok ? c.put(u, r) : null)).catch(() => null)))).then(() => self.skipWaiting()));
 });
