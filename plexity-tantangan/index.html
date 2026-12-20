@@ -98,7 +98,7 @@ pre.code{margin:0;padding:12px 14px;background:#0b1324;color:#e2e8f0;border-radi
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "6.5 Ty";
+const VERSION = "6.6 Ty";
 const MAX_DEPTH = 5000;
 const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'", "tetap": "Konstanta yang tidak bisa diubah: tetap PI2 = 6.28", "uji": "Blok uji otomatis: uji \"nama\" { pastikan 1 + 1 adalah 2 }"};
 const SOFT_DOCS = {"akhir": "Penutup blok tanpa kurung kurawal: jika x > 5 ... akhir", "hapuskan": "Hapus (del): hapuskan x, hapuskan daftar[0], hapuskan kamus[\"a\"]", "umum": "Variabel global (global): umum total, di dalam fungsi", "luar": "Variabel fungsi pembungkus (nonlocal): luar hitung", "dari": "Ambil sebagian berkas (from): dari \"alat.pxy\" ambil sapa, pamit", "lambda": "Fungsi kecil gaya Python: lambda x, y => x + y", "ataujika": "Sama dengan 'lain jika' (elif): ataujika kondisi { }", "sukses": "Blok try-else: jalan jika 'coba' tidak error: sukses { }", "hasilkan_dari": "Hasilkan semua isi (yield from): hasilkan_dari daftar", "cetak": "Fungsi cetak (print): cetak(\"halo\", 5)", "adalah bukan": "Bukan sama dengan (is not): x adalah bukan kosong"};
@@ -2199,6 +2199,127 @@ class Interpreter {
         cari: async (a) => { needN("cari", a, 2); fnArg("cari", a[0]); for (const x of lst("cari", a[1])) if (truthy(await I.callValue(a[0], [x], null))) return x; return null; },
       });
     }
+
+    {
+      const cmp = (p, q) => { if (p === q) return 0; if (Array.isArray(p) && Array.isArray(q)) { const n = Math.min(p.length, q.length); for (let i = 0; i < n; i++) { const c = cmp(p[i], q[i]); if (c) return c; } return p.length - q.length; } if (typeof p === "number" && typeof q === "number") return p < q ? -1 : p > q ? 1 : 0; if (typeof p === "boolean") p = p ? 1 : 0; if (typeof q === "boolean") q = q ? 1 : 0; if (typeof p === "number" && typeof q === "number") return p - q; if (typeof p !== typeof q) throw new PlexityError("'heapxq' tidak bisa membandingkan " + typeof p + " dengan " + typeof q + "."); return p < q ? -1 : 1; };
+      const sdown = (h, start, pos) => { const nw = h[pos]; while (pos > start) { const pp = (pos - 1) >> 1, par = h[pp]; if (cmp(nw, par) < 0) { h[pos] = par; pos = pp; continue; } break; } h[pos] = nw; };
+      const sup = (h, pos) => { const end = h.length, start = pos, nw = h[pos]; let ch = 2 * pos + 1; while (ch < end) { const r = ch + 1; if (r < end && !(cmp(h[ch], h[r]) < 0)) ch = r; h[pos] = h[ch]; pos = ch; ch = 2 * pos + 1; } h[pos] = nw; sdown(h, start, pos); };
+      const hp = (nm, v) => L2(nm, v).slice();
+      const keyed = async (nm, l, f) => { if (f === undefined || f === null) return l.map((x) => [x, x]); fnArg(nm, f); const out = []; for (const x of l) out.push([await I.callValue(f, [x], null), x]); return out; };
+      const sortedBy = async (nm, l, f, rev) => { const ks = await keyed(nm, l, f); const idx = ks.map((p, i) => [p[0], p[1], i]); idx.sort((p, q) => (rev ? cmp(q[0], p[0]) : cmp(p[0], q[0])) || p[2] - q[2]); return idx.map((p) => p[1]); };
+      const bis = (nm, a, right) => { needN(nm, a, 2); const l = L2(nm, a[0]), x = a[1]; let lo = 0, hi = l.length; while (lo < hi) { const m = (lo + hi) >> 1; if (right) { if (cmp(x, l[m]) < 0) hi = m; else lo = m + 1; } else { if (cmp(l[m], x) < 0) lo = m + 1; else hi = m; } } return lo; };
+      mod("heapxq", {
+        heapify: (a) => { needN("heapify", a, 1); const h = hp("heapify", a[0]); for (let i = (h.length >> 1) - 1; i >= 0; i--) sup(h, i); return h; },
+        heappush: (a) => { needN("heappush", a, 2); const h = hp("heappush", a[0]); h.push(a[1]); sdown(h, 0, h.length - 1); return h; },
+        heappop: (a) => { needN("heappop", a, 1); const h = hp("heappop", a[0]); if (!h.length) throw new PlexityError("'heappop' pada tumpukan kosong."); const last = h.pop(); if (!h.length) return [last, h]; const ret = h[0]; h[0] = last; sup(h, 0); return [ret, h]; },
+        heappushpop: (a) => { needN("heappushpop", a, 2); const h = hp("heappushpop", a[0]); if (h.length && cmp(h[0], a[1]) < 0) { const ret = h[0]; h[0] = a[1]; sup(h, 0); return [ret, h]; } return [a[1], h]; },
+        heapreplace: (a) => { needN("heapreplace", a, 2); const h = hp("heapreplace", a[0]); if (!h.length) throw new PlexityError("'heapreplace' pada tumpukan kosong."); const ret = h[0]; h[0] = a[1]; sup(h, 0); return [ret, h]; },
+        nlargest: async (a) => { needN("nlargest", a, 2, 3); const n = posInt("nlargest", a[0], 0, 1e9); return (await sortedBy("nlargest", L2("nlargest", a[1]), a[2], true)).slice(0, n); },
+        nsmallest: async (a) => { needN("nsmallest", a, 2, 3); const n = posInt("nsmallest", a[0], 0, 1e9); return (await sortedBy("nsmallest", L2("nsmallest", a[1]), a[2], false)).slice(0, n); },
+        merge: (a) => { const ls = a.map((x) => L2("merge", x)); const all = []; ls.forEach((l, li) => l.forEach((x, i) => all.push([x, li, i]))); all.sort((p, q) => cmp(p[0], q[0]) || p[1] - q[1] || p[2] - q[2]); return all.map((p) => p[0]); },
+        bisect_left: (a) => bis("bisect_left", a, false),
+        bisect_right: (a) => bis("bisect_right", a, true),
+        bisect: (a) => bis("bisect", a, true),
+        insort: (a) => { const l = L2("insort", a[0]).slice(), i = bis("insort", a, true); l.splice(i, 0, a[1]); return l; },
+        insort_left: (a) => { const l = L2("insort_left", a[0]).slice(), i = bis("insort_left", a, false); l.splice(i, 0, a[1]); return l; },
+      });
+    }
+
+    {
+      const WSC = "\\t\\n\\x0b\\x0c\\r ", W = "[\\p{L}\\p{N}_]", WP = "[\\p{L}\\p{N}_!\"'&.,?]", LT = "[\\p{L}_]", WS = "[" + WSC + "]", NWS = "[^" + WSC + "]";
+      const SEP = new RegExp("(" + WS + "+|(?<=" + WP + ")-{2,}(?=" + W + ")|" + NWS + "+?(?:-(?:(?<=" + LT + "{2}-)|(?<=" + LT + "-" + LT + "-))(?=" + LT + "-?" + LT + ")|(?=" + WS + "|$)|(?<=" + WP + ")(?=-{2,}" + W + ")))", "u");
+      const expandTabs = (s) => { let col = 0, out = ""; for (const ch of s) { if (ch === "\t") { const n = 8 - (col % 8); out += " ".repeat(n); col += n; } else if (ch === "\n" || ch === "\r") { out += ch; col = 0; } else { out += ch; col++; } } return out; };
+      const len = (s) => Array.from(s).length;
+      const cut = (s, a, b) => Array.from(s).slice(a, b).join("");
+      const isBlank = (s) => s.trim() === "";
+      const wrapLines = (nm, text, width, ini, sub, maxLines, placeholder) => {
+        text = expandTabs(text).replace(new RegExp(WS, "g"), " ");
+        const chunks = text.split(SEP).filter((x) => x !== undefined && x !== "");
+        const lines = []; chunks.reverse();
+        if (maxLines !== null && maxLines !== undefined) { const ind = maxLines > 1 ? sub : ini; if (len(ind) + len(placeholder.replace(/^\s+/, "")) > width) throw new PlexityError("'" + nm + "': lebar terlalu kecil untuk penanda."); }
+        while (chunks.length) {
+          let cur = [], curLen = 0; const indent = lines.length ? sub : ini; const w = width - len(indent);
+          if (chunks.length && isBlank(chunks[chunks.length - 1]) && lines.length) chunks.pop();
+          while (chunks.length) { const l = len(chunks[chunks.length - 1]); if (curLen + l <= w) { cur.push(chunks.pop()); curLen += l; } else break; }
+          if (chunks.length && len(chunks[chunks.length - 1]) > w) {
+            const spaceLeft = w < 1 ? 1 : w - curLen; const chunk = chunks[chunks.length - 1], arr = Array.from(chunk); let end = spaceLeft;
+            if (arr.length > spaceLeft) { const hy = arr.slice(0, spaceLeft).lastIndexOf("-"); if (hy > 0 && arr.slice(0, hy).some((c) => c !== "-")) end = hy + 1; }
+            cur.push(arr.slice(0, end).join("")); chunks[chunks.length - 1] = arr.slice(end).join("");
+          }
+          curLen = cur.reduce((s, c) => s + len(c), 0);
+          if (cur.length && isBlank(cur[cur.length - 1])) { curLen -= len(cur[cur.length - 1]); cur.pop(); }
+          if (cur.length) {
+            if (maxLines === null || maxLines === undefined || lines.length + 1 < maxLines || ((!chunks.length || (chunks.length === 1 && isBlank(chunks[0]))) && curLen <= w)) lines.push(indent + cur.join(""));
+            else {
+              let done = false;
+              while (cur.length) { if (!isBlank(cur[cur.length - 1]) && curLen + len(placeholder) <= w) { cur.push(placeholder); lines.push(indent + cur.join("")); done = true; break; } curLen -= len(cur[cur.length - 1]); cur.pop(); }
+              if (!done) { if (lines.length) { const prev = lines[lines.length - 1].replace(/\s+$/, ""); if (len(prev) + len(placeholder) <= width) { lines[lines.length - 1] = prev + placeholder; break; } } lines.push(indent + placeholder.replace(/^\s+/, "")); }
+              break;
+            }
+          }
+        }
+        return lines;
+      };
+      const opts = (nm, a, i) => { const w = a.length > i && a[i] !== null ? posInt(nm, a[i], 1, 100000) : 70, ini = a.length > i + 1 && a[i + 1] !== null ? S2(nm, a[i + 1]) : "", sub = a.length > i + 2 && a[i + 2] !== null ? S2(nm, a[i + 2]) : ""; if (len(ini) >= w || len(sub) >= w) throw new PlexityError("'" + nm + "': lebar harus lebih besar dari indentasi."); return [w, ini, sub]; };
+      mod("textxwrap", {
+        wrap: (a) => { needN("wrap", a, 1, 4); const [w, ini, sub] = opts("wrap", a, 1); return wrapLines("wrap", S2("wrap", a[0]), w, ini, sub, null, ""); },
+        fill: (a) => { needN("fill", a, 1, 4); const [w, ini, sub] = opts("fill", a, 1); return wrapLines("fill", S2("fill", a[0]), w, ini, sub, null, "").join("\n"); },
+        shorten: (a) => { needN("shorten", a, 2, 3); const w = posInt("shorten", a[1], 1, 100000), ph = a.length > 2 ? S2("shorten", a[2]) : " [...]"; const t = S2("shorten", a[0]).split(/[ \t\n\x0b\x0c\r]+/).filter(Boolean).join(" "); return wrapLines("shorten", t, w, "", "", 1, ph).join("\n"); },
+        dedent: (a) => { needN("dedent", a, 1); let t = S2("dedent", a[0]).replace(/^[ \t]+$/gm, ""); let margin = null; for (const m of t.matchAll(/(^[ \t]*)(?:[^ \t\n])/gm)) { const ind = m[1]; if (margin === null) margin = ind; else if (ind.startsWith(margin)) continue; else if (margin.startsWith(ind)) margin = ind; else { let k = 0; while (k < margin.length && k < ind.length && margin[k] === ind[k]) k++; margin = margin.slice(0, k); } } if (margin) t = t.replace(new RegExp("^" + margin, "gm"), ""); return t; },
+        indent: (a) => { needN("indent", a, 2); const pre = S2("indent", a[1]); return S2("indent", a[0]).split(/(?<=\n)/).map((l) => (l.trim() === "" ? l : pre + l)).join(""); },
+      });
+    }
+
+    {
+      const isNumV = (v) => typeof v === "number" && !Number.isNaN(v);
+      const mat = (nm, X) => { if (!Array.isArray(X) || !X.length) throw new PlexityError("'" + nm + "' membutuhkan daftar data yang tidak kosong."); const rows = X.map((r) => (Array.isArray(r) ? r : [r])); const d = rows[0].length; if (!d || rows.some((r) => r.length !== d || !r.every(isNumV))) throw new PlexityError("'" + nm + "' membutuhkan data berupa angka dengan jumlah kolom yang sama di tiap baris."); return rows; };
+      const nvec = (nm, y) => { if (!Array.isArray(y) || !y.length || !y.every(isNumV)) throw new PlexityError("'" + nm + "' membutuhkan daftar angka yang tidak kosong."); return y; };
+      const labs = (nm, y) => { if (!Array.isArray(y) || !y.length) throw new PlexityError("'" + nm + "' membutuhkan daftar label yang tidak kosong."); return y; };
+      const same = (nm, a, b) => { if (a.length !== b.length) throw new PlexityError("'" + nm + "' membutuhkan dua daftar sama panjang."); };
+      const cmpL = (p, q) => (typeof p === "number" && typeof q === "number" ? p - q : String(p) < String(q) ? -1 : String(p) > String(q) ? 1 : 0);
+      const kk = (v) => typeof v + ":" + String(v);
+      const uniqL = (l) => { const m = new Map(); for (const v of l) if (!m.has(kk(v))) m.set(kk(v), v); return Array.from(m.values()).sort(cmpL); };
+      const mean = (v) => v.reduce((s, x) => s + x, 0) / v.length;
+      const cols = (X) => X[0].map((_, j) => X.map((r) => r[j]));
+      const rng = (seed) => { if (seed === undefined || seed === null) return Math.random; let s = Z2("seed", seed) >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+      const solveLin = (nm, A, b) => { const n = A.length, M = A.map((r, i) => r.concat([b[i]])); for (let c = 0; c < n; c++) { let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r; if (Math.abs(M[p][c]) < 1e-12) throw new PlexityError("'" + nm + "': data kolinear atau kurang bervariasi (matriks singular)."); [M[p], M[c]] = [M[c], M[p]]; for (let r = 0; r < n; r++) if (r !== c) { const f = M[r][c] / M[c][c]; for (let j = c; j <= n; j++) M[r][j] -= f * M[c][j]; } } return M.map((r, i) => r[n] / r[i]); };
+      const linFit = (nm, X, y, alpha) => { const n = X.length, d = X[0].length; same(nm, X, y); const mx = cols(X).map(mean), my = mean(y); const Xc = X.map((r) => r.map((v, j) => v - mx[j])), yc = y.map((v) => v - my); const A = Array.from({ length: d }, (_, i) => Array.from({ length: d }, (_, j) => Xc.reduce((s, r) => s + r[i] * r[j], 0) + (i === j ? alpha : 0))); const b = Array.from({ length: d }, (_, i) => Xc.reduce((s, r, k) => s + r[i] * yc[k], 0)); const w = solveLin(nm, A, b); return M2({ coef: w, intercept: my - w.reduce((s, v, j) => s + v * mx[j], 0) }); };
+      const getM = (nm, m, keys) => { if (!(m instanceof Map) || !keys.every((k) => m.has(k))) throw new PlexityError("'" + nm + "' membutuhkan model hasil fungsi *_fit."); return m; };
+      const dist2 = (p, q) => p.reduce((s, v, j) => s + (v - q[j]) ** 2, 0);
+      const km = (X, k, rnd) => {
+        const n = X.length; let centers = [X[Math.floor(rnd() * n)].slice()];
+        while (centers.length < k) { const d = X.map((x) => Math.min(...centers.map((c) => dist2(x, c)))); const tot = d.reduce((s, v) => s + v, 0); if (tot === 0) { centers.push(X[Math.floor(rnd() * n)].slice()); continue; } let r = rnd() * tot, i = 0; while (i < n - 1 && r > d[i]) { r -= d[i]; i++; } centers.push(X[i].slice()); }
+        let labels = new Array(n).fill(-1);
+        for (let it = 0; it < 300; it++) { let changed = false; for (let i = 0; i < n; i++) { let b = 0, bd = Infinity; for (let c = 0; c < k; c++) { const dd = dist2(X[i], centers[c]); if (dd < bd) { bd = dd; b = c; } } if (labels[i] !== b) { labels[i] = b; changed = true; } } const nc = centers.map(() => ({ s: new Array(X[0].length).fill(0), n: 0 })); X.forEach((x, i) => { nc[labels[i]].n++; x.forEach((v, j) => (nc[labels[i]].s[j] += v)); }); centers = nc.map((c, ci) => (c.n ? c.s.map((v) => v / c.n) : centers[ci])); if (!changed) break; }
+        const inertia = X.reduce((s, x, i) => s + dist2(x, centers[labels[i]]), 0); return { labels, centers, inertia };
+      };
+      const jacobi = (A) => { const n = A.length, V = A.map((_, i) => A.map((_, j) => (i === j ? 1 : 0))), S = A.map((r) => r.slice()); for (let sw = 0; sw < 100; sw++) { let off = 0; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) off += S[i][j] ** 2; if (off < 1e-24) break; for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) { if (Math.abs(S[p][q]) < 1e-300) continue; const th = (S[q][q] - S[p][p]) / (2 * S[p][q]), t = Math.sign(th || 1) / (Math.abs(th) + Math.sqrt(th * th + 1)), c = 1 / Math.sqrt(t * t + 1), s = t * c; for (let k = 0; k < n; k++) { const a = S[k][p], b = S[k][q]; S[k][p] = c * a - s * b; S[k][q] = s * a + c * b; } for (let k = 0; k < n; k++) { const a = S[p][k], b = S[q][k]; S[p][k] = c * a - s * b; S[q][k] = s * a + c * b; } for (let k = 0; k < n; k++) { const a = V[k][p], b = V[k][q]; V[k][p] = c * a - s * b; V[k][q] = s * a + c * b; } } } return { vals: S.map((r, i) => r[i]), vecs: V }; };
+      const bin2 = (nm, yt, yp, pos) => { same(nm, yt, yp); let tp = 0, fp = 0, fn = 0; yt.forEach((t, i) => { const T = kk(t) === kk(pos), P = kk(yp[i]) === kk(pos); if (T && P) tp++; else if (!T && P) fp++; else if (T && !P) fn++; }); return { tp, fp, fn }; };
+      mod("sklxearn", {
+        train_test_split: (a) => { needN("train_test_split", a, 2, 4); const X = L2("train_test_split", a[0]), y = L2("train_test_split", a[1]); same("train_test_split", X, y); const n = X.length; if (n < 2) throw new PlexityError("'train_test_split' membutuhkan minimal 2 data."); let ts = a.length > 2 && a[2] !== null ? N2("train_test_split", a[2]) : 0.25; const nt = ts < 1 ? Math.ceil(ts * n) : Math.round(ts); if (ts <= 0 || nt < 1 || nt >= n) throw new PlexityError("'train_test_split': ukuran uji harus menyisakan data latih dan uji."); const r = rng(a.length > 3 ? a[3] : null), idx = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; } const te = idx.slice(0, nt), tr = idx.slice(nt); return [tr.map((i) => X[i]), te.map((i) => X[i]), tr.map((i) => y[i]), te.map((i) => y[i])]; },
+        standard_scale: (a) => { needN("standard_scale", a, 1); const X = mat("standard_scale", a[0]), cs = cols(X).map((c) => { const m = mean(c), s = Math.sqrt(mean(c.map((v) => (v - m) ** 2))); return [m, s === 0 ? 1 : s]; }); return X.map((r) => r.map((v, j) => (v - cs[j][0]) / cs[j][1])); },
+        minmax_scale: (a) => { needN("minmax_scale", a, 1); const X = mat("minmax_scale", a[0]), cs = cols(X).map((c) => { const lo = Math.min(...c), hi = Math.max(...c); return [lo, hi === lo ? 1 : hi - lo]; }); return X.map((r) => r.map((v, j) => (v - cs[j][0]) / cs[j][1])); },
+        label_encode: (a) => { needN("label_encode", a, 1); const y = labs("label_encode", a[0]), cl = uniqL(y), m = new Map(cl.map((c, i) => [kk(c), i])); return [y.map((v) => m.get(kk(v))), cl]; },
+        accuracy_score: (a) => { needN("accuracy_score", a, 2); const t = labs("accuracy_score", a[0]), p = labs("accuracy_score", a[1]); same("accuracy_score", t, p); return t.filter((v, i) => kk(v) === kk(p[i])).length / t.length; },
+        precision_score: (a) => { needN("precision_score", a, 2, 3); const t = labs("precision_score", a[0]), p = labs("precision_score", a[1]), { tp, fp } = bin2("precision_score", t, p, a.length > 2 ? a[2] : 1); return tp + fp ? tp / (tp + fp) : 0; },
+        recall_score: (a) => { needN("recall_score", a, 2, 3); const t = labs("recall_score", a[0]), p = labs("recall_score", a[1]), { tp, fn } = bin2("recall_score", t, p, a.length > 2 ? a[2] : 1); return tp + fn ? tp / (tp + fn) : 0; },
+        f1_score: (a) => { needN("f1_score", a, 2, 3); const t = labs("f1_score", a[0]), p = labs("f1_score", a[1]), { tp, fp, fn } = bin2("f1_score", t, p, a.length > 2 ? a[2] : 1); return 2 * tp + fp + fn ? 2 * tp / (2 * tp + fp + fn) : 0; },
+        confusion_matrix: (a) => { needN("confusion_matrix", a, 2); const t = labs("confusion_matrix", a[0]), p = labs("confusion_matrix", a[1]); same("confusion_matrix", t, p); const cl = uniqL(t.concat(p)), ix = new Map(cl.map((c, i) => [kk(c), i])), m = cl.map(() => cl.map(() => 0)); t.forEach((v, i) => m[ix.get(kk(v))][ix.get(kk(p[i]))]++); return m; },
+        mean_squared_error: (a) => { needN("mean_squared_error", a, 2); const t = nvec("mean_squared_error", a[0]), p = nvec("mean_squared_error", a[1]); same("mean_squared_error", t, p); return mean(t.map((v, i) => (v - p[i]) ** 2)); },
+        root_mean_squared_error: (a) => { needN("root_mean_squared_error", a, 2); const t = nvec("root_mean_squared_error", a[0]), p = nvec("root_mean_squared_error", a[1]); same("root_mean_squared_error", t, p); return Math.sqrt(mean(t.map((v, i) => (v - p[i]) ** 2))); },
+        mean_absolute_error: (a) => { needN("mean_absolute_error", a, 2); const t = nvec("mean_absolute_error", a[0]), p = nvec("mean_absolute_error", a[1]); same("mean_absolute_error", t, p); return mean(t.map((v, i) => Math.abs(v - p[i]))); },
+        r2_score: (a) => { needN("r2_score", a, 2); const t = nvec("r2_score", a[0]), p = nvec("r2_score", a[1]); same("r2_score", t, p); const m = mean(t), st = t.reduce((s, v) => s + (v - m) ** 2, 0), sr = t.reduce((s, v, i) => s + (v - p[i]) ** 2, 0); return st === 0 ? (sr === 0 ? 1 : 0) : 1 - sr / st; },
+        linear_fit: (a) => { needN("linear_fit", a, 2); return linFit("linear_fit", mat("linear_fit", a[0]), nvec("linear_fit", a[1]), 0); },
+        ridge_fit: (a) => { needN("ridge_fit", a, 2, 3); const al = a.length > 2 ? N2("ridge_fit", a[2]) : 1; if (al < 0) throw new PlexityError("'ridge_fit' membutuhkan alpha >= 0."); return linFit("ridge_fit", mat("ridge_fit", a[0]), nvec("ridge_fit", a[1]), al); },
+        linear_predict: (a) => { needN("linear_predict", a, 2); const m = getM("linear_predict", a[0], ["coef", "intercept"]), X = mat("linear_predict", a[1]), w = m.get("coef"); if (X[0].length !== w.length) throw new PlexityError("'linear_predict': jumlah kolom data (" + X[0].length + ") tidak sama dengan model (" + w.length + ")."); return X.map((r) => r.reduce((s, v, j) => s + v * w[j], m.get("intercept"))); },
+        knn_predict: (a) => { needN("knn_predict", a, 3, 4); const Xt = mat("knn_predict", a[0]), yt = labs("knn_predict", a[1]), Xe = mat("knn_predict", a[2]); same("knn_predict", Xt, yt); const k = a.length > 3 ? posInt("knn_predict", a[3], 1, Xt.length) : Math.min(5, Xt.length); if (Xe[0].length !== Xt[0].length) throw new PlexityError("'knn_predict': jumlah kolom data uji berbeda dengan data latih."); return Xe.map((x) => { const nb = Xt.map((r, i) => [dist2(x, r), i]).sort((p, q) => p[0] - q[0] || p[1] - q[1]).slice(0, k), cnt = new Map(); for (const [, i] of nb) { const key = kk(yt[i]); cnt.set(key, { v: yt[i], n: (cnt.get(key) ? cnt.get(key).n : 0) + 1 }); } return Array.from(cnt.values()).sort((p, q) => q.n - p.n || cmpL(p.v, q.v))[0].v; }); },
+        knn_regress: (a) => { needN("knn_regress", a, 3, 4); const Xt = mat("knn_regress", a[0]), yt = nvec("knn_regress", a[1]), Xe = mat("knn_regress", a[2]); same("knn_regress", Xt, yt); const k = a.length > 3 ? posInt("knn_regress", a[3], 1, Xt.length) : Math.min(5, Xt.length); return Xe.map((x) => mean(Xt.map((r, i) => [dist2(x, r), i]).sort((p, q) => p[0] - q[0] || p[1] - q[1]).slice(0, k).map(([, i]) => yt[i]))); },
+        kmeans: (a) => { needN("kmeans", a, 2, 3); const X = mat("kmeans", a[0]), k = posInt("kmeans", a[1], 1, X.length), rnd = rng(a.length > 2 ? a[2] : 0); let best = null; for (let r = 0; r < 10; r++) { const res = km(X, k, rnd); if (!best || res.inertia < best.inertia - 1e-12) best = res; } return M2({ labels: best.labels, centers: best.centers, inertia: best.inertia }); },
+        gnb_fit: (a) => { needN("gnb_fit", a, 2); const X = mat("gnb_fit", a[0]), y = labs("gnb_fit", a[1]); same("gnb_fit", X, y); const cl = uniqL(y), vars0 = cols(X).map((c) => { const m = mean(c); return mean(c.map((v) => (v - m) ** 2)); }), eps = 1e-9 * Math.max(...vars0); const th = [], vr = [], pr = []; for (const c of cl) { const rows = X.filter((_, i) => kk(y[i]) === kk(c)), cs = cols(rows); const m = cs.map(mean); th.push(m); vr.push(cs.map((col, j) => mean(col.map((v) => (v - m[j]) ** 2)) + eps)); pr.push(rows.length / X.length); } return M2({ classes: cl, theta: th, var: vr, prior: pr }); },
+        gnb_predict: (a) => { needN("gnb_predict", a, 2); const m = getM("gnb_predict", a[0], ["classes", "theta", "var", "prior"]), X = mat("gnb_predict", a[1]); return X.map((x) => { let b = 0, bs = -Infinity; m.get("classes").forEach((c, i) => { let s = Math.log(m.get("prior")[i]); x.forEach((v, j) => { const vv = m.get("var")[i][j]; s += -0.5 * Math.log(2 * Math.PI * vv) - 0.5 * (v - m.get("theta")[i][j]) ** 2 / vv; }); if (s > bs) { bs = s; b = i; } }); return m.get("classes")[b]; }); },
+        pca: (a) => { needN("pca", a, 1, 2); const X = mat("pca", a[0]), n = X.length, d = X[0].length, k = a.length > 1 ? posInt("pca", a[1], 1, d) : d; if (n < 2) throw new PlexityError("'pca' membutuhkan minimal 2 data."); const mx = cols(X).map(mean), Xc = X.map((r) => r.map((v, j) => v - mx[j])), C = Array.from({ length: d }, (_, i) => Array.from({ length: d }, (_, j) => Xc.reduce((s, r) => s + r[i] * r[j], 0) / (n - 1))); const { vals, vecs } = jacobi(C), ord = vals.map((v, i) => i).sort((p, q) => vals[q] - vals[p]).slice(0, k); const tot = vals.reduce((s, v) => s + Math.max(v, 0), 0); const comps = ord.map((i) => { const v = vecs.map((r) => r[i]); let mi = 0; v.forEach((x, j) => { if (Math.abs(x) > Math.abs(v[mi])) mi = j; }); return v[mi] < 0 ? v.map((x) => -x) : v; }); return M2({ components: comps, explained_variance: ord.map((i) => Math.max(vals[i], 0)), explained_variance_ratio: ord.map((i) => (tot ? Math.max(vals[i], 0) / tot : 0)), transformed: Xc.map((r) => comps.map((c) => c.reduce((s, v, j) => s + v * r[j], 0))) }); },
+      });
+    }
     mod("kata", {
       jumlah_kata: (a) => { needN("jumlah_kata", a, 1); const t = S2("jumlah_kata", a[0]).trim(); return t ? t.split(/\s+/).length : 0; },
       palindrom: (a) => { needN("palindrom", a, 1); const t = Array.from(S2("palindrom", a[0]).toLowerCase()).filter((c) => /[\p{L}\p{N}]/u.test(c)); return t.length > 0 && t.join("") === t.slice().reverse().join(""); },
@@ -3672,7 +3793,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = PlexityCor
 
 const META=PlexityCore.meta();
 const KW=new Set(META.keywords),CONST=new Set(META.consts.concat(["ini","induk"])),BUILTIN=new Set(META.builtins);
-const MODS=new Set(["matematika","acak","waktu","tanggal","json","regex","statistik","koleksi","sandi","web","grafik","kura","sistem","kata","susunan","bilangan","uang","warna","satuan","geometri","kalender","matriks","validasi","csv","url","hash","uuid","pengaturan","bit","aljabar","kode","graf","fisika","algoritma","pecahan","kompleks","analisis","tampil","struktur","simulasi","naskah","permainan","jam","peta","rumus","vektor","logika","pola","peluang","deret","numpxy","pandxas","scipxy","itertxools","decxmal","difflxib","functxools"]);
+const MODS=new Set(["matematika","acak","waktu","tanggal","json","regex","statistik","koleksi","sandi","web","grafik","kura","sistem","kata","susunan","bilangan","uang","warna","satuan","geometri","kalender","matriks","validasi","csv","url","hash","uuid","pengaturan","bit","aljabar","kode","graf","fisika","algoritma","pecahan","kompleks","analisis","tampil","struktur","simulasi","naskah","permainan","jam","peta","rumus","vektor","logika","pola","peluang","deret","numpxy","pandxas","scipxy","itertxools","decxmal","difflxib","functxools","sklxearn","heapxq","textxwrap"]);
 const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>Array.from((r||document).querySelectorAll(s));
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const TOKEN=/(#.*$)|("(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\])*'?)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_\u00C0-\u024F][A-Za-z0-9_\u00C0-\u024F]*)|(=>|[+\-*\/%=<>!]+)|([\s\S])/g;
