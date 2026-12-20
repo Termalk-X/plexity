@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dokumentasi PleXity 6.4 Ty</title>
+<title>Dokumentasi PleXity 6.5 Ty</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
-<meta name="description" content="Dokumentasi bahasa pemrograman PleXity 6.4 Ty (.pxy): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
+<meta name="description" content="Dokumentasi bahasa pemrograman PleXity 6.5 Ty (.pxy): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
 <style>
 :root {
   --bg: #f8fafc; --panel: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
@@ -125,7 +125,7 @@ code { overflow-wrap: anywhere; }
 <body>
 <header class="topbar">
   <button class="icon-btn" id="menu-btn" aria-label="Menu">&#9776;</button>
-  <a class="brand" href="#pengantar"><span class="logo"><img src="/logo-emblem.png" alt="" width="30" height="30" style="width:100%;height:100%;display:block"></span> Ple<i class="xx">X</i>ity <small>v6.4 Ty</small></a>
+  <a class="brand" href="#pengantar"><span class="logo"><img src="/logo-emblem.png" alt="" width="30" height="30" style="width:100%;height:100%;display:block"></span> Ple<i class="xx">X</i>ity <small>v6.5 Ty</small></a>
   <span class="spacer"></span>
   <input class="search" id="search" type="search" placeholder="Cari kata kunci atau metode ( / )" aria-label="Cari">
   <a class="icon-btn cmp-btn" id="cmp-top" href="/plexity-compiler/" target="_blank" rel="noopener">&#9654; Compiler</a>
@@ -181,6 +181,7 @@ code { overflow-wrap: anywhere; }
 <a href="#fitur62">Baru di 6.2 Ty</a>
 <a href="#fitur63">Baru di 6.3 Ty</a>
 <a href="#fitur64">Baru di 6.4 Ty</a>
+<a href="#fitur65">Baru di 6.5 Ty</a>
 <a href="#modul-bawaan">Modul bawaan</a>
 <h4>Referensi</h4>
 <a href="#kata-kunci">Kata kunci</a>
@@ -1693,6 +1694,43 @@ kota  nilai
 </div>
 </section>
 
+<section id="fitur65">
+  <h2>Baru di Ple<i class="xx">X</i>ity 6.5 Ty: tiga modul baru</h2>
+  <p>Tiga modul lagi dengan nama khas PleXity:</p>
+  <ul>
+    <li><b><code>decxmal</code></b> (decimal): hitungan desimal presisi untuk uang, sehingga 0,1 + 0,2 benar-benar 0,3.</li>
+    <li><b><code>difflxib</code></b> (difflib): kemiripan teks, saran kata terdekat, dan selisih dua daftar baris.</li>
+    <li><b><code>functxools</code></b> (functools): reduce, pipe, serta pengurutan dan pengelompokan dengan fungsi.</li>
+  </ul>
+  <div class="example">
+<div class="bar"><span class="grow">plexity</span></div>
+<pre><code class="pxy">tulis 0.1 + 0.2 == 0.3
+tulis decxmal.bandingkan(decxmal.tambah(&quot;0.1&quot;, &quot;0.2&quot;), &quot;0.3&quot;) == 0
+tulis decxmal.bagi(&quot;1&quot;, &quot;3&quot;)
+tulis decxmal.bulatkan(&quot;2.675&quot;, 2)
+tulis decxmal.akar(&quot;2&quot;)
+
+tulis difflxib.rasio(&quot;PleXity&quot;, &quot;Plexity&quot;)
+tulis difflxib.mirip_terdekat(&quot;kucng&quot;, [&quot;kucing&quot;, &quot;kancil&quot;, &quot;lucu&quot;])
+tulis difflxib.selisih_baris([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;], [&quot;a&quot;, &quot;x&quot;, &quot;c&quot;])
+
+tulis functxools.reduce((a, b) =&gt; a * b, [1, 2, 3, 4])
+tulis functxools.pipe(3, [x =&gt; x + 1, x =&gt; x * 2])
+tulis functxools.sort_by([&quot;ccc&quot;, &quot;a&quot;, &quot;bb&quot;], s =&gt; s.panjang())</code></pre>
+<pre class="out">salah
+benar
+0.3333333333333333333333333333
+2.68
+1.414213562373095048801688724
+0.8571428571
+[kucing]
+[  a, - b, + x,   c]
+24
+8
+[a, bb, ccc]</pre>
+</div>
+</section>
+
 <section id="modul-bawaan">
   <h2>Modul bawaan</h2>
   <p>Modul langsung tersedia tanpa <code>ambil</code>. Panggil isinya dengan titik, misalnya <code>matematika.akar(16)</code>.</p>
@@ -2192,6 +2230,31 @@ UGxleGl0eQ== PleXity</pre>
 <tr class="ref-row"><td><code>accumulate(x, f, awal), groupby(x, f), takewhile(f, x), dropwhile(f, x), filterfalse(f, x), compress(x, penanda), starmap(f, x)</code></td><td>Fungsi yang menerima fungsi. groupby menghasilkan [[kunci, [isi]], ...] untuk deretan berurutan.</td></tr>
 <tr class="ref-row"><td><code>cycle(x, n), repeat(nilai, n), count(n, mulai, langkah)</code></td><td>Pengulangan dengan jumlah terbatas (berbeda dari itertools asli yang tak terhingga).</td></tr>
 </tbody></table></div>
+<h3><code>decxmal</code></h3>
+<p>Hitungan desimal presisi gaya decimal Python, untuk uang dan angka yang tidak boleh meleset. Angka dikirim dan diterima sebagai teks, misalnya "0.1", dan hasilnya juga teks dengan notasi biasa. Presisi bawaan 28 digit, pembulatan bawaan ke genap terdekat.</p>
+<div class="tw"><table><thead><tr><th>Fungsi</th><th>Keterangan</th></tr></thead><tbody>
+<tr class="ref-row"><td><code>tambah(a, b), kurang(a, b), kali(a, b), bagi(a, b, presisi)</code></td><td>Operasi dasar. Hasil mempertahankan jumlah desimal seperti Python: tambah(&quot;1.10&quot;, &quot;2.2&quot;) menghasilkan &quot;3.30&quot;.</td></tr>
+<tr class="ref-row"><td><code>bagi_bulat(a, b), sisa(a, b), pangkat(a, n), akar(a, presisi)</code></td><td>Pembagian bulat, sisa, pangkat bulat, dan akar kuadrat.</td></tr>
+<tr class="ref-row"><td><code>bulatkan(x, desimal, mode)</code></td><td>Mode: genap (bawaan), atas, potong, lantai, langit. Desimal negatif membulatkan ke puluhan, ratusan, dan seterusnya.</td></tr>
+<tr class="ref-row"><td><code>bandingkan(a, b), maks(daftar), min(daftar), jumlah(daftar), rata(daftar)</code></td><td>Perbandingan (-1, 0, 1) dan ringkasan daftar.</td></tr>
+<tr class="ref-row"><td><code>mutlak(x), negatif(x), normalisasi(x), ke_angka(x)</code></td><td>Tanda, pembuangan nol di belakang, dan konversi ke angka biasa.</td></tr>
+</tbody></table></div>
+<h3><code>difflxib</code></h3>
+<p>Kemiripan teks gaya difflib (algoritma SequenceMatcher yang sama dengan Python, termasuk aturan autojunk untuk teks panjang). Menerima teks atau daftar.</p>
+<div class="tw"><table><thead><tr><th>Fungsi</th><th>Keterangan</th></tr></thead><tbody>
+<tr class="ref-row"><td><code>rasio(a, b)</code></td><td>Kemiripan 0 sampai 1.</td></tr>
+<tr class="ref-row"><td><code>mirip_terdekat(kata, daftar, n, cutoff)</code></td><td>Kata dalam daftar yang paling mirip, urut dari yang terdekat (bawaan: 3 hasil, cutoff 0.6).</td></tr>
+<tr class="ref-row"><td><code>blok_cocok(a, b), opcodes(a, b)</code></td><td>Bagian yang sama dan langkah pengubah a menjadi b: [&quot;equal&quot;|&quot;replace&quot;|&quot;delete&quot;|&quot;insert&quot;, i1, i2, j1, j2].</td></tr>
+<tr class="ref-row"><td><code>selisih_baris(daftarA, daftarB)</code></td><td>Selisih dua daftar baris. Awalan &quot;  &quot; sama, &quot;- &quot; dihapus, &quot;+ &quot; ditambah.</td></tr>
+</tbody></table></div>
+<h3><code>functxools</code></h3>
+<p>Alat fungsional gaya functools, ditambah beberapa pembantu yang sering dipakai. Fungsi yang dikirim ditulis sebagai fungsi panah, misalnya x => x * 2.</p>
+<div class="tw"><table><thead><tr><th>Fungsi</th><th>Keterangan</th></tr></thead><tbody>
+<tr class="ref-row"><td><code>reduce(f, daftar, awal)</code></td><td>Menggabungkan daftar menjadi satu nilai.</td></tr>
+<tr class="ref-row"><td><code>pipe(nilai, [f, g, ...]), ulangi(f, nilai, n)</code></td><td>Menjalankan fungsi berurutan, atau mengulang satu fungsi n kali.</td></tr>
+<tr class="ref-row"><td><code>sort_by(daftar, f, naik), sorted_cmp(daftar, pembanding), max_by(daftar, f), min_by(daftar, f)</code></td><td>Mengurutkan dan memilih berdasarkan kunci atau fungsi pembanding (negatif, nol, positif). Pengurutan stabil.</td></tr>
+<tr class="ref-row"><td><code>group_by(daftar, f), count_by(daftar, f), sum_by(daftar, f), partition(daftar, f), unique_by(daftar, f), cari(f, daftar)</code></td><td>Mengelompokkan, menghitung, memisah, dan mencari. group_by dan count_by menghasilkan kamus.</td></tr>
+</tbody></table></div>
 </section>
 
 <section id="kata-kunci">
@@ -2486,13 +2549,13 @@ Halo Alkha!</pre>
 </section>
 </main>
 
-<footer>Dokumentasi PleXity 6.4 Ty &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter PleXity.</footer>
+<footer>Dokumentasi PleXity 6.5 Ty &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter PleXity.</footer>
 
 <script>
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "6.4 Ty";
+const VERSION = "6.5 Ty";
 const MAX_DEPTH = 5000;
 const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'", "tetap": "Konstanta yang tidak bisa diubah: tetap PI2 = 6.28", "uji": "Blok uji otomatis: uji \"nama\" { pastikan 1 + 1 adalah 2 }"};
 const SOFT_DOCS = {"akhir": "Penutup blok tanpa kurung kurawal: jika x > 5 ... akhir", "hapuskan": "Hapus (del): hapuskan x, hapuskan daftar[0], hapuskan kamus[\"a\"]", "umum": "Variabel global (global): umum total, di dalam fungsi", "luar": "Variabel fungsi pembungkus (nonlocal): luar hitung", "dari": "Ambil sebagian berkas (from): dari \"alat.pxy\" ambil sapa, pamit", "lambda": "Fungsi kecil gaya Python: lambda x, y => x + y", "ataujika": "Sama dengan 'lain jika' (elif): ataujika kondisi { }", "sukses": "Blok try-else: jalan jika 'coba' tidak error: sukses { }", "hasilkan_dari": "Hasilkan semua isi (yield from): hasilkan_dari daftar", "cetak": "Fungsi cetak (print): cetak(\"halo\", 5)", "adalah bukan": "Bukan sama dengan (is not): x adalah bukan kosong"};
@@ -4447,6 +4510,150 @@ class Interpreter {
           expit: (a) => { needN("expit", a, 1); const x = N2("expit", a[0]); return 1 / (1 + Math.exp(-x)); },
           logit: (a) => { needN("logit", a, 1); const p = N2("logit", a[0]); if (p <= 0 || p >= 1) throw new PlexityError("'logit' membutuhkan 0 < p < 1."); return Math.log(p / (1 - p)); },
         }),
+      });
+    }
+
+    {
+      const PREC = 28;
+      const bAbs = (x) => (x < 0n ? -x : x);
+      const p10 = (n) => 10n ** BigInt(n);
+      const nd = (x) => (x === 0n ? 1 : bAbs(x).toString().length);
+      const parseD = (nm, v) => {
+        let s;
+        if (typeof v === "number") { if (!Number.isFinite(v)) throw new PlexityError("'" + nm + "' tidak menerima angka tak hingga atau NaN."); s = String(v); }
+        else if (typeof v === "string") s = v.trim();
+        else throw new PlexityError("'" + nm + "' membutuhkan teks angka (misalnya \"0.1\") atau angka.");
+        const m = /^([+-]?)(\d+\.?\d*|\.\d+)(?:[eE]([+-]?\d+))?$/.exec(s);
+        if (!m) throw new PlexityError("'" + nm + "': \"" + s + "\" bukan angka desimal yang valid.");
+        let [, sg, body, ex] = m; let e = ex ? parseInt(ex, 10) : 0; const dot = body.indexOf(".");
+        if (dot >= 0) { e -= body.length - dot - 1; body = body.replace(".", ""); }
+        let n = BigInt(body); if (sg === "-") n = -n;
+        return { n, e };
+      };
+      const divRound = (n, d, mode) => {
+        const neg = (n < 0n) !== (d < 0n), an = bAbs(n), ad = bAbs(d); let q = an / ad; const r = an % ad;
+        if (r !== 0n) {
+          const twice = r * 2n; let up;
+          if (mode === "potong") up = false; else if (mode === "lantai") up = neg; else if (mode === "langit") up = !neg;
+          else if (twice > ad) up = true; else if (twice < ad) up = false; else up = mode === "atas" ? true : (q % 2n === 1n);
+          if (up) q += 1n;
+        }
+        return neg ? -q : q;
+      };
+      const fit = (d, prec, mode) => { const len = nd(d.n); if (len <= prec) return d; const cut = len - prec; let n = divRound(d.n, p10(cut), mode || "genap"); let e = d.e + cut; if (nd(n) > prec) { n = divRound(n, 10n, mode || "genap"); e += 1; } return { n, e }; };
+      const align = (a, b) => { const e = Math.min(a.e, b.e); return [a.n * p10(a.e - e), b.n * p10(b.e - e), e]; };
+      const fmt = (d) => { const neg = d.n < 0n; const s = bAbs(d.n).toString(); let out; if (d.e >= 0) out = s + (d.n === 0n ? "" : "0".repeat(d.e)); else { const k = -d.e; if (s.length > k) out = s.slice(0, s.length - k) + "." + s.slice(s.length - k); else out = "0." + "0".repeat(k - s.length) + s; } return (neg ? "-" : "") + out; };
+      const two = (nm, a) => { needN(nm, a, 2); return [parseD(nm, a[0]), parseD(nm, a[1])]; };
+      const D = (nm, x) => parseD(nm, x);
+      const cmpD = (a, b) => { const [x, y] = align(a, b); return x < y ? -1 : x > y ? 1 : 0; };
+      const normD = (d) => { if (d.n === 0n) return { n: 0n, e: 0 }; let { n, e } = d; while (n % 10n === 0n) { n /= 10n; e++; } return { n, e }; };
+      const mulD = (a, b) => fit({ n: a.n * b.n, e: a.e + b.e }, PREC);
+      const divD = (nm, a, b, prec) => {
+        if (b.n === 0n) throw new PlexityError("'" + nm + "': pembagian dengan nol.");
+        if (a.n === 0n) return { n: 0n, e: Math.max(Math.min(a.e - b.e, 999999), -999999) };
+        const ideal = a.e - b.e; const shift = Math.max(0, prec + 3 + nd(b.n) - nd(a.n));
+        const num = a.n * p10(shift); const q = num / b.n, r = num % b.n;
+        let res;
+        if (r === 0n) { res = { n: q, e: ideal - shift }; res = fit(res, prec); while (res.e < ideal && res.n % 10n === 0n) { res.n /= 10n; res.e++; } return res; }
+        const sticky = (bAbs(q) * 10n + 1n) * (q < 0n || (q === 0n && (a.n < 0n) !== (b.n < 0n)) ? -1n : 1n);
+        res = fit({ n: sticky, e: ideal - shift - 1 }, prec); return res;
+      };
+      const quant = (nm, d, places, mode) => { const e = -places; if (d.e >= e) { return { n: d.n * p10(d.e - e), e }; } const n = divRound(d.n, p10(e - d.e), mode); return { n, e }; };
+      const MODES = ["genap", "atas", "potong", "lantai", "langit"];
+      const sqrtD = (nm, a, prec) => {
+        if (a.n < 0n) throw new PlexityError("'" + nm + "' tidak menerima bilangan negatif.");
+        if (a.n === 0n) return { n: 0n, e: Math.trunc(a.e / 2) };
+        let n = a.n, e = a.e; if (e % 2 !== 0) { n *= 10n; e -= 1; }
+        const idealE = e / 2; const shift = Math.max(0, 2 * (prec + 2) - nd(n) + 1); const sh2 = shift + (shift % 2); const big = n * p10(sh2);
+        let x = BigInt(Math.floor(Math.sqrt(Number(big > 10n ** 300n ? 1n : big)))) || 1n; if (big > 10n ** 300n) x = 10n ** BigInt(Math.ceil(big.toString().length / 2));
+        for (let i = 0; i < 2000; i++) { const y = (x + big / x) / 2n; if (bAbs(y - x) <= 1n) { x = y; break; } x = y; }
+        while (x * x > big) x -= 1n; while ((x + 1n) * (x + 1n) <= big) x += 1n;
+        const exact = x * x === big; const eRes = idealE - sh2 / 2;
+        if (exact) { let r = fit({ n: x, e: eRes }, prec); while (r.e < idealE && r.n % 10n === 0n) { r.n /= 10n; r.e++; } return r; }
+        return fit({ n: x * 10n + 1n, e: eRes - 1 }, prec);
+      };
+      const precArg = (nm, a, i) => (a.length > i && a[i] !== null ? posInt(nm, a[i], 1, 200) : PREC);
+      mod("decxmal", {
+        tambah: (a) => { const [x, y] = two("tambah", a); const [p, q, e] = align(x, y); return fmt(fit({ n: p + q, e }, PREC)); },
+        kurang: (a) => { const [x, y] = two("kurang", a); const [p, q, e] = align(x, y); return fmt(fit({ n: p - q, e }, PREC)); },
+        kali: (a) => { const [x, y] = two("kali", a); return fmt(mulD(x, y)); },
+        bagi: (a) => { needN("bagi", a, 2, 3); return fmt(divD("bagi", D("bagi", a[0]), D("bagi", a[1]), precArg("bagi", a, 2))); },
+        bagi_bulat: (a) => { const [x, y] = two("bagi_bulat", a); if (y.n === 0n) throw new PlexityError("'bagi_bulat': pembagian dengan nol."); const [p, q] = align(x, y); return fmt({ n: p / q, e: 0 }); },
+        sisa: (a) => { const [x, y] = two("sisa", a); if (y.n === 0n) throw new PlexityError("'sisa': pembagian dengan nol."); const [p, q, e] = align(x, y); return fmt({ n: p % q, e }); },
+        pangkat: (a) => { needN("pangkat", a, 2); const x = D("pangkat", a[0]), n = Z2("pangkat", a[1]); if (n < 0 || n > 10000) throw new PlexityError("'pangkat' membutuhkan pangkat bulat 0 sampai 10000."); let r = { n: 1n, e: 0 }; for (let i = 0; i < n; i++) r = mulD(r, x); return fmt(r); },
+        akar: (a) => { needN("akar", a, 1, 2); return fmt(sqrtD("akar", D("akar", a[0]), precArg("akar", a, 1))); },
+        mutlak: (a) => { needN("mutlak", a, 1); const x = D("mutlak", a[0]); return fmt({ n: bAbs(x.n), e: x.e }); },
+        negatif: (a) => { needN("negatif", a, 1); const x = D("negatif", a[0]); return fmt({ n: -x.n, e: x.e }); },
+        bulatkan: (a) => { needN("bulatkan", a, 1, 3); const x = D("bulatkan", a[0]), places = a.length > 1 ? Z2("bulatkan", a[1]) : 0, mode = a.length > 2 ? S2("bulatkan", a[2]) : "genap"; if (!MODES.includes(mode)) throw new PlexityError("'bulatkan': mode '" + mode + "' tidak dikenal (pilih: " + MODES.join(", ") + ")."); if (Math.abs(places) > 1000) throw new PlexityError("'bulatkan' membatasi desimal sampai 1000."); return fmt(quant("bulatkan", x, places, mode)); },
+        normalisasi: (a) => { needN("normalisasi", a, 1); return fmt(normD(D("normalisasi", a[0]))); },
+        bandingkan: (a) => { const [x, y] = two("bandingkan", a); return cmpD(x, y); },
+        maks: (a) => { needN("maks", a, 1); const v = L2("maks", a[0]).map((x) => D("maks", x)); if (!v.length) throw new PlexityError("'maks' membutuhkan daftar tidak kosong."); return fmt(v.reduce((p, q) => (cmpD(q, p) > 0 ? q : p))); },
+        min: (a) => { needN("min", a, 1); const v = L2("min", a[0]).map((x) => D("min", x)); if (!v.length) throw new PlexityError("'min' membutuhkan daftar tidak kosong."); return fmt(v.reduce((p, q) => (cmpD(q, p) < 0 ? q : p))); },
+        jumlah: (a) => { needN("jumlah", a, 1); let r = { n: 0n, e: 0 }; for (const x of L2("jumlah", a[0])) { const [p, q, e] = align(r, D("jumlah", x)); r = fit({ n: p + q, e }, PREC); } return fmt(r); },
+        rata: (a) => { needN("rata", a, 1); const l = L2("rata", a[0]); if (!l.length) throw new PlexityError("'rata' membutuhkan daftar tidak kosong."); let r = { n: 0n, e: 0 }; for (const x of l) { const [p, q, e] = align(r, D("rata", x)); r = fit({ n: p + q, e }, PREC); } return fmt(divD("rata", r, { n: BigInt(l.length), e: 0 }, PREC)); },
+        ke_angka: (a) => { needN("ke_angka", a, 1); return Number(fmt(D("ke_angka", a[0]))); },
+      });
+    }
+
+    {
+      const asSeq = (nm, v) => { if (typeof v === "string") return Array.from(v); if (Array.isArray(v)) return v; throw new PlexityError("'" + nm + "' membutuhkan teks atau daftar."); };
+      const ek = (x) => (typeof x === "string" ? "s" + x : typeof x + ":" + String(x));
+      const matcher = (a, b) => {
+        const la = a.length, lb = b.length, ka = a.map(ek), kb = b.map(ek);
+        const b2j = new Map();
+        kb.forEach((k, j) => { if (!b2j.has(k)) b2j.set(k, []); b2j.get(k).push(j); });
+        if (lb >= 200) { const ntest = Math.floor(lb / 100) + 1; for (const [k, v] of Array.from(b2j)) if (v.length > ntest) b2j.delete(k); }
+        const longest = (alo, ahi, blo, bhi) => {
+          let besti = alo, bestj = blo, bestsize = 0, j2len = new Map();
+          for (let i = alo; i < ahi; i++) {
+            const nj = new Map(); const js = b2j.get(ka[i]) || [];
+            for (const j of js) { if (j < blo) continue; if (j >= bhi) break; const k = (j2len.get(j - 1) || 0) + 1; nj.set(j, k); if (k > bestsize) { besti = i - k + 1; bestj = j - k + 1; bestsize = k; } }
+            j2len = nj;
+          }
+          while (besti > alo && bestj > blo && ka[besti - 1] === kb[bestj - 1]) { besti--; bestj--; bestsize++; }
+          while (besti + bestsize < ahi && bestj + bestsize < bhi && ka[besti + bestsize] === kb[bestj + bestsize]) bestsize++;
+          return [besti, bestj, bestsize];
+        };
+        const q = [[0, la, 0, lb]], blocks = [];
+        while (q.length) { const [alo, ahi, blo, bhi] = q.pop(); const [i, j, k] = longest(alo, ahi, blo, bhi); if (k) { blocks.push([i, j, k]); if (alo < i && blo < j) q.push([alo, i, blo, j]); if (i + k < ahi && j + k < bhi) q.push([i + k, ahi, j + k, bhi]); } }
+        blocks.sort((x, y) => x[0] - y[0] || x[1] - y[1] || x[2] - y[2]);
+        const merged = []; let i1 = 0, j1 = 0, k1 = 0;
+        for (const [i2, j2, k2] of blocks) { if (i1 + k1 === i2 && j1 + k1 === j2) k1 += k2; else { if (k1) merged.push([i1, j1, k1]); i1 = i2; j1 = j2; k1 = k2; } }
+        if (k1) merged.push([i1, j1, k1]);
+        merged.push([la, lb, 0]);
+        return merged;
+      };
+      const ratioOf = (a, b) => { const t = a.length + b.length; if (!t) return 1; return 2 * matcher(a, b).reduce((s, x) => s + x[2], 0) / t; };
+      const opcodes = (a, b) => { const out = []; let i = 0, j = 0; for (const [ai, bj, size] of matcher(a, b)) { let tag = ""; if (i < ai && j < bj) tag = "replace"; else if (i < ai) tag = "delete"; else if (j < bj) tag = "insert"; if (tag) out.push([tag, i, ai, j, bj]); i = ai + size; j = bj + size; if (size) out.push(["equal", ai, i, bj, j]); } return out; };
+      mod("difflxib", {
+        rasio: (a) => { needN("rasio", a, 2); return ratioOf(asSeq("rasio", a[0]), asSeq("rasio", a[1])); },
+        blok_cocok: (a) => { needN("blok_cocok", a, 2); return matcher(asSeq("blok_cocok", a[0]), asSeq("blok_cocok", a[1])); },
+        opcodes: (a) => { needN("opcodes", a, 2); return opcodes(asSeq("opcodes", a[0]), asSeq("opcodes", a[1])); },
+        mirip_terdekat: (a) => { needN("mirip_terdekat", a, 2, 4); const w = Array.from(S2("mirip_terdekat", a[0])), n = a.length > 2 && a[2] !== null ? posInt("mirip_terdekat", a[2], 1, 1000) : 3, cut = a.length > 3 && a[3] !== null ? N2("mirip_terdekat", a[3]) : 0.6; if (cut < 0 || cut > 1) throw new PlexityError("'mirip_terdekat' membutuhkan cutoff 0 sampai 1."); const res = []; for (const x of L2("mirip_terdekat", a[1])) { const s = ratioOf(Array.from(S2("mirip_terdekat", x)), w); if (s >= cut) res.push([s, x]); } res.sort((p, q) => q[0] - p[0] || (p[1] < q[1] ? 1 : p[1] > q[1] ? -1 : 0)); return res.slice(0, n).map((p) => p[1]); },
+        selisih_baris: (a) => { needN("selisih_baris", a, 2); const x = L2("selisih_baris", a[0]).map((v) => S2("selisih_baris", v)), y = L2("selisih_baris", a[1]).map((v) => S2("selisih_baris", v)); const out = []; for (const [tag, i1, i2, j1, j2] of opcodes(x, y)) { if (tag === "equal") for (let i = i1; i < i2; i++) out.push("  " + x[i]); else { for (let i = i1; i < i2; i++) out.push("- " + x[i]); for (let j = j1; j < j2; j++) out.push("+ " + y[j]); } } return out; },
+      });
+    }
+
+    {
+      const cmpAny = (p, q) => { if (p === q) return 0; if (typeof p === "number" && typeof q === "number") return p - q; const x = typeof p === "string" ? p : String(p), y = typeof q === "string" ? q : String(q); return x < y ? -1 : x > y ? 1 : 0; };
+      const kOf = (v) => (v === null ? "n:" : typeof v + ":" + String(v));
+      const truthy = (v) => v !== false && v !== null && v !== 0 && v !== "" && v !== undefined;
+      const lst = (nm, v) => { if (typeof v === "string") return Array.from(v); return L2(nm, v); };
+      const keys = async (nm, f, l) => { fnArg(nm, f); const out = []; for (const x of l) out.push(await I.callValue(f, [x], null)); return out; };
+      mod("functxools", {
+        reduce: async (a) => { needN("reduce", a, 2, 3); fnArg("reduce", a[0]); const l = lst("reduce", a[1]); let acc, i = 0; if (a.length === 3) acc = a[2]; else { if (!l.length) throw new PlexityError("'reduce' pada daftar kosong membutuhkan nilai awal."); acc = l[0]; i = 1; } for (; i < l.length; i++) acc = await I.callValue(a[0], [acc, l[i]], null); return acc; },
+        pipe: async (a) => { needN("pipe", a, 2); let v = a[0]; for (const f of L2("pipe", a[1])) { fnArg("pipe", f); v = await I.callValue(f, [v], null); } return v; },
+        ulangi: async (a) => { needN("ulangi", a, 3); fnArg("ulangi", a[0]); let v = a[1]; for (let i = 0, n = posInt("ulangi", a[2], 0, 100000); i < n; i++) v = await I.callValue(a[0], [v], null); return v; },
+        sort_by: async (a) => { needN("sort_by", a, 2, 3); const l = lst("sort_by", a[0]), ks = await keys("sort_by", a[1], l), up = a.length === 3 ? a[2] !== false : true; return l.map((x, i) => [ks[i], x, i]).sort((p, q) => (up ? cmpAny(p[0], q[0]) : cmpAny(q[0], p[0])) || p[2] - q[2]).map((p) => p[1]); },
+        sorted_cmp: async (a) => { needN("sorted_cmp", a, 2); const f = fnArg("sorted_cmp", a[1]); const ms = async (l) => { if (l.length < 2) return l; const m = l.length >> 1, L = await ms(l.slice(0, m)), R = await ms(l.slice(m)), out = []; let i = 0, j = 0; while (i < L.length && j < R.length) { const c = await I.callValue(f, [R[j], L[i]], null); if (typeof c !== "number") throw new PlexityError("fungsi pembanding 'sorted_cmp' harus mengembalikan angka."); if (c < 0) out.push(R[j++]); else out.push(L[i++]); } return out.concat(L.slice(i), R.slice(j)); }; return ms(lst("sorted_cmp", a[0]).slice()); },
+        max_by: async (a) => { needN("max_by", a, 2); const l = lst("max_by", a[0]); if (!l.length) throw new PlexityError("'max_by' membutuhkan daftar tidak kosong."); const ks = await keys("max_by", a[1], l); let b = 0; for (let i = 1; i < l.length; i++) if (cmpAny(ks[i], ks[b]) > 0) b = i; return l[b]; },
+        min_by: async (a) => { needN("min_by", a, 2); const l = lst("min_by", a[0]); if (!l.length) throw new PlexityError("'min_by' membutuhkan daftar tidak kosong."); const ks = await keys("min_by", a[1], l); let b = 0; for (let i = 1; i < l.length; i++) if (cmpAny(ks[i], ks[b]) < 0) b = i; return l[b]; },
+        group_by: async (a) => { needN("group_by", a, 2); const l = lst("group_by", a[0]), ks = await keys("group_by", a[1], l), m = new Map(); l.forEach((x, i) => { if (!m.has(ks[i])) m.set(ks[i], []); m.get(ks[i]).push(x); }); return m; },
+        count_by: async (a) => { needN("count_by", a, 2); const l = lst("count_by", a[0]), ks = await keys("count_by", a[1], l), m = new Map(); for (const k of ks) m.set(k, (m.get(k) || 0) + 1); return m; },
+        sum_by: async (a) => { needN("sum_by", a, 2); const l = lst("sum_by", a[0]), ks = await keys("sum_by", a[1], l); let s = 0; for (const k of ks) s += N2("sum_by", k); return s; },
+        partition: async (a) => { needN("partition", a, 2); const l = lst("partition", a[0]), ks = await keys("partition", a[1], l), y = [], n = []; l.forEach((x, i) => (truthy(ks[i]) ? y : n).push(x)); return [y, n]; },
+        unique_by: async (a) => { needN("unique_by", a, 2); const l = lst("unique_by", a[0]), ks = await keys("unique_by", a[1], l), seen = new Set(), out = []; l.forEach((x, i) => { const k = kOf(ks[i]); if (!seen.has(k)) { seen.add(k); out.push(x); } }); return out; },
+        cari: async (a) => { needN("cari", a, 2); fnArg("cari", a[0]); for (const x of lst("cari", a[1])) if (truthy(await I.callValue(a[0], [x], null))) return x; return null; },
       });
     }
     mod("kata", {
