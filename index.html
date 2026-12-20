@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dokumentasi PleXity 5.7 Rz</title>
+<title>Dokumentasi PleXity 5.8 Rz</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
-<meta name="description" content="Dokumentasi bahasa pemrograman PleXity 5.7 Rz (.pxy): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
+<meta name="description" content="Dokumentasi bahasa pemrograman PleXity 5.8 Rz (.pxy): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
 <style>
 :root {
   --bg: #f8fafc; --panel: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
@@ -121,7 +121,7 @@ code { overflow-wrap: anywhere; }
 <body>
 <header class="topbar">
   <button class="icon-btn" id="menu-btn" aria-label="Menu">&#9776;</button>
-  <a class="brand" href="#pengantar"><span class="logo">P</span> Ple<i class="xx">X</i>ity <small>v5.7 Rz</small></a>
+  <a class="brand" href="#pengantar"><span class="logo">P</span> Ple<i class="xx">X</i>ity <small>v5.8 Rz</small></a>
   <span class="spacer"></span>
   <input class="search" id="search" type="search" placeholder="Cari kata kunci atau metode ( / )" aria-label="Cari">
   <a class="icon-btn cmp-btn" id="cmp-top" href="/plexity-compiler/" target="_blank" rel="noopener">&#9654; Compiler</a>
@@ -170,6 +170,7 @@ code { overflow-wrap: anywhere; }
 <a href="#fitur55">Baru di 5.5 Rz</a>
 <a href="#fitur56">Baru di 5.6</a>
 <a href="#fitur57">Baru di 5.7 Rz</a>
+<a href="#fitur58">Baru di 5.8 Rz</a>
 <a href="#modul-bawaan">Modul bawaan</a>
 <h4>Referensi</h4>
 <a href="#kata-kunci">Kata kunci</a>
@@ -184,7 +185,7 @@ code { overflow-wrap: anywhere; }
 <main>
 <section id="pengantar">
   <div class="hero">
-    <h1>Dokumentasi Ple<i class="xx">X</i>ity 5.7 Rz</h1>
+    <h1>Dokumentasi Ple<i class="xx">X</i>ity 5.8 Rz</h1>
     <p class="lead">Bahasa pemrograman sederhana berbahasa Indonesia dengan file berekstensi <code>.pxy</code>. Tanpa indentasi wajib, tanpa titik dua, dan semua kata kuncinya mudah dibaca.</p>
     <div class="badges"><span class="badge">ekstensi .pxy</span><span class="badge">berbahasa Indonesia</span><span class="badge">plugin Acode</span><span class="badge">jalan di browser &amp; Node.js</span></div>
     <a class="hero-cta" href="/plexity-compiler/" target="_blank" rel="noopener">&#9654; Buka Compiler Online</a><a class="hero-cta alt" href="/plexity-belajar/" target="_blank" rel="noopener">Belajar interaktif</a><a class="hero-cta alt" href="/plexity-galeri/" target="_blank" rel="noopener">Galeri</a><a class="hero-cta alt" href="/plexity-tantangan/" target="_blank" rel="noopener">Tantangan harian</a>
@@ -1646,6 +1647,62 @@ UGxleGl0eQ== PleXity</pre>
 <tr class="ref-row"><td><code>lcs(a, b)</code></td><td>Subsekuens bersama terpanjang.</td></tr>
 <tr class="ref-row"><td><code>hanoi(n)</code></td><td>Daftar langkah Menara Hanoi [dari, ke].</td></tr>
 </tbody></table></div>
+<h3><code>pecahan</code></h3>
+<p>Pecahan berupa daftar [pembilang, penyebut], selalu disederhanakan.</p>
+<div class="tw"><table><thead><tr><th>Fungsi</th><th>Keterangan</th></tr></thead><tbody>
+<tr class="ref-row"><td><code>buat(p, q), sederhanakan(pecahan)</code></td><td>Membuat atau menyederhanakan pecahan.</td></tr>
+<tr class="ref-row"><td><code>tambah, kurang, kali, bagi</code></td><td>Operasi dua pecahan.</td></tr>
+<tr class="ref-row"><td><code>banding(a, b)</code></td><td>-1, 0, atau 1.</td></tr>
+<tr class="ref-row"><td><code>ke_desimal(pecahan), dari_desimal(x, maks)</code></td><td>Pecahan dan desimal; penyebut maksimum bisa diatur.</td></tr>
+<tr class="ref-row"><td><code>campuran(pecahan)</code></td><td>[bulat, pembilang, penyebut].</td></tr>
+<tr class="ref-row"><td><code>ke_teks(pecahan)</code></td><td>Teks seperti 3/4.</td></tr>
+</tbody></table></div>
+<h3><code>kompleks</code></h3>
+<p>Bilangan kompleks berupa daftar [nyata, imajiner].</p>
+<div class="tw"><table><thead><tr><th>Fungsi</th><th>Keterangan</th></tr></thead><tbody>
+<tr class="ref-row"><td><code>buat(a, b)</code></td><td>Membuat bilangan kompleks.</td></tr>
+<tr class="ref-row"><td><code>tambah, kurang, kali, bagi</code></td><td>Operasi dua bilangan kompleks.</td></tr>
+<tr class="ref-row"><td><code>modulus(z), argumen(z), sekawan(z)</code></td><td>Besar, sudut, dan sekawan.</td></tr>
+<tr class="ref-row"><td><code>pangkat(z, n), akar(z)</code></td><td>Pangkat bulat, dan dua akar kuadrat.</td></tr>
+<tr class="ref-row"><td><code>dari_kutub(r, sudut)</code></td><td>Dari bentuk kutub.</td></tr>
+<tr class="ref-row"><td><code>ke_teks(z)</code></td><td>Teks seperti 3+4i.</td></tr>
+</tbody></table></div>
+<h3><code>analisis</code></h3>
+<p>Statistik lanjutan untuk daftar angka.</p>
+<div class="tw"><table><thead><tr><th>Fungsi</th><th>Keterangan</th></tr></thead><tbody>
+<tr class="ref-row"><td><code>regresi(x, y)</code></td><td>Kamus {kemiringan, titik_potong, r2}.</td></tr>
+<tr class="ref-row"><td><code>korelasi(x, y)</code></td><td>Korelasi Pearson.</td></tr>
+<tr class="ref-row"><td><code>kuartil(daftar), persentil(daftar, p)</code></td><td>Kuartil Q1, Q2, Q3, dan persentil 0 sampai 100.</td></tr>
+<tr class="ref-row"><td><code>rentang(daftar), pencilan(daftar)</code></td><td>Selisih maks-min, dan nilai pencilan (aturan 1,5 IQR).</td></tr>
+<tr class="ref-row"><td><code>z_skor(daftar), normalisasi(daftar)</code></td><td>Skor z, dan skala 0 sampai 1.</td></tr>
+<tr class="ref-row"><td><code>rata_bergerak(daftar, n)</code></td><td>Rata-rata jendela n.</td></tr>
+<tr class="ref-row"><td><code>histogram(daftar, kotak)</code></td><td>Daftar [batas bawah, batas atas, jumlah].</td></tr>
+</tbody></table></div>
+<h3><code>tampil</code></h3>
+<p>Tampilan teks untuk terminal; hasilnya teks, cetak dengan tulis.</p>
+<div class="tw"><table><thead><tr><th>Fungsi</th><th>Keterangan</th></tr></thead><tbody>
+<tr class="ref-row"><td><code>tabel(baris, judul)</code></td><td>Tabel dari daftar baris; baris pertama jadi judul jika judul benar.</td></tr>
+<tr class="ref-row"><td><code>bar(nilai, maks, lebar)</code></td><td>Bilah kemajuan dengan persen.</td></tr>
+<tr class="ref-row"><td><code>kotak(teks)</code></td><td>Teks dalam bingkai.</td></tr>
+<tr class="ref-row"><td><code>garis(n, karakter)</code></td><td>Garis berulang.</td></tr>
+<tr class="ref-row"><td><code>batang(data, lebar)</code></td><td>Diagram batang dari kamus atau daftar pasangan.</td></tr>
+</tbody></table></div>
+<h3><code>struktur</code></h3>
+<p>Struktur data. Hasilnya kamus berisi fungsi: dorong, ambil, intip, habis, ukuran, isi, bersihkan.</p>
+<div class="tw"><table><thead><tr><th>Fungsi</th><th>Keterangan</th></tr></thead><tbody>
+<tr class="ref-row"><td><code>tumpukan()</code></td><td>LIFO: ambil mengeluarkan yang terakhir masuk.</td></tr>
+<tr class="ref-row"><td><code>antrean()</code></td><td>FIFO: ambil mengeluarkan yang pertama masuk.</td></tr>
+<tr class="ref-row"><td><code>prioritas()</code></td><td>dorong(nilai, prioritas); angka terkecil keluar duluan.</td></tr>
+<tr class="ref-row"><td><code>cache(kapasitas)</code></td><td>Cache LRU dengan simpan, ambil, ada, ukuran, kunci, bersihkan.</td></tr>
+</tbody></table></div>
+<h3><code>simulasi</code></h3>
+<p>Acak dan simulasi.</p>
+<div class="tw"><table><thead><tr><th>Fungsi</th><th>Keterangan</th></tr></thead><tbody>
+<tr class="ref-row"><td><code>benih(n)</code></td><td>Pembangkit acak yang bisa diulang: angka, antara, pilih, kocok, dadu, koin.</td></tr>
+<tr class="ref-row"><td><code>acak()</code></td><td>Pembangkit dengan metode yang sama tanpa benih.</td></tr>
+<tr class="ref-row"><td><code>lempar_dadu(n, sisi), lempar_koin(n)</code></td><td>Daftar hasil, dan kamus {kepala, ekor}.</td></tr>
+<tr class="ref-row"><td><code>monte_carlo_pi(n), jalan_acak(n)</code></td><td>Perkiraan pi, dan posisi akhir jalan acak.</td></tr>
+</tbody></table></div>
 </section>
 
 <section id="kata-kunci">
@@ -1737,6 +1794,9 @@ UGxleGl0eQ== PleXity</pre>
 <tr class="ref-row"><td><code>tukar(i, j)</code></td><td>Menukar item di indeks i dan j pada daftar itu sendiri.</td></tr>
 <tr class="ref-row"><td><code>unik()</code></td><td>Daftar baru tanpa duplikat, urutan asli dipertahankan.</td></tr>
 <tr class="ref-row"><td><code>urutkan(terbalik = salah)</code></td><td>Mengurutkan daftar dan mengubah daftar aslinya. Beri benar untuk urutan menurun. Pakai salin().urutkan() kalau daftar asli harus tetap.</td></tr>
+<tr class="ref-row"><td><code>kocok()</code></td><td>Daftar baru dengan urutan diacak.</td></tr>
+<tr class="ref-row"><td><code>sampel(n)</code></td><td>n item acak tanpa pengulangan.</td></tr>
+<tr class="ref-row"><td><code>terbesar(n), terkecil(n)</code></td><td>n angka terbesar atau terkecil.</td></tr>
 </tbody></table></div>
 <h3>Metode teks</h3>
 <div class="tw"><table><thead><tr><th>Metode</th><th>Fungsi</th></tr></thead><tbody>
@@ -1761,6 +1821,8 @@ UGxleGl0eQ== PleXity</pre>
 <tr class="ref-row"><td><code>pecah(pemisah)</code></td><td>Memecah teks menjadi daftar. Tanpa pemisah: dipecah per spasi.</td></tr>
 <tr class="ref-row"><td><code>potong(awal, akhir)</code></td><td>Potongan teks. Sama dengan teks[awal:akhir].</td></tr>
 <tr class="ref-row"><td><code>ulangi(n)</code></td><td>Mengulang teks n kali.</td></tr>
+<tr class="ref-row"><td><code>pangkas(n, akhiran = &quot;...&quot;)</code></td><td>Memotong teks menjadi paling panjang n karakter.</td></tr>
+<tr class="ref-row"><td><code>hitung_kata()</code></td><td>Jumlah kata.</td></tr>
 </tbody></table></div>
 <h3>Metode angka</h3>
 <div class="tw"><table><thead><tr><th>Metode</th><th>Fungsi</th></tr></thead><tbody>
@@ -1773,6 +1835,10 @@ UGxleGl0eQ== PleXity</pre>
 <tr class="ref-row"><td><code>lantai()</code></td><td>Pembulatan ke bawah.</td></tr>
 <tr class="ref-row"><td><code>mutlak()</code></td><td>Nilai mutlak.</td></tr>
 <tr class="ref-row"><td><code>pangkat(n)</code></td><td>Memangkatkan angka dengan n.</td></tr>
+<tr class="ref-row"><td><code>klem(bawah, atas)</code></td><td>Membatasi angka pada selang.</td></tr>
+<tr class="ref-row"><td><code>prima()</code></td><td>Benar jika bilangan prima.</td></tr>
+<tr class="ref-row"><td><code>digit()</code></td><td>Daftar digit.</td></tr>
+<tr class="ref-row"><td><code>persen_dari(total)</code></td><td>Persentase terhadap total.</td></tr>
 </tbody></table></div>
 <h3>Metode kamus</h3>
 <div class="tw"><table><thead><tr><th>Metode</th><th>Fungsi</th></tr></thead><tbody>
@@ -1943,15 +2009,50 @@ tulis algoritma.jarak_edit(&quot;kitten&quot;, &quot;sitting&quot;), algoritma.l
 3 BCBA</pre>
 </div>
 </section>
+<section id="fitur58">
+  <h2>Baru di Ple<i class="xx">X</i>ity 5.8 Rz: enam modul dan sebelas metode</h2>
+  <p>Modul baru: <code>pecahan</code>, <code>kompleks</code>, <code>analisis</code>, <code>tampil</code>, <code>struktur</code>, dan <code>simulasi</code>. Metode baru: daftar <code>kocok</code>, <code>sampel</code>, <code>terbesar</code>, <code>terkecil</code>; teks <code>pangkas</code>, <code>hitung_kata</code>; angka <code>klem</code>, <code>prima</code>, <code>digit</code>, <code>persen_dari</code>. Rinciannya ada di <a href="#modul-bawaan">Modul bawaan</a> dan <a href="#metode">Metode</a>.</p>
+  <div class="example">
+<div class="bar"><span class="grow">plexity</span></div>
+<pre><code class="pxy">a = pecahan.buat(1, 2)
+b = pecahan.buat(1, 3)
+tulis pecahan.ke_teks(pecahan.tambah(a, b)), pecahan.ke_teks(pecahan.dari_desimal(0.75))
+tulis kompleks.ke_teks(kompleks.kali([3, 4], [1, -1]))
+r = analisis.regresi([1, 2, 3, 4, 5], [2, 4, 5, 4, 5])
+tulis r.kemiringan, r.titik_potong
+tulis tampil.tabel([[&quot;Nama&quot;, &quot;Skor&quot;], [&quot;Ani&quot;, 90], [&quot;Budi&quot;, 7]])
+tulis tampil.bar(3, 4, 10)
+tumpuk = struktur.tumpukan()
+tumpuk.dorong(&quot;a&quot;)
+tumpuk.dorong(&quot;b&quot;)
+tulis tumpuk.ambil(), tumpuk.ukuran()
+dadu = simulasi.benih(42)
+tulis dadu.antara(1, 6) == simulasi.benih(42).antara(1, 6)
+tulis [5, 2, 9, 1, 7].terbesar(2), &quot;Halo dunia yang indah&quot;.pangkas(10), (17).prima()</code></pre>
+<pre class="out">5/6 3/4
+7+1i
+0.6 2.2
++------+------+
+| Nama | Skor |
++------+------+
+| Ani  | 90   |
+| Budi | 7    |
++------+------+
+████████░░ 75%
+b 1
+benar
+[9, 7] Halo du... benar</pre>
+</div>
+</section>
 </main>
 
-<footer>Dokumentasi PleXity 5.7 Rz &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter PleXity.</footer>
+<footer>Dokumentasi PleXity 5.8 Rz &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter PleXity.</footer>
 
 <script>
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "5.7 Rz";
+const VERSION = "5.8 Rz";
 const MAX_DEPTH = 5000;
 const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'", "tetap": "Konstanta yang tidak bisa diubah: tetap PI2 = 6.28", "uji": "Blok uji otomatis: uji \"nama\" { pastikan 1 + 1 adalah 2 }"};
 const KEYWORDS = new Set(Object.keys(KEYWORD_DOCS));
@@ -3214,6 +3315,101 @@ class Interpreter {
       lcs: (a) => { needN("lcs", a, 2); const s = Array.from(S2("lcs", a[0])), t = Array.from(S2("lcs", a[1])); const d = Array.from({ length: s.length + 1 }, () => new Array(t.length + 1).fill(0)); for (let i = 1; i <= s.length; i++) for (let j = 1; j <= t.length; j++) d[i][j] = s[i - 1] === t[j - 1] ? d[i - 1][j - 1] + 1 : Math.max(d[i - 1][j], d[i][j - 1]); let i = s.length, j = t.length; const r = []; while (i > 0 && j > 0) { if (s[i - 1] === t[j - 1]) { r.push(s[i - 1]); i--; j--; } else if (d[i - 1][j] >= d[i][j - 1]) i--; else j--; } return r.reverse().join(""); },
       hanoi: (a) => { needN("hanoi", a, 1); const n = Z2("hanoi", a[0]); if (n < 1 || n > 20) throw new PlexityError("'hanoi' membutuhkan jumlah cakram 1 sampai 20."); const out = []; const mv = (k, f, t, v) => { if (k === 0) return; mv(k - 1, f, v, t); out.push([f, t]); mv(k - 1, v, t, f); }; mv(n, "A", "C", "B"); return out; },
     });
+
+    // ----- modul baru 5.8 Rz -----
+    const gcdI = (x, y) => { x = Math.abs(x); y = Math.abs(y); while (y) { [x, y] = [y, x % y]; } return x; };
+    const frArg = (nm, x) => { if (!Array.isArray(x) || x.length !== 2 || !x.every((v) => Number.isSafeInteger(v))) throw new PlexityError("'" + nm + "' membutuhkan pecahan berupa [pembilang, penyebut] dari bilangan bulat."); if (x[1] === 0) throw new PlexityError("'" + nm + "': penyebut tidak boleh nol."); return x; };
+    const nf = (p, q) => { if (q === 0) throw new PlexityError("penyebut tidak boleh nol."); if (q < 0) { p = -p; q = -q; } const g = gcdI(p, q) || 1; p = p / g; q = q / g; if (!Number.isSafeInteger(p) || !Number.isSafeInteger(q)) throw new PlexityError("hasil pecahan terlalu besar."); return [p || 0, q]; };
+    mod("pecahan", {
+      buat: (a) => { needN("buat", a, 2); return nf(ZI("buat", a[0]), ZI("buat", a[1])); },
+      sederhanakan: (a) => { needN("sederhanakan", a, 1); const x = frArg("sederhanakan", a[0]); return nf(x[0], x[1]); },
+      tambah: (a) => { needN("tambah", a, 2); const x = frArg("tambah", a[0]), y = frArg("tambah", a[1]); return nf(x[0] * y[1] + y[0] * x[1], x[1] * y[1]); },
+      kurang: (a) => { needN("kurang", a, 2); const x = frArg("kurang", a[0]), y = frArg("kurang", a[1]); return nf(x[0] * y[1] - y[0] * x[1], x[1] * y[1]); },
+      kali: (a) => { needN("kali", a, 2); const x = frArg("kali", a[0]), y = frArg("kali", a[1]); return nf(x[0] * y[0], x[1] * y[1]); },
+      bagi: (a) => { needN("bagi", a, 2); const x = frArg("bagi", a[0]), y = frArg("bagi", a[1]); if (y[0] === 0) throw new PlexityError("'bagi' tidak bisa membagi dengan pecahan nol."); return nf(x[0] * y[1], x[1] * y[0]); },
+      banding: (a) => { needN("banding", a, 2); const x = frArg("banding", a[0]), y = frArg("banding", a[1]); const d = x[0] * y[1] * Math.sign(x[1]) * Math.sign(y[1]) - y[0] * x[1] * Math.sign(x[1]) * Math.sign(y[1]); return d < 0 ? -1 : d > 0 ? 1 : 0; },
+      ke_desimal: (a) => { needN("ke_desimal", a, 1); const x = frArg("ke_desimal", a[0]); return x[0] / x[1]; },
+      dari_desimal: (a) => { needN("dari_desimal", a, 1, 2); const v = N2("dari_desimal", a[0]); const maks = a.length === 2 ? Z2("dari_desimal", a[1]) : 100000; if (maks < 1) throw new PlexityError("'dari_desimal' membutuhkan penyebut maksimum minimal 1."); let h1 = 1, h0 = 0, k1 = 0, k0 = 1, x = Math.abs(v); for (let i = 0; i < 40; i++) { const ai = Math.floor(x); const h2 = ai * h1 + h0, k2 = ai * k1 + k0; if (k2 > maks) break; h0 = h1; h1 = h2; k0 = k1; k1 = k2; if (Math.abs(x - ai) < 1e-12) break; x = 1 / (x - ai); } return nf((v < 0 ? -1 : 1) * h1, k1 || 1); },
+      campuran: (a) => { needN("campuran", a, 1); const x = nf(...frArg("campuran", a[0])); const w = Math.trunc(x[0] / x[1]); return [w, Math.abs(x[0] - w * x[1]), x[1]]; },
+      ke_teks: (a) => { needN("ke_teks", a, 1); const x = nf(...frArg("ke_teks", a[0])); return x[1] === 1 ? String(x[0]) : x[0] + "/" + x[1]; },
+    });
+    const cxArg = (nm, z) => { if (!Array.isArray(z) || z.length !== 2 || !z.every((v) => isNum(v) && !Number.isNaN(v))) throw new PlexityError("'" + nm + "' membutuhkan bilangan kompleks berupa [nyata, imajiner]."); return z; };
+    const cxFmt = (v) => String(Number(v.toFixed(10)));
+    mod("kompleks", {
+      buat: (a) => { needN("buat", a, 2); return [N2("buat", a[0]), N2("buat", a[1])]; },
+      tambah: (a) => { needN("tambah", a, 2); const x = cxArg("tambah", a[0]), y = cxArg("tambah", a[1]); return [x[0] + y[0], x[1] + y[1]]; },
+      kurang: (a) => { needN("kurang", a, 2); const x = cxArg("kurang", a[0]), y = cxArg("kurang", a[1]); return [x[0] - y[0], x[1] - y[1]]; },
+      kali: (a) => { needN("kali", a, 2); const x = cxArg("kali", a[0]), y = cxArg("kali", a[1]); return [x[0] * y[0] - x[1] * y[1], x[0] * y[1] + x[1] * y[0]]; },
+      bagi: (a) => { needN("bagi", a, 2); const x = cxArg("bagi", a[0]), y = cxArg("bagi", a[1]); const d = y[0] * y[0] + y[1] * y[1]; if (d === 0) throw new PlexityError("'bagi' tidak bisa membagi dengan nol."); return [(x[0] * y[0] + x[1] * y[1]) / d, (x[1] * y[0] - x[0] * y[1]) / d]; },
+      modulus: (a) => { needN("modulus", a, 1); const x = cxArg("modulus", a[0]); return Math.hypot(x[0], x[1]); },
+      argumen: (a) => { needN("argumen", a, 1); const x = cxArg("argumen", a[0]); return Math.atan2(x[1], x[0]); },
+      sekawan: (a) => { needN("sekawan", a, 1); const x = cxArg("sekawan", a[0]); return [x[0], -x[1] || 0]; },
+      pangkat: (a) => { needN("pangkat", a, 2); const x = cxArg("pangkat", a[0]); const n = Z2("pangkat", a[1]); const r = Math.hypot(x[0], x[1]); if (r === 0) { if (n < 0) throw new PlexityError("'pangkat' tidak bisa memangkatkan nol dengan eksponen negatif."); return n === 0 ? [1, 0] : [0, 0]; } const th = Math.atan2(x[1], x[0]), rn = Math.pow(r, n); return [rn * Math.cos(n * th), rn * Math.sin(n * th)]; },
+      akar: (a) => { needN("akar", a, 1); const x = cxArg("akar", a[0]); const r = Math.sqrt(Math.hypot(x[0], x[1])), th = Math.atan2(x[1], x[0]) / 2; return [[r * Math.cos(th), r * Math.sin(th)], [-r * Math.cos(th), -r * Math.sin(th)]]; },
+      dari_kutub: (a) => { needN("dari_kutub", a, 2); const r = N2("dari_kutub", a[0]), th = N2("dari_kutub", a[1]); return [r * Math.cos(th), r * Math.sin(th)]; },
+      ke_teks: (a) => { needN("ke_teks", a, 1); const x = cxArg("ke_teks", a[0]); const re = cxFmt(x[0]), im = cxFmt(Math.abs(x[1])); return re + (x[1] < 0 ? "-" : "+") + im + "i"; },
+    });
+    const nums58 = (nm, v, min) => { L2(nm, v); if (v.length < (min || 1) || !v.every((x) => isNum(x) && !Number.isNaN(x))) throw new PlexityError("'" + nm + "' membutuhkan daftar angka" + (min > 1 ? " (minimal " + min + " data)" : " yang tidak kosong") + "."); return v; };
+    const quant = (s, p) => { const idx = (s.length - 1) * p, lo = Math.floor(idx), hi = Math.ceil(idx); return s[lo] + (s[hi] - s[lo]) * (idx - lo); };
+    const meanOf = (v) => v.reduce((s, x) => s + x, 0) / v.length;
+    const sdOf = (v) => { const m = meanOf(v); return Math.sqrt(v.reduce((s, x) => s + (x - m) ** 2, 0) / v.length); };
+    const pairs58 = (nm, x, y) => { nums58(nm, x, 2); nums58(nm, y, 2); if (x.length !== y.length) throw new PlexityError("'" + nm + "' membutuhkan dua daftar dengan panjang sama."); return [x, y]; };
+    mod("analisis", {
+      regresi: (a) => { needN("regresi", a, 2); const [x, y] = pairs58("regresi", a[0], a[1]); const mx = meanOf(x), my = meanOf(y); let sxy = 0, sxx = 0, syy = 0; for (let i = 0; i < x.length; i++) { sxy += (x[i] - mx) * (y[i] - my); sxx += (x[i] - mx) ** 2; syy += (y[i] - my) ** 2; } if (sxx === 0) throw new PlexityError("'regresi' membutuhkan nilai x yang tidak semuanya sama."); const b = sxy / sxx; return M2({ kemiringan: b, titik_potong: my - b * mx, r2: syy === 0 ? 1 : (sxy * sxy) / (sxx * syy) }); },
+      korelasi: (a) => { needN("korelasi", a, 2); const [x, y] = pairs58("korelasi", a[0], a[1]); const mx = meanOf(x), my = meanOf(y); let sxy = 0, sxx = 0, syy = 0; for (let i = 0; i < x.length; i++) { sxy += (x[i] - mx) * (y[i] - my); sxx += (x[i] - mx) ** 2; syy += (y[i] - my) ** 2; } if (sxx === 0 || syy === 0) throw new PlexityError("'korelasi' membutuhkan data yang bervariasi."); return sxy / Math.sqrt(sxx * syy); },
+      kuartil: (a) => { needN("kuartil", a, 1); const s = nums58("kuartil", a[0]).slice().sort((p, q) => p - q); return [quant(s, 0.25), quant(s, 0.5), quant(s, 0.75)]; },
+      persentil: (a) => { needN("persentil", a, 2); const s = nums58("persentil", a[0]).slice().sort((p, q) => p - q); const p = N2("persentil", a[1]); if (p < 0 || p > 100) throw new PlexityError("'persentil' membutuhkan nilai 0 sampai 100."); return quant(s, p / 100); },
+      rentang: (a) => { needN("rentang", a, 1); const v = nums58("rentang", a[0]); return Math.max(...v) - Math.min(...v); },
+      z_skor: (a) => { needN("z_skor", a, 1); const v = nums58("z_skor", a[0]); const m = meanOf(v), sd = sdOf(v); return v.map((x) => (sd === 0 ? 0 : (x - m) / sd)); },
+      normalisasi: (a) => { needN("normalisasi", a, 1); const v = nums58("normalisasi", a[0]); const lo = Math.min(...v), hi = Math.max(...v); return v.map((x) => (hi === lo ? 0 : (x - lo) / (hi - lo))); },
+      rata_bergerak: (a) => { needN("rata_bergerak", a, 2); const v = nums58("rata_bergerak", a[0]); const n = Z2("rata_bergerak", a[1]); if (n < 1 || n > v.length) throw new PlexityError("'rata_bergerak' membutuhkan jendela 1 sampai " + v.length + "."); const o = []; for (let i = 0; i + n <= v.length; i++) o.push(meanOf(v.slice(i, i + n))); return o; },
+      histogram: (a) => { needN("histogram", a, 1, 2); const v = nums58("histogram", a[0]); const n = a.length === 2 ? Z2("histogram", a[1]) : 5; if (n < 1 || n > 100) throw new PlexityError("'histogram' membutuhkan 1 sampai 100 kotak."); const lo = Math.min(...v), hi = Math.max(...v), w = (hi - lo) / n || 1; const c = new Array(n).fill(0); for (const x of v) c[Math.min(n - 1, Math.floor((x - lo) / w))]++; return c.map((k, i) => [lo + i * w, lo + (i + 1) * w, k]); },
+      pencilan: (a) => { needN("pencilan", a, 1); const v = nums58("pencilan", a[0]); const s = v.slice().sort((p, q) => p - q), q1 = quant(s, 0.25), q3 = quant(s, 0.75), r = q3 - q1; return v.filter((x) => x < q1 - 1.5 * r || x > q3 + 1.5 * r); },
+    });
+    const txt58 = (x) => toText(x);
+    const wlen = (s) => Array.from(s).length;
+    mod("tampil", {
+      tabel: (a) => { needN("tabel", a, 1, 2); const rows = L2("tabel", a[0]); if (!rows.length || !rows.every(Array.isArray)) throw new PlexityError("'tabel' membutuhkan daftar baris, tiap baris berupa daftar."); const head = a.length === 2 ? truthy(a[1]) : true; const cells = rows.map((r) => r.map(txt58)); const nc = Math.max(...cells.map((r) => r.length)); const w = new Array(nc).fill(0); for (const r of cells) r.forEach((c, i) => { w[i] = Math.max(w[i], wlen(c)); }); const pad = (c, n) => c + " ".repeat(n - wlen(c)); const line = "+" + w.map((n) => "-".repeat(n + 2)).join("+") + "+"; const fmt = (r) => "| " + w.map((n, i) => pad(r[i] === undefined ? "" : r[i], n)).join(" | ") + " |"; const out = [line]; cells.forEach((r, i) => { out.push(fmt(r)); if (i === 0 && head && cells.length > 1) out.push(line); }); out.push(line); return out.join("\n"); },
+      bar: (a) => { needN("bar", a, 2, 3); const v = N2("bar", a[0]), m = N2("bar", a[1]); const w = a.length === 3 ? Z2("bar", a[2]) : 20; if (m <= 0) throw new PlexityError("'bar' membutuhkan nilai maksimum lebih dari nol."); if (w < 1 || w > 200) throw new PlexityError("'bar' membutuhkan lebar 1 sampai 200."); const f = Math.max(0, Math.min(1, v / m)); const n = Math.round(f * w); return "\u2588".repeat(n) + "\u2591".repeat(w - n) + " " + Math.round(f * 100) + "%"; },
+      kotak: (a) => { needN("kotak", a, 1); const ls = S2("kotak", a[0]).split("\n"); const w = Math.max(...ls.map(wlen)); return ["\u250C" + "\u2500".repeat(w + 2) + "\u2510"].concat(ls.map((l) => "\u2502 " + l + " ".repeat(w - wlen(l)) + " \u2502"), ["\u2514" + "\u2500".repeat(w + 2) + "\u2518"]).join("\n"); },
+      garis: (a) => { needN("garis", a, 1, 2); const n = Z2("garis", a[0]); if (n < 0 || n > 500) throw new PlexityError("'garis' membutuhkan panjang 0 sampai 500."); const c = a.length === 2 ? S2("garis", a[1]) : "-"; if (!c) throw new PlexityError("'garis' membutuhkan karakter yang tidak kosong."); return c.repeat(n); },
+      batang: (a) => { needN("batang", a, 1, 2); let es; if (a[0] instanceof Map) es = Array.from(a[0]).map(([k, v]) => [String(k), v]); else es = L2("batang", a[0]).map((p) => { if (!Array.isArray(p) || p.length !== 2) throw new PlexityError("'batang' membutuhkan kamus atau daftar pasangan [nama, nilai]."); return [txt58(p[0]), p[1]]; }); if (!es.length || !es.every((p) => isNum(p[1]))) throw new PlexityError("'batang' membutuhkan nilai angka."); const w = a.length === 2 ? Z2("batang", a[1]) : 30; if (w < 1 || w > 200) throw new PlexityError("'batang' membutuhkan lebar 1 sampai 200."); const m = Math.max(...es.map((p) => p[1]), 0) || 1, lw = Math.max(...es.map((p) => wlen(p[0]))); return es.map((p) => p[0] + " ".repeat(lw - wlen(p[0])) + " | " + "\u2588".repeat(Math.max(0, Math.round(Math.max(0, p[1]) / m * w))) + " " + p[1]).join("\n"); },
+    });
+    const emptyErr = (nm) => new PlexityError(nm + " kosong, tidak ada yang bisa diambil.");
+    mod("struktur", {
+      tumpukan: (a) => { needN("tumpukan", a, 0); const it = []; return M2({ dorong: (b) => { needN("dorong", b, 1); it.push(b[0]); return it.length; }, ambil: (b) => { needN("ambil", b, 0); if (!it.length) throw emptyErr("tumpukan"); return it.pop(); }, intip: (b) => { needN("intip", b, 0); if (!it.length) throw emptyErr("tumpukan"); return it[it.length - 1]; }, habis: () => it.length === 0, ukuran: () => it.length, isi: () => it.slice(), bersihkan: () => { it.length = 0; return null; } }); },
+      antrean: (a) => { needN("antrean", a, 0); const it = []; return M2({ dorong: (b) => { needN("dorong", b, 1); it.push(b[0]); return it.length; }, ambil: (b) => { needN("ambil", b, 0); if (!it.length) throw emptyErr("antrean"); return it.shift(); }, intip: (b) => { needN("intip", b, 0); if (!it.length) throw emptyErr("antrean"); return it[0]; }, habis: () => it.length === 0, ukuran: () => it.length, isi: () => it.slice(), bersihkan: () => { it.length = 0; return null; } }); },
+      prioritas: (a) => { needN("prioritas", a, 0); const it = []; let seq = 0; return M2({ dorong: (b) => { needN("dorong", b, 2); const p = N2("dorong", b[1]); const e = { v: b[0], p, s: seq++ }; let i = it.length; while (i > 0 && (it[i - 1].p > p)) i--; it.splice(i, 0, e); return it.length; }, ambil: (b) => { needN("ambil", b, 0); if (!it.length) throw emptyErr("antrean prioritas"); return it.shift().v; }, intip: (b) => { needN("intip", b, 0); if (!it.length) throw emptyErr("antrean prioritas"); return it[0].v; }, habis: () => it.length === 0, ukuran: () => it.length, isi: () => it.map((e) => e.v), bersihkan: () => { it.length = 0; return null; } }); },
+      cache: (a) => { needN("cache", a, 1); const cap = Z2("cache", a[0]); if (cap < 1 || cap > 100000) throw new PlexityError("'cache' membutuhkan kapasitas 1 sampai 100000."); const m = new Map(); return M2({ simpan: (b) => { needN("simpan", b, 2); const k = keyOf(b[0]); m.delete(k); m.set(k, b[1]); if (m.size > cap) m.delete(m.keys().next().value); return null; }, ambil: (b) => { needN("ambil", b, 1, 2); const k = keyOf(b[0]); if (!m.has(k)) return b.length === 2 ? b[1] : null; const v = m.get(k); m.delete(k); m.set(k, v); return v; }, ada: (b) => { needN("ada", b, 1); return m.has(keyOf(b[0])); }, ukuran: () => m.size, kunci: () => Array.from(m.keys()), bersihkan: () => { m.clear(); return null; } }); },
+    });
+    const rngOf = (rnd) => M2({
+      angka: (b) => { needN("angka", b, 0); return rnd(); },
+      antara: (b) => { needN("antara", b, 2); const lo = Z2("antara", b[0]), hi = Z2("antara", b[1]); if (hi < lo) throw new PlexityError("'antara' membutuhkan batas bawah <= batas atas."); return lo + Math.floor(rnd() * (hi - lo + 1)); },
+      pilih: (b) => { needN("pilih", b, 1); const v = L2("pilih", b[0]); if (!v.length) throw new PlexityError("'pilih' membutuhkan daftar yang tidak kosong."); return v[Math.floor(rnd() * v.length)]; },
+      kocok: (b) => { needN("kocok", b, 1); const v = L2("kocok", b[0]).slice(); for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; } return v; },
+      dadu: (b) => { needN("dadu", b, 0, 1); const s = b.length ? Z2("dadu", b[0]) : 6; if (s < 2) throw new PlexityError("'dadu' membutuhkan minimal 2 sisi."); return 1 + Math.floor(rnd() * s); },
+      koin: (b) => { needN("koin", b, 0); return rnd() < 0.5 ? "kepala" : "ekor"; },
+    });
+    mod("simulasi", {
+      benih: (a) => { needN("benih", a, 1); let s = Z2("benih", a[0]) >>> 0; return rngOf(() => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }); },
+      acak: (a) => { needN("acak", a, 0); return rngOf(Math.random); },
+      lempar_dadu: (a) => { needN("lempar_dadu", a, 1, 2); const n = Z2("lempar_dadu", a[0]), s = a.length === 2 ? Z2("lempar_dadu", a[1]) : 6; if (n < 0 || n > 100000 || s < 2) throw new PlexityError("'lempar_dadu' membutuhkan 0 sampai 100000 lemparan dan minimal 2 sisi."); return Array.from({ length: n }, () => 1 + Math.floor(Math.random() * s)); },
+      lempar_koin: (a) => { needN("lempar_koin", a, 1); const n = Z2("lempar_koin", a[0]); if (n < 0 || n > 1000000) throw new PlexityError("'lempar_koin' membutuhkan 0 sampai 1000000 lemparan."); let k = 0; for (let i = 0; i < n; i++) if (Math.random() < 0.5) k++; return M2({ kepala: k, ekor: n - k }); },
+      monte_carlo_pi: (a) => { needN("monte_carlo_pi", a, 0, 1); const n = a.length ? Z2("monte_carlo_pi", a[0]) : 100000; if (n < 1 || n > 2000000) throw new PlexityError("'monte_carlo_pi' membutuhkan 1 sampai 2000000 titik."); let k = 0; for (let i = 0; i < n; i++) { const x = Math.random(), y = Math.random(); if (x * x + y * y <= 1) k++; } return 4 * k / n; },
+      jalan_acak: (a) => { needN("jalan_acak", a, 1); const n = Z2("jalan_acak", a[0]); if (n < 0 || n > 1000000) throw new PlexityError("'jalan_acak' membutuhkan 0 sampai 1000000 langkah."); let x = 0, y = 0; for (let i = 0; i < n; i++) { const d = Math.floor(Math.random() * 4); if (d === 0) x++; else if (d === 1) x--; else if (d === 2) y++; else y--; } return [x, y]; },
+    });
+    // metode baru 5.8 Rz
+    const MD = I.methods;
+    MD.daftar.kocok = (t, a) => { I.need("kocok", a, 0); const v = t.slice(); for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; } return v; };
+    MD.daftar.sampel = (t, a) => { I.need("sampel", a, 1); const n = I.intArg("sampel", a[0]); if (n < 0 || n > t.length) throw new PlexityError("'sampel' membutuhkan 0 sampai " + t.length + " item."); return MD.daftar.kocok(t, []).slice(0, n); };
+    MD.daftar.terbesar = (t, a) => { I.need("terbesar", a, 1); const n = I.intArg("terbesar", a[0]); if (!t.every(isNum)) throw new PlexityError("'terbesar' membutuhkan daftar angka."); return t.slice().sort((x, y) => y - x).slice(0, Math.max(0, n)); };
+    MD.daftar.terkecil = (t, a) => { I.need("terkecil", a, 1); const n = I.intArg("terkecil", a[0]); if (!t.every(isNum)) throw new PlexityError("'terkecil' membutuhkan daftar angka."); return t.slice().sort((x, y) => x - y).slice(0, Math.max(0, n)); };
+    MD.teks.pangkas = (t, a) => { I.need("pangkas", a, 1, 2); const n = I.intArg("pangkas", a[0]); const suf = a.length === 2 ? I.strArg("pangkas", a[1]) : "..."; const cs = Array.from(t); if (n < 0) throw new PlexityError("'pangkas' membutuhkan panjang tidak negatif."); return cs.length <= n ? t : cs.slice(0, Math.max(0, n - Array.from(suf).length)).join("") + suf; };
+    MD.teks.hitung_kata = (t, a) => { I.need("hitung_kata", a, 0); const s = t.trim(); return s ? s.split(/\s+/).length : 0; };
+    MD.angka.klem = (t, a) => { I.need("klem", a, 2); const lo = I.numArg("klem", a[0]), hi = I.numArg("klem", a[1]); if (lo > hi) throw new PlexityError("'klem' membutuhkan batas bawah <= batas atas."); return Math.min(hi, Math.max(lo, t)); };
+    MD.angka.prima = (t, a) => { I.need("prima", a, 0); return Number.isInteger(t) && t >= 2 && (() => { for (let i = 2; i * i <= t; i++) if (t % i === 0) return false; return true; })(); };
+    MD.angka.digit = (t, a) => { I.need("digit", a, 0); if (!Number.isInteger(t)) throw new PlexityError("'digit' membutuhkan bilangan bulat."); return String(Math.abs(t)).split("").map(Number); };
+    MD.angka.persen_dari = (t, a) => { I.need("persen_dari", a, 1); const n = I.numArg("persen_dari", a[0]); if (n === 0) throw new PlexityError("'persen_dari' tidak bisa dengan total nol."); return t / n * 100; };
     mod("kata", {
       jumlah_kata: (a) => { needN("jumlah_kata", a, 1); const t = S2("jumlah_kata", a[0]).trim(); return t ? t.split(/\s+/).length : 0; },
       palindrom: (a) => { needN("palindrom", a, 1); const t = Array.from(S2("palindrom", a[0]).toLowerCase()).filter((c) => /[\p{L}\p{N}]/u.test(c)); return t.length > 0 && t.join("") === t.slice().reverse().join(""); },
