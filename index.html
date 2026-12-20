@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dokumentasi PleXity 5.2 Rz</title>
+<title>Dokumentasi PleXity 5.3 Rz</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
-<meta name="description" content="Dokumentasi bahasa pemrograman PleXity 5.2 Rz (.pxy): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
+<meta name="description" content="Dokumentasi bahasa pemrograman PleXity 5.3 Rz (.pxy): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
 <style>
 :root {
   --bg: #f8fafc; --panel: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
@@ -121,7 +121,7 @@ code { overflow-wrap: anywhere; }
 <body>
 <header class="topbar">
   <button class="icon-btn" id="menu-btn" aria-label="Menu">&#9776;</button>
-  <a class="brand" href="#pengantar"><span class="logo">P</span> Ple<i class="xx">X</i>ity <small>v5.2 Rz</small></a>
+  <a class="brand" href="#pengantar"><span class="logo">P</span> Ple<i class="xx">X</i>ity <small>v5.3 Rz</small></a>
   <span class="spacer"></span>
   <input class="search" id="search" type="search" placeholder="Cari kata kunci atau metode ( / )" aria-label="Cari">
   <a class="icon-btn cmp-btn" id="cmp-top" href="/plexity-compiler/" target="_blank" rel="noopener">&#9654; Compiler</a>
@@ -165,6 +165,7 @@ code { overflow-wrap: anywhere; }
 <a href="#fitur5">Baru di 5 Rz</a>
 <a href="#fitur51">Baru di 5.1 Rz</a>
 <a href="#fitur52">Baru di 5.2 Rz</a>
+<a href="#fitur53">Baru di 5.3 Rz</a>
 <a href="#modul-bawaan">Modul bawaan</a>
 <h4>Referensi</h4>
 <a href="#kata-kunci">Kata kunci</a>
@@ -179,7 +180,7 @@ code { overflow-wrap: anywhere; }
 <main>
 <section id="pengantar">
   <div class="hero">
-    <h1>Dokumentasi Ple<i class="xx">X</i>ity 5.2 Rz</h1>
+    <h1>Dokumentasi Ple<i class="xx">X</i>ity 5.3 Rz</h1>
     <p class="lead">Bahasa pemrograman sederhana berbahasa Indonesia dengan file berekstensi <code>.pxy</code>. Tanpa indentasi wajib, tanpa titik dua, dan semua kata kuncinya mudah dibaca.</p>
     <div class="badges"><span class="badge">ekstensi .pxy</span><span class="badge">berbahasa Indonesia</span><span class="badge">plugin Acode</span><span class="badge">jalan di browser &amp; Node.js</span></div>
     <a class="hero-cta" href="/plexity-compiler/" target="_blank" rel="noopener">&#9654; Buka Compiler Online</a><a class="hero-cta alt" href="/plexity-belajar/" target="_blank" rel="noopener">Belajar interaktif</a><a class="hero-cta alt" href="/plexity-galeri/" target="_blank" rel="noopener">Galeri</a><a class="hero-cta alt" href="/plexity-tantangan/" target="_blank" rel="noopener">Tantangan harian</a>
@@ -1281,6 +1282,36 @@ q=halo%20dunia&amp;hal=2</pre>
 </div>
 </section>
 
+<section id="fitur53">
+  <h2>Baru di Ple<i class="xx">X</i>ity 5.3 Rz</h2>
+  <h3>Menu Pengaturan di compiler</h3>
+  <p>Menu <b>⋮ → Pengaturan</b> di compiler kini memuat satu tempat untuk semua pilihan:</p>
+  <ul>
+    <li><b>Tema</b>: Gelap, Terang, atau Otomatis (mengikuti perangkat).</li>
+    <li><b>Ukuran huruf</b> 10 sampai 24 px.</li>
+    <li><b>Lebar indentasi</b> 2, 4, atau 8 spasi untuk Tab, indentasi otomatis, dan blok <code>{ }</code>.</li>
+    <li><b>Pelengkap kode</b>, <b>tutup kurung otomatis</b>, <b>sorot baris aktif</b>, dan <b>kurangi animasi</b>, masing-masing bisa dimatikan.</li>
+    <li>Info jumlah berkas dan ukuran data yang tersimpan, serta tombol <b>Salin</b>, <b>Impor</b>, dan <b>Atur ulang</b> pengaturan. Berkas kodemu tidak ikut terhapus saat pengaturan diatur ulang.</li>
+  </ul>
+  <h3>Modul pengaturan untuk program</h3>
+  <p>Program sekarang bisa menyimpan data kecil yang bertahan setelah halaman ditutup, memakai modul <code>pengaturan</code>. Daftar fungsinya ada di bagian <a href="#modul-bawaan">Modul bawaan</a>.</p>
+  <div class="example">
+<div class="bar"><span class="grow">plexity</span></div>
+<pre><code class="pxy">pengaturan.simpan(&quot;nama&quot;, &quot;Alkha&quot;)
+pengaturan.simpan(&quot;skor&quot;, [10, 20, 30])
+tulis pengaturan.ambil(&quot;nama&quot;)
+tulis pengaturan.ambil(&quot;skor&quot;)
+tulis pengaturan.ambil(&quot;level&quot;, 1)
+tulis pengaturan.kunci()
+pengaturan.kosongkan()</code></pre>
+<pre class="out">Alkha
+[10, 20, 30]
+1
+[nama, skor]</pre>
+</div>
+</section>
+
+
 
 
 
@@ -1515,6 +1546,15 @@ UGxleGl0eQ== PleXity</pre>
 <div class="tw"><table><thead><tr><th>Fungsi</th><th>Keterangan</th></tr></thead><tbody>
 <tr class="ref-row"><td><code>baru()</code></td><td>UUID versi 4.</td></tr>
 <tr class="ref-row"><td><code>pendek(n)</code></td><td>Pengenal acak huruf kecil dan angka.</td></tr>
+</tbody></table></div>
+<h3><code>pengaturan</code></h3>
+<p>Penyimpanan kecil untuk program. Di browser, data tersimpan per situs dengan awalan <code>pxy:</code>; di Node.js hanya ada selama program berjalan.</p>
+<div class="tw"><table><thead><tr><th>Fungsi</th><th>Keterangan</th></tr></thead><tbody>
+<tr class="ref-row"><td><code>simpan(nama, nilai)</code></td><td>Menyimpan nilai (angka, teks, daftar, kamus) di browser, tetap ada setelah ditutup.</td></tr>
+<tr class="ref-row"><td><code>ambil(nama, bawaan)</code></td><td>Membaca nilai, atau nilai bawaan jika belum ada.</td></tr>
+<tr class="ref-row"><td><code>ada(nama), hapus(nama)</code></td><td>Memeriksa dan menghapus satu pengaturan.</td></tr>
+<tr class="ref-row"><td><code>kunci(), semua()</code></td><td>Daftar nama, atau kamus semua pengaturan.</td></tr>
+<tr class="ref-row"><td><code>kosongkan()</code></td><td>Menghapus semua pengaturan program; mengembalikan jumlah yang dihapus.</td></tr>
 </tbody></table></div>
 </section>
 
@@ -1781,13 +1821,13 @@ Halo Alkha!</pre>
 </section>
 </main>
 
-<footer>Dokumentasi PleXity 5.2 Rz &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter PleXity.</footer>
+<footer>Dokumentasi PleXity 5.3 Rz &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter PleXity.</footer>
 
 <script>
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "5.2 Rz";
+const VERSION = "5.3 Rz";
 const MAX_DEPTH = 5000;
 const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'", "tetap": "Konstanta yang tidak bisa diubah: tetap PI2 = 6.28", "uji": "Blok uji otomatis: uji \"nama\" { pastikan 1 + 1 adalah 2 }"};
 const KEYWORDS = new Set(Object.keys(KEYWORD_DOCS));
@@ -3114,6 +3154,22 @@ class Interpreter {
     mod("uuid", {
       baru: () => "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => { const r = Math.floor(Math.random() * 16); return (c === "x" ? r : (r & 3) | 8).toString(16); }),
       pendek: (a) => { needN("pendek", a, 0, 1); const n3 = a.length ? Z2("pendek", a[0]) : 8; if (n3 < 1 || n3 > 64) throw new PlexityError("'pendek' menerima panjang 1 sampai 64."); const ch = "abcdefghijklmnopqrstuvwxyz0123456789"; let o = ""; for (let i = 0; i < n3; i++) o += ch[Math.floor(Math.random() * ch.length)]; return o; },
+    });
+
+    const memStore = new Map();
+    const store = (typeof localStorage !== "undefined") ? {
+      get: (k) => localStorage.getItem("pxy:" + k), set: (k, v) => localStorage.setItem("pxy:" + k, v), del: (k) => localStorage.removeItem("pxy:" + k),
+      keys: () => { const o = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("pxy:")) o.push(k.slice(4)); } return o; },
+    } : { get: (k) => (memStore.has(k) ? memStore.get(k) : null), set: (k, v) => memStore.set(k, v), del: (k) => memStore.delete(k), keys: () => Array.from(memStore.keys()) };
+    const pkey = (nm, k) => { if (typeof k !== "string" || !k) throw new PlexityError("'" + nm + "' membutuhkan nama pengaturan berupa teks."); return k; };
+    mod("pengaturan", {
+      simpan: (a) => { needN("simpan", a, 2); const raw = JSON.stringify(toJs(a[1])), pk = pkey("simpan", a[0]); try { store.set(pk, raw === undefined ? "null" : raw); } catch (_) { throw new PlexityError("penyimpanan penuh atau tidak tersedia."); } return a[1]; },
+      ambil: (a) => { needN("ambil", a, 1, 2); const r = store.get(pkey("ambil", a[0])); if (r === null || r === undefined) return a.length > 1 ? a[1] : null; try { return fromJs(JSON.parse(r)); } catch (_) { return r; } },
+      ada: (a) => { needN("ada", a, 1); const r = store.get(pkey("ada", a[0])); return r !== null && r !== undefined; },
+      hapus: (a) => { needN("hapus", a, 1); const k = pkey("hapus", a[0]); const had = store.get(k) !== null && store.get(k) !== undefined; store.del(k); return had; },
+      kunci: () => store.keys().sort(),
+      semua: () => { const m = new Map(); for (const k of store.keys().sort()) { try { m.set(k, fromJs(JSON.parse(store.get(k)))); } catch (_) { m.set(k, store.get(k)); } } return m; },
+      kosongkan: () => { const ks = store.keys(); ks.forEach((k) => store.del(k)); return ks.length; },
     });
     G.get("waktu").$ns.tunda = (a) => { const p = I.f_tidur(a); p.catch(() => {}); return new Janji(p); };
     G.define("tunggu_semua", (a) => {
