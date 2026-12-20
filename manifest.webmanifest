@@ -1,7 +1,7 @@
 {
-  "name": "Plexity",
-  "short_name": "Plexity",
-  "description": "Compiler, tutorial, dan dokumentasi bahasa pemrograman Plexity.",
+  "name": "PleXity",
+  "short_name": "PleXity",
+  "description": "Compiler, tutorial, dan dokumentasi bahasa pemrograman PleXity.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
