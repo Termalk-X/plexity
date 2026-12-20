@@ -1,0 +1,2217 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tantangan harian Plexity</title>
+<meta name="description" content="Satu soal pemrograman Plexity baru setiap hari, dengan pengujian otomatis dan rentetan harian.">
+<meta name="theme-color" content="#111a2e">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<style>
+:root{--bg:#0b1120;--panel:#111a2e;--panel2:#16213a;--text:#e2e8f0;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--ok:#4ade80;--err:#f87171;--warn:#fbbf24;
+--kw:#c084fc;--str:#86efac;--num:#fdba74;--com:#8b94a7;--fn:#7dd3fc;--prop:#fde68a;--const:#f9a8d4;--op:#94a3b8;--mod:#5eead4;--fs:14px}
+html[data-theme=light]{--bg:#f1f5f9;--panel:#ffffff;--panel2:#f8fafc;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--accent:#2563eb}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit;color:inherit}
+.nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav .brand{display:flex;align-items:center;gap:8px;font-weight:700;margin-right:8px;white-space:nowrap;color:var(--text)}
+.logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;display:grid;place-items:center;font-weight:800}
+.nav a.l{padding:6px 12px;border-radius:999px;color:var(--muted);white-space:nowrap;font-size:14px}
+.nav a.l:hover{background:var(--panel2);text-decoration:none}
+.nav a.l.on{background:var(--accent);color:#fff}
+.nav .sp{flex:1}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 80px}
+h1{font-size:30px;margin:8px 0 6px;line-height:1.2}h2{font-size:22px;margin:24px 0 8px}
+.lead{color:var(--muted)}
+.btn{border:1px solid var(--border);background:var(--panel2);border-radius:10px;padding:8px 14px;cursor:pointer;font-size:14px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--accent);text-decoration:none}
+.btn.pri{background:#16a34a;border-color:#16a34a;color:#fff;font-weight:600}
+.btn.blue{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.tag{display:inline-block;font-size:12px;padding:2px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--border);color:var(--muted)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;background:var(--panel2);padding:1px 6px;border-radius:6px}
+pre.code{margin:0;padding:12px 14px;background:#0b1324;color:#e2e8f0;border-radius:10px;overflow:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.tk-kw{color:var(--kw)}.tk-str{color:var(--str)}.tk-num{color:var(--num)}.tk-com{color:var(--com);font-style:italic}.tk-fn{color:var(--fn)}.tk-prop{color:var(--prop)}.tk-const{color:var(--const)}.tk-op{color:var(--op)}.tk-mod{color:var(--mod)}.tk-int{color:#fcd34d}
+.ed{position:relative;display:flex;height:270px;background:#282c37;border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+.ed .gut{width:40px;flex:none;overflow:hidden;color:#6b7385;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-align:right;padding:10px 7px 10px 0;white-space:pre;background:#0000001a;user-select:none}
+.ed .cw{position:relative;flex:1;min-width:0}
+.ed pre,.ed textarea{position:absolute;inset:0;margin:0;padding:10px;border:0;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:4;white-space:pre;overflow:auto}
+.ed pre{pointer-events:none;overflow:hidden;color:#e2e8f0}
+.ed textarea{background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:#fff;resize:none;outline:none;z-index:2}
+.ed textarea::selection{background:#3b82f666;-webkit-text-fill-color:transparent}
+.mkeys{display:flex;gap:4px;margin-top:6px;overflow-x:auto;scrollbar-width:none}
+.mkeys::-webkit-scrollbar{display:none}
+.mkeys button{flex:none;min-width:36px;padding:5px 9px;border:1px solid var(--border);background:var(--panel2);border-radius:8px;font:13px ui-monospace,Menlo,monospace;cursor:pointer}
+.out{margin-top:10px;background:#050a14;color:#e2e8f0;border-radius:10px;padding:10px 12px;min-height:70px;max-height:300px;overflow:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+.out .e{color:var(--err)}.out .d{color:#94a3b8}.out .ok{color:var(--ok)}.out .i{color:#93c5fd}.out .s{color:var(--warn)}
+.res{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.res .t{border:1px solid var(--border);border-radius:10px;padding:8px 12px;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-word}
+.res .t.p{border-color:#16a34a66;background:#16a34a14}.res .t.f{border-color:#dc262666;background:#dc262614}
+.cvwrap{margin-top:10px;text-align:center}.cvwrap canvas{max-width:100%;border-radius:10px;border:1px solid var(--border);background:#0b1120}
+.hidden{display:none!important}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:999px;padding:8px 16px;font-size:13px;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:50;padding:12px}
+.modal .box{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px;width:100%;max-width:640px;max-height:92vh;overflow:auto}
+.bar{height:8px;background:var(--panel2);border-radius:999px;overflow:hidden}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#2563eb,#16a34a);width:0}
+@media(max-width:600px){h1{font-size:25px}}
+</style>
+</head>
+<body>
+<div id="nav"></div>
+<div class="wrap">
+  <h1>Tantangan harian</h1>
+  <p class="lead">Satu soal baru setiap hari. Tulis programnya, kirim, dan jaga rentetan harimu.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+    <span class="tag" id="tdate"></span><span class="tag" id="tstreak"></span><span class="tag" id="tdone"></span>
+  </div>
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0" id="ctitle"></h2><span class="tag" id="clevel"></span></div>
+    <p id="csoal" style="margin:8px 0"></p>
+    <div id="cex" style="margin:6px 0 10px"></div>
+    <div id="editor"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn pri" id="bRun">&#9654; Jalankan contoh</button>
+      <button class="btn blue" id="bSend">Kirim jawaban</button>
+      <button class="btn" id="bSol">Lihat solusi</button>
+      <button class="btn" id="bComp">Buka di Compiler &#8599;</button>
+    </div>
+    <div class="out" id="out"></div>
+    <div class="res" id="res"></div>
+  </div>
+  <h2>Soal lainnya</h2>
+  <p class="lead">Berlatih dengan soal hari-hari lain. Selesai di sini tidak menambah rentetan.</p>
+  <div id="list" class="grid"></div>
+</div>
+<script>
+
+
+const PlexityCore = (function () {
+"use strict";
+const VERSION = "4.3";
+const MAX_DEPTH = 5000;
+const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'"};
+const KEYWORDS = new Set(Object.keys(KEYWORD_DOCS));
+const ASSIGN_OPS = new Set(["=", "+=", "-=", "*=", "/=", "%=", "//=", "**="]);
+const TWO_CHAR_ARITH = new Set(["+=", "-=", "*=", "/=", "%=", "**", "//"]);
+
+class PlexityError extends Error {
+  constructor(message, line) {
+    super(line ? "Baris " + line + ": " + message : message);
+    this.name = "PlexityError";
+    this.raw = message;
+    this.line = line || null;
+  }
+}
+class Janji { constructor(p) { this.p = p; } }
+class ReturnSignal { constructor(v) { this.value = v; } }
+class BreakSignal {}
+class ContinueSignal {}
+class ExitSignal { constructor(c) { this.code = c; } }
+class StopSignal {}
+
+// ---------------- Lexer ----------------
+const isLetter = (c) => /\p{L}/u.test(c);
+const isAlnum = (c) => /[\p{L}\p{N}]/u.test(c);
+const isDigit = (c) => c >= "0" && c <= "9";
+
+class Lexer {
+  constructor(src, line) { this.src = src; this.i = 0; this.line = line || 1; this.col = 1; }
+  advance() {
+    const ch = this.src[this.i++];
+    if (ch === "\n") { this.line++; this.col = 1; } else { this.col++; }
+    return ch;
+  }
+  tok(type, value, line, col) { return { type, value, line, col }; }
+  tokens() {
+    const out = [], src = this.src, n = src.length;
+    while (this.i < n) {
+      const c = src[this.i];
+      if (c === " " || c === "\t" || c === "\r") { this.advance(); }
+      else if (c === "\n" || c === ";") { out.push(this.tok("NEWLINE", "\n", this.line, this.col)); this.advance(); }
+      else if (c === "#") { while (this.i < n && src[this.i] !== "\n") this.advance(); }
+      else if (isDigit(c)) { out.push(this.number()); }
+      else if (isLetter(c) || c === "_") { out.push(this.identifier()); }
+      else if (c === '"' || c === "'") { out.push(this.string(c)); }
+      else if ("+-*/%".includes(c)) {
+        const line = this.line, col = this.col;
+        this.advance();
+        const nxt = this.i < n ? src[this.i] : "";
+        if ((c + nxt === "//" || c + nxt === "**") && src[this.i + 1] === "=") { this.advance(); this.advance(); out.push(this.tok("OP", c + nxt + "=", line, col)); }
+        else if (TWO_CHAR_ARITH.has(c + nxt)) { this.advance(); out.push(this.tok("OP", c + nxt, line, col)); }
+        else out.push(this.tok("OP", c, line, col));
+      }
+      else if ("(){}[],.:".includes(c)) { out.push(this.tok("OP", c, this.line, this.col)); this.advance(); }
+      else if (c === "=") {
+        const line = this.line, col = this.col;
+        this.advance();
+        if (this.i < n && src[this.i] === "=") { this.advance(); out.push(this.tok("OP", "==", line, col)); }
+        else if (this.i < n && src[this.i] === ">") { this.advance(); out.push(this.tok("OP", "=>", line, col)); }
+        else out.push(this.tok("OP", "=", line, col));
+      }
+      else if (c === "<" || c === ">" || c === "!") {
+        const line = this.line, col = this.col;
+        this.advance();
+        if (this.i < n && src[this.i] === "=") { this.advance(); out.push(this.tok("OP", c + "=", line, col)); }
+        else if (c === "!") throw new PlexityError("operator '!' tidak dikenal. Gunakan 'tidak'.", line);
+        else out.push(this.tok("OP", c, line, col));
+      }
+      else throw new PlexityError("karakter '" + c + "' tidak dikenal (kolom " + this.col + ").", this.line);
+    }
+    out.push(this.tok("EOF", null, this.line, this.col));
+    return out;
+  }
+  number() {
+    const line = this.line, col = this.col, src = this.src, start = this.i;
+    if (src[this.i] === "0" && /[xXbBoO]/.test(src[this.i + 1] || "")) {
+      const kind = src[this.i + 1].toLowerCase(), re = kind === "x" ? /[0-9a-fA-F_]/ : kind === "b" ? /[01_]/ : /[0-7_]/;
+      this.advance(); this.advance();
+      const s0 = this.i;
+      while (this.i < src.length && re.test(src[this.i])) this.advance();
+      const digits = src.slice(s0, this.i).replace(/_/g, "");
+      if (!digits) throw new PlexityError("angka " + (kind === "x" ? "heksadesimal" : kind === "b" ? "biner" : "oktal") + " tidak lengkap.", line);
+      return this.tok("NUMBER", Number("0" + kind + digits), line, col);
+    }
+    const digs = () => { while (this.i < src.length && (isDigit(src[this.i]) || (src[this.i] === "_" && isDigit(src[this.i + 1] || "")))) this.advance(); };
+    digs();
+    if (this.i + 1 < src.length && src[this.i] === "." && isDigit(src[this.i + 1])) { this.advance(); digs(); }
+    if (/[eE]/.test(src[this.i] || "") && (isDigit(src[this.i + 1] || "") || (/[+-]/.test(src[this.i + 1] || "") && isDigit(src[this.i + 2] || "")))) {
+      this.advance(); if (/[+-]/.test(src[this.i])) this.advance(); digs();
+    }
+    return this.tok("NUMBER", Number(src.slice(start, this.i).replace(/_/g, "")), line, col);
+  }
+  identifier() {
+    const line = this.line, col = this.col, start = this.i;
+    while (this.i < this.src.length && (isAlnum(this.src[this.i]) || this.src[this.i] === "_")) this.advance();
+    const text = this.src.slice(start, this.i);
+    return this.tok(KEYWORDS.has(text) ? "KEYWORD" : "IDENT", text, line, col);
+  }
+  string(quote) {
+    const line = this.line, col = this.col;
+    const triple = this.src.startsWith(quote + quote + quote, this.i);
+    this.advance();
+    if (triple) { this.advance(); this.advance(); }
+    const chars = [];
+    const esc = { n: "\n", t: "\t", "\\": "\\", '"': '"', "'": "'", "{": "\x01", "}": "\x02" };
+    const atEnd = () => triple ? this.src.startsWith(quote + quote + quote, this.i) : this.src[this.i] === quote;
+    while (this.i < this.src.length && !atEnd()) {
+      const c = this.advance();
+      if (c === "\\") {
+        if (this.i >= this.src.length) break;
+        const e = this.advance();
+        chars.push(Object.prototype.hasOwnProperty.call(esc, e) ? esc[e] : e);
+      } else chars.push(c);
+    }
+    if (this.i >= this.src.length) throw new PlexityError("teks tidak ditutup dengan " + (triple ? quote + quote + quote : quote) + ".", line);
+    this.advance();
+    if (triple) { this.advance(); this.advance(); }
+    return this.tok("STRING", chars.join(""), line, col);
+  }
+}
+
+// ---------------- Parser ----------------
+function hasYield(n) {
+  if (!n || typeof n !== "object") return false;
+  if (Array.isArray(n)) return n.some(hasYield);
+  if (n.type === "Yield") return true;
+  if (n.type === "Function" || n.type === "Lambda") return false;
+  for (const k in n) { if (k === "line") continue; const v = n[k]; if (v && typeof v === "object" && hasYield(v)) return true; }
+  return false;
+}
+class Parser {
+  constructor(tokens) { this.tokens = tokens; this.pos = 0; }
+  get current() { return this.tokens[this.pos]; }
+  peek(o) { return this.tokens[Math.min(this.pos + (o === undefined ? 1 : o), this.tokens.length - 1)]; }
+  advance() { const t = this.current; if (t.type !== "EOF") this.pos++; return t; }
+  isOp(...v) { return this.current.type === "OP" && v.includes(this.current.value); }
+  isKw(...v) { return this.current.type === "KEYWORD" && v.includes(this.current.value); }
+  skipSep() { while (this.current.type === "NEWLINE") this.advance(); }
+  found() { const t = this.current; return t.type === "EOF" ? "akhir file" : (t.type === "NEWLINE" ? "akhir baris" : t.value); }
+  expectOp(v, msg) {
+    if (!this.isOp(v)) throw new PlexityError(msg || "diharapkan '" + v + "', ditemukan '" + this.found() + "'.", this.current.line);
+    return this.advance();
+  }
+  expectKw(v) {
+    if (!this.isKw(v)) throw new PlexityError("diharapkan '" + v + "', ditemukan '" + this.found() + "'.", this.current.line);
+    return this.advance();
+  }
+  expectIdent(what) {
+    if (this.current.type !== "IDENT") throw new PlexityError(what + " tidak valid.", this.current.line);
+    return this.advance().value;
+  }
+  parse() {
+    const out = [];
+    this.skipSep();
+    while (this.current.type !== "EOF") { out.push(this.statement()); this.skipSep(); }
+    return out;
+  }
+  block() {
+    this.skipSep();
+    this.expectOp("{", "blok harus dibuka dengan '{'.");
+    const body = [];
+    this.skipSep();
+    while (this.current.type !== "EOF" && !this.isOp("}")) { body.push(this.statement()); this.skipSep(); }
+    this.expectOp("}", "blok belum ditutup dengan '}'.");
+    return body;
+  }
+  statement() {
+    const tok = this.current;
+    if (tok.type === "KEYWORD") {
+      switch (tok.value) {
+        case "tulis": return this.printStmt();
+        case "jika": return this.ifStmt();
+        case "selama": return this.whileStmt();
+        case "ulang": return this.repeatStmt();
+        case "untuk": return this.foreachStmt();
+        case "fungsi": return this.functionStmt();
+        case "kembali": return this.returnStmt();
+        case "coba": return this.tryStmt();
+        case "lempar": { const line = this.advance().line; return { type: "Throw", value: this.expression(), line }; }
+        case "ambil": { const line = this.advance().line; return { type: "Import", path: this.expression(), line }; }
+        case "pilih": return this.switchStmt();
+        case "kelas": return this.classStmt();
+        case "serentak": {
+          this.advance();
+          if (!this.isKw("fungsi")) throw new PlexityError("setelah 'serentak' harus ada 'fungsi'.", this.current.line);
+          const af = this.functionStmt(); af.isAsync = true; return af;
+        }
+        case "dengan": {
+          const wl = this.advance().line;
+          const resource = this.expression();
+          let wname = null;
+          if (this.isKw("sebagai")) { this.advance(); wname = this.expectIdent("nama setelah 'sebagai'"); }
+          return { type: "With", resource, name: wname, body: this.block(), line: wl };
+        }
+        case "hasilkan": { const yl = this.advance().line; return { type: "Yield", value: this.expression(), line: yl }; }
+        case "lewati": this.advance(); return { type: "Pass", line: tok.line };
+        case "pastikan": {
+          const line = this.advance().line;
+          const cond = this.expression();
+          let msg = null;
+          if (this.isOp(",")) { this.advance(); msg = this.expression(); }
+          return { type: "Assert", cond, msg, line };
+        }
+        case "putus": this.advance(); return { type: "Break", line: tok.line };
+        case "lanjut": this.advance(); return { type: "Continue", line: tok.line };
+      }
+    }
+    const expr = this.expression();
+    if (this.isOp(",") && (expr.type === "Variable" || expr.type === "Index" || (expr.type === "MethodCall" && !expr.hasParens))) {
+      const targets = [expr];
+      while (this.isOp(",")) {
+        this.advance();
+        const t = this.expression();
+        if (!(t.type === "Variable" || t.type === "Index" || (t.type === "MethodCall" && !t.hasParens))) throw new PlexityError("sisi kiri '=' harus berupa variabel atau indeks.", tok.line);
+        targets.push(t);
+      }
+      this.expectOp("=", "penugasan banyak membutuhkan '=' setelah daftar variabel.");
+      const values = [this.expression()];
+      while (this.isOp(",")) { this.advance(); values.push(this.expression()); }
+      return { type: "MultiAssign", targets, values, line: tok.line };
+    }
+    if (this.current.type === "OP" && ASSIGN_OPS.has(this.current.value)) {
+      const op = this.advance().value;
+      let value = this.expression();
+      if (op !== "=") value = { type: "Binary", left: expr, op: op.slice(0, -1), right: value, line: tok.line };
+      if (expr.type === "Variable") return { type: "Assign", name: expr.name, value, line: tok.line };
+      if (expr.type === "Index") return { type: "SetIndex", target: expr.target, index: expr.index, value, line: tok.line };
+      if (expr.type === "MethodCall" && !expr.hasParens)
+        return { type: "SetIndex", target: expr.target, index: { type: "String", value: expr.name, line: tok.line }, value, line: tok.line };
+      throw new PlexityError("sisi kiri '=' harus berupa variabel atau indeks.", tok.line);
+    }
+    return { type: "ExprStmt", expr, line: tok.line };
+  }
+  printStmt() {
+    const line = this.advance().line, values = [];
+    if (this.current.type !== "NEWLINE" && this.current.type !== "EOF" && !this.isOp("}")) {
+      values.push(this.expression());
+      while (this.isOp(",")) { this.advance(); values.push(this.expression()); }
+    }
+    return { type: "Print", values, line };
+  }
+  ifStmt() { return this.ifTail(this.advance().line); }
+  ifTail(line) {
+    const condition = this.expression();
+    const thenBranch = this.block();
+    this.skipSep();
+    let elseBranch = null;
+    if (this.isKw("lain")) {
+      this.advance(); this.skipSep();
+      if (this.isKw("jika")) elseBranch = [this.ifTail(this.advance().line)];
+      else elseBranch = this.block();
+    }
+    return { type: "If", condition, thenBranch, elseBranch, line };
+  }
+  whileStmt() { const line = this.advance().line; const condition = this.expression(); return { type: "While", condition, body: this.block(), line }; }
+  repeatStmt() {
+    const line = this.advance().line;
+    if (this.current.type === "IDENT" && this.peek().type === "OP" && this.peek().value === "=") {
+      const name = this.advance().value; this.advance();
+      const start = this.expression();
+      this.expectKw("sampai");
+      const end = this.expression();
+      let step = null;
+      if (this.isKw("langkah")) { this.advance(); step = this.expression(); }
+      return { type: "For", name, start, end, step, body: this.block(), line };
+    }
+    const count = this.expression();
+    return { type: "Repeat", count, body: this.block(), line };
+  }
+  foreachStmt() {
+    const line = this.advance().line;
+    const names = [this.expectIdent("nama variabel setelah 'untuk'")];
+    while (this.isOp(",")) { this.advance(); names.push(this.expectIdent("nama variabel")); }
+    if (names.length > 2) throw new PlexityError("'untuk' maksimal memakai dua variabel.", line);
+    this.expectKw("dalam");
+    const iterable = this.expression();
+    return { type: "ForEach", names, iterable, body: this.block(), line };
+  }
+  functionStmt() {
+    const line = this.advance().line;
+    const name = this.expectIdent("nama fungsi");
+    this.expectOp("(", "diharapkan '(' setelah nama fungsi.");
+    const params = [];
+    let seenDefault = false;
+    this.skipSep();
+    if (!this.isOp(")")) {
+      for (;;) {
+        this.skipSep();
+        let isRest = false;
+        if (this.isOp("*")) { this.advance(); isRest = true; }
+        const pname = this.expectIdent("nama parameter");
+        let def = null;
+        if (isRest) { if (this.isOp("=")) throw new PlexityError("parameter '*" + pname + "' tidak boleh punya nilai awal.", line); }
+        else if (this.isOp("=")) { this.advance(); def = this.expression(); seenDefault = true; }
+        else if (seenDefault) throw new PlexityError("parameter tanpa nilai awal tidak boleh setelah yang punya nilai awal.", line);
+        params.push([pname, def, isRest]);
+        this.skipSep();
+        if (!this.isOp(",")) break;
+        this.advance();
+        if (isRest) throw new PlexityError("parameter '*" + pname + "' harus yang terakhir.", line);
+      }
+    }
+    this.expectOp(")", "daftar parameter belum ditutup dengan ')'.");
+    const fbody = this.block();
+    return { type: "Function", name, params, body: fbody, line, isGen: hasYield(fbody) };
+  }
+  returnStmt() {
+    const line = this.advance().line;
+    if (this.current.type === "NEWLINE" || this.current.type === "EOF" || this.isOp("}")) return { type: "Return", value: null, line };
+    return { type: "Return", value: this.expression(), line };
+  }
+  tryStmt() {
+    const line = this.advance().line;
+    const body = this.block();
+    this.skipSep();
+    if (!this.isKw("tangkap")) throw new PlexityError("'coba' harus diikuti blok 'tangkap'.", this.current.line);
+    this.advance();
+    let name = null;
+    if (this.current.type === "IDENT") name = this.advance().value;
+    const handler = this.block();
+    this.skipSep();
+    let fin = null;
+    if (this.isKw("akhirnya")) { this.advance(); fin = this.block(); }
+    return { type: "Try", body, name, handler, final: fin, line };
+  }
+  switchStmt() {
+    const line = this.advance().line;
+    const subject = this.expression();
+    this.skipSep();
+    this.expectOp("{", "'pilih' harus diikuti '{'.");
+    const cases = [];
+    let def = null;
+    this.skipSep();
+    while (!this.isOp("}")) {
+      if (this.isKw("kasus")) {
+        this.advance();
+        const exprs = [this.expression()];
+        while (this.isOp(",")) { this.advance(); exprs.push(this.expression()); }
+        cases.push([exprs, this.block()]);
+      } else if (this.isKw("bawaan")) { this.advance(); def = this.block(); }
+      else throw new PlexityError("di dalam 'pilih' hanya boleh ada 'kasus' atau 'bawaan'.", this.current.line);
+      this.skipSep();
+    }
+    this.expectOp("}", "'pilih' belum ditutup dengan '}'.");
+    return { type: "Switch", subject, cases, def, line };
+  }
+  // ----- ekspresi -----
+  expression() {
+    const left = this.orExpr();
+    if (!this.noTernary && this.isKw("jika")) {
+      const line = this.advance().line;
+      const saved = this.noTernary;
+      this.noTernary = true;
+      const cond = this.orExpr();
+      this.noTernary = saved;
+      if (!this.isKw("lain")) throw new PlexityError("ekspresi 'a jika syarat lain b' membutuhkan 'lain'.", line);
+      this.advance();
+      return { type: "Cond", cond, then: left, other: this.expression(), line };
+    }
+    return left;
+  }
+  classStmt() {
+    const line = this.advance().line;
+    const name = this.expectIdent("nama kelas");
+    let parent = null;
+    if (this.isKw("turunan")) { this.advance(); parent = this.expectIdent("nama kelas induk"); }
+    this.skipSep();
+    this.expectOp("{", "kelas harus dibuka dengan '{'.");
+    const methods = [];
+    this.skipSep();
+    while (!this.isOp("}")) {
+      if (!this.isKw("fungsi")) throw new PlexityError("di dalam 'kelas' hanya boleh ada 'fungsi'.", this.current.line);
+      methods.push(this.functionStmt());
+      this.skipSep();
+    }
+    this.expectOp("}", "kelas belum ditutup dengan '}'.");
+    return { type: "Class", name, parent, methods, line };
+  }
+  dictComp(key, val, line) {
+    this.advance();
+    const names = [this.expectIdent("nama variabel setelah 'untuk'")];
+    while (this.isOp(",")) { this.advance(); names.push(this.expectIdent("nama variabel")); }
+    this.expectKw("dalam");
+    const saved = this.noTernary;
+    this.noTernary = true;
+    const iterable = this.expression();
+    this.noTernary = saved;
+    let cond = null;
+    if (this.isKw("jika")) { this.advance(); cond = this.expression(); }
+    this.skipSep();
+    this.expectOp("}", "kamus belum ditutup dengan '}'.");
+    return { type: "DictComp", key, val, names, iterable, cond, line };
+  }
+  lambdaAhead() {
+    const t = this.tokens;
+    let j = this.pos + 1;
+    const isOp = (k, v) => t[k] && t[k].type === "OP" && t[k].value === v;
+    if (isOp(j, ")")) return isOp(j + 1, "=>");
+    for (;;) {
+      if (!t[j] || t[j].type !== "IDENT") return false;
+      j++;
+      if (isOp(j, ",")) { j++; continue; }
+      return isOp(j, ")") && isOp(j + 1, "=>");
+    }
+  }
+  listComp(expr, line) {
+    this.advance();
+    const names = [this.expectIdent("nama variabel setelah 'untuk'")];
+    while (this.isOp(",")) { this.advance(); names.push(this.expectIdent("nama variabel")); }
+    this.expectKw("dalam");
+    const saved = this.noTernary;
+    this.noTernary = true;
+    const iterable = this.expression();
+    this.noTernary = saved;
+    let cond = null;
+    if (this.isKw("jika")) { this.advance(); cond = this.expression(); }
+    this.skipSep();
+    this.expectOp("]", "daftar belum ditutup dengan ']'.");
+    return { type: "ListComp", expr, names, iterable, cond, line };
+  }
+  orExpr() {
+    let left = this.andExpr();
+    while (this.isKw("atau")) { const line = this.advance().line; left = { type: "Binary", left, op: "atau", right: this.andExpr(), line }; }
+    return left;
+  }
+  andExpr() {
+    let left = this.notExpr();
+    while (this.isKw("dan")) { const line = this.advance().line; left = { type: "Binary", left, op: "dan", right: this.notExpr(), line }; }
+    return left;
+  }
+  notExpr() {
+    if (this.isKw("tidak")) { const line = this.advance().line; return { type: "Unary", op: "tidak", operand: this.notExpr(), line }; }
+    return this.equality();
+  }
+  bin(left, op, right) { return { type: "Binary", left, op: op.value, right, line: op.line }; }
+  equality() {
+    let left = this.comparison();
+    while (this.isOp("==", "!=") || this.isKw("adalah", "bukan")) {
+      const t = this.advance();
+      const op = t.type === "KEYWORD" ? { value: t.value === "adalah" ? "==" : "!=", line: t.line } : t;
+      left = this.bin(left, op, this.comparison());
+    }
+    return left;
+  }
+  comparison() {
+    let left = this.term(), chain = null;
+    while (this.isOp("<", "<=", ">", ">=") || this.isKw("dalam")) {
+      const op = this.advance(), right = this.term(), cmp = this.bin(left, op, right);
+      chain = chain ? { type: "Binary", left: chain, op: "dan", right: cmp, line: op.line } : cmp;
+      left = right;
+    }
+    return chain || left;
+  }
+  term() {
+    let left = this.factor();
+    while (this.isOp("+", "-")) { const op = this.advance(); left = this.bin(left, op, this.factor()); }
+    return left;
+  }
+  factor() {
+    let left = this.unary();
+    while (this.isOp("*", "/", "%", "//")) { const op = this.advance(); left = this.bin(left, op, this.unary()); }
+    return left;
+  }
+  unary() {
+    if (this.isKw("tunggu")) { const tl = this.advance().line; return { type: "Await", value: this.unary(), line: tl }; }
+    if (this.isOp("-")) { const line = this.advance().line; return { type: "Unary", op: "-", operand: this.unary(), line }; }
+    return this.power();
+  }
+  power() {
+    const base = this.postfix();
+    if (this.isOp("**")) { const line = this.advance().line; return { type: "Binary", left: base, op: "**", right: this.unary(), line }; }
+    return base;
+  }
+  postfix() {
+    let expr = this.primary();
+    for (;;) {
+      if (this.isOp("(")) {
+        const line = this.advance().line;
+        expr = { type: "Call", callee: expr, args: this.args(), line };
+      } else if (this.isOp("[")) {
+        const line = this.advance().line;
+        this.skipSep();
+        let start = null;
+        if (!this.isOp(":")) start = this.expression();
+        if (this.isOp(":")) {
+          this.advance();
+          let end = null, step = null;
+          if (!this.isOp("]") && !this.isOp(":")) end = this.expression();
+          if (this.isOp(":")) { this.advance(); if (!this.isOp("]")) step = this.expression(); }
+          this.expectOp("]", "potongan belum ditutup dengan ']'.");
+          expr = { type: "Slice", target: expr, start, end, step, line };
+        } else {
+          this.skipSep();
+          this.expectOp("]", "indeks belum ditutup dengan ']'.");
+          expr = { type: "Index", target: expr, index: start, line };
+        }
+      } else if (this.isOp(".")) {
+        const line = this.advance().line;
+        if (this.current.type !== "IDENT" && this.current.type !== "KEYWORD") throw new PlexityError("nama metode diharapkan setelah '.'.", line);
+        const name = this.advance().value;
+        if (this.isOp("(")) { this.advance(); expr = { type: "MethodCall", target: expr, name, args: this.args(), hasParens: true, line }; }
+        else expr = { type: "MethodCall", target: expr, name, args: [], hasParens: false, line };
+      } else return expr;
+    }
+  }
+  args() {
+    const args = [];
+    this.skipSep();
+    if (!this.isOp(")")) {
+      for (;;) {
+        this.skipSep();
+        if (this.isOp("*")) { const l = this.advance().line; args.push({ type: "Spread", value: this.expression(), line: l }); }
+        else if (this.current.type === "IDENT" && this.peek().type === "OP" && this.peek().value === "=") {
+          const nm = this.advance(); this.advance();
+          args.push({ type: "Named", name: nm.value, value: this.expression(), line: nm.line });
+        } else args.push(this.expression());
+        this.skipSep();
+        if (!this.isOp(",")) break;
+        this.advance();
+      }
+    }
+    this.expectOp(")", "pemanggilan belum ditutup dengan ')'.");
+    return args;
+  }
+  primary() {
+    const tok = this.current;
+    if (tok.type === "NUMBER") { this.advance(); return { type: "Number", value: tok.value, line: tok.line }; }
+    if (tok.type === "STRING") { this.advance(); return this.makeString(tok); }
+    if (tok.type === "IDENT" && this.peek().type === "OP" && this.peek().value === "=>") {
+      this.advance(); this.advance();
+      return { type: "Lambda", params: [tok.value], body: this.expression(), line: tok.line };
+    }
+    if (tok.type === "OP" && tok.value === "(" && this.lambdaAhead()) {
+      this.advance();
+      const params = [];
+      while (!this.isOp(")")) { params.push(this.advance().value); if (this.isOp(",")) this.advance(); }
+      this.advance(); this.advance();
+      return { type: "Lambda", params, body: this.expression(), line: tok.line };
+    }
+    if (tok.type === "IDENT") { this.advance(); return { type: "Variable", name: tok.value, line: tok.line }; }
+    if (tok.type === "KEYWORD") {
+      if (tok.value === "benar") { this.advance(); return { type: "Boolean", value: true, line: tok.line }; }
+      if (tok.value === "salah") { this.advance(); return { type: "Boolean", value: false, line: tok.line }; }
+      if (tok.value === "kosong") { this.advance(); return { type: "Null", line: tok.line }; }
+    }
+    if (tok.type === "OP") {
+      if (tok.value === "(") {
+        this.advance(); this.skipSep();
+        const expr = this.expression();
+        this.skipSep();
+        if (this.isOp(",")) {
+          const items = [expr];
+          while (this.isOp(",")) { this.advance(); this.skipSep(); if (this.isOp(")")) break; items.push(this.expression()); this.skipSep(); }
+          this.expectOp(")", "tanda ')' belum ditutup.");
+          return { type: "ListLiteral", elements: items, line: tok.line };
+        }
+        this.expectOp(")", "tanda ')' belum ditutup.");
+        return expr;
+      }
+      if (tok.value === "[") {
+        this.advance();
+        const items = [];
+        this.skipSep();
+        while (!this.isOp("]")) {
+          if (this.isOp("*")) { const sl = this.advance().line; items.push({ type: "Spread", value: this.expression(), line: sl }); }
+          else items.push(this.expression());
+          if (items.length === 1 && this.isKw("untuk")) return this.listComp(items[0], tok.line);
+          this.skipSep();
+          if (!this.isOp(",")) break;
+          this.advance(); this.skipSep();
+        }
+        this.expectOp("]", "daftar belum ditutup dengan ']'.");
+        return { type: "ListLiteral", elements: items, line: tok.line };
+      }
+      if (tok.value === "{") return this.dictLiteral();
+    }
+    throw new PlexityError("ekspresi tidak valid pada '" + this.found() + "'.", tok.line);
+  }
+  dictLiteral() {
+    const line = this.advance().line, pairs = [];
+    this.skipSep();
+    while (!this.isOp("}")) {
+      if (this.isOp("**")) {
+        const sl = this.advance().line;
+        pairs.push([{ type: "DictSpread", line: sl }, this.expression()]);
+        this.skipSep();
+        if (!this.isOp(",")) break;
+        this.advance(); this.skipSep();
+        continue;
+      }
+      let key, bare = null;
+      if (this.current.type === "IDENT" && this.peek().type === "OP" && this.peek().value === ":") { bare = this.current.value; key = { type: "String", value: this.advance().value, line }; }
+      else key = this.expression();
+      this.expectOp(":", "kamus membutuhkan ':' antara kunci dan nilai.");
+      this.skipSep();
+      const val = this.expression();
+      pairs.push([key, val]);
+      if (pairs.length === 1 && this.isKw("untuk")) return this.dictComp(bare ? { type: "Variable", name: bare, line } : key, val, line);
+      this.skipSep();
+      if (!this.isOp(",")) break;
+      this.advance(); this.skipSep();
+    }
+    this.expectOp("}", "kamus belum ditutup dengan '}'.");
+    return { type: "DictLiteral", pairs, line };
+  }
+  makeString(tok) {
+    const text = tok.value;
+    const clean = (s) => s.replace(/\x01/g, "{").replace(/\x02/g, "}");
+    if (!text.includes("{")) return { type: "String", value: clean(text), line: tok.line };
+    const parts = [];
+    let buf = [], i = 0;
+    while (i < text.length) {
+      const ch = text[i];
+      if (ch !== "{") { buf.push(ch); i++; continue; }
+      let depth = 1, j = i + 1, quote = null;
+      while (j < text.length && depth > 0) {
+        const cj = text[j];
+        if (quote) { if (cj === quote) quote = null; }
+        else if (cj === '"' || cj === "'") quote = cj;
+        else if (cj === "{") depth++;
+        else if (cj === "}") depth--;
+        j++;
+      }
+      if (depth !== 0) throw new PlexityError("'{' di dalam teks belum ditutup dengan '}'. Tulis \\{ untuk kurung biasa.", tok.line);
+      const inner = text.slice(i + 1, j - 1);
+      if (!inner.trim()) throw new PlexityError("ekspresi kosong di dalam '{ }' pada teks.", tok.line);
+      if (buf.length) { parts.push(clean(buf.join(""))); buf = []; }
+      const sub = new Parser(new Lexer(inner, tok.line).tokens());
+      const expr = sub.expression();
+      sub.skipSep();
+      if (sub.current.type !== "EOF") throw new PlexityError("ekspresi '" + inner + "' di dalam teks tidak valid.", tok.line);
+      parts.push(expr);
+      i = j;
+    }
+    if (buf.length) parts.push(clean(buf.join("")));
+    return { type: "Interp", parts, line: tok.line };
+  }
+}
+
+// ---------------- Runtime ----------------
+class Environment {
+  constructor(parent) { this.values = new Map(); this.parent = parent || null; }
+  define(n, v) { this.values.set(n, v); }
+  get(n, line) {
+    for (let e = this; e; e = e.parent) if (e.values.has(n)) return e.values.get(n);
+    throw new PlexityError("variabel '" + n + "' belum dibuat.", line);
+  }
+  set(n, v) {
+    for (let e = this; e; e = e.parent) if (e.values.has(n)) { e.values.set(n, v); return; }
+    this.values.set(n, v);
+  }
+}
+
+const isNum = (v) => typeof v === "number";
+const cp = (s) => Array.from(s);
+const mod = (a, b) => ((a % b) + b) % b;
+function kindOf(v) {
+  if (typeof v === "boolean") return "logika";
+  if (typeof v === "number") return "angka";
+  if (typeof v === "string") return "teks";
+  if (Array.isArray(v)) return "daftar";
+  if (v instanceof Map) return "kamus";
+  if (v instanceof Set) return "himpunan";
+  if (v instanceof Janji) return "janji";
+  if (v === null || v === undefined) return "kosong";
+  return "fungsi";
+}
+function truthy(v) {
+  if (v === null || v === undefined || v === false) return false;
+  if (typeof v === "number") return v !== 0;
+  if (typeof v === "string" || Array.isArray(v)) return v.length > 0;
+  if (v instanceof Map || v instanceof Set) return v.size > 0;
+  return true;
+}
+function eq(a, b) {
+  if ((typeof a === "boolean") !== (typeof b === "boolean")) return false;
+  if (a instanceof Set) {
+    if (!(b instanceof Set) || a.size !== b.size) return false;
+    for (const x of a) if (!b.has(x)) return false;
+    return true;
+  }
+  if (Array.isArray(a)) {
+    if (!Array.isArray(b) || a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) if (!eq(a[i], b[i])) return false;
+    return true;
+  }
+  if (a instanceof Map) {
+    if (!(b instanceof Map) || a.size !== b.size) return false;
+    for (const [k, v] of a) if (!b.has(k) || !eq(v, b.get(k))) return false;
+    return true;
+  }
+  return a === b;
+}
+function toText(v) {
+  if (v === true) return "benar";
+  if (v === false) return "salah";
+  if (v === null || v === undefined) return "kosong";
+  if (typeof v === "number") {
+    if (Number.isNaN(v)) return "bukan_angka";
+    if (v === Infinity) return "tak_hingga";
+    if (v === -Infinity) return "-tak_hingga";
+    const r = Number(v.toFixed(10));
+    if (Number.isInteger(r)) return Math.abs(r) < 1e15 ? String(r) : BigInt(r).toString();
+    return String(r);
+  }
+  if (v instanceof Janji) return "<janji>";
+  if (Array.isArray(v)) return "[" + v.map(toText).join(", ") + "]";
+  if (v instanceof Set) return "himpunan[" + Array.from(v, toText).join(", ") + "]";
+  if (v instanceof Map) return "{" + Array.from(v, ([k, x]) => toText(k) + ": " + toText(x)).join(", ") + "}";
+  if (v && v.type === "Function") return "<fungsi " + v.name + ">";
+  if (typeof v === "function") return "<fungsi bawaan>";
+  return String(v);
+}
+function roundHalfUp(x, d) {
+  const s = Math.sign(x), a = Math.abs(x);
+  if (!Number.isFinite(a)) return x;
+  const str = String(a);
+  let r;
+  if (str.includes("e")) r = Math.round(a * Math.pow(10, d)) / Math.pow(10, d);
+  else r = Number(Math.round(Number(str + "e" + d)) + "e-" + d);
+  return s * r;
+}
+const ALIASES = {
+  dorong: "dorong", sisip: "sisip", hapus: "hapus", urutkan: "urutkan", balik: "balik", jumlah: "jumlah",
+  gabung: "gabung", pecah: "pecah", potong: "potong", ganti: "ganti", cari: "cari", akar: "akar",
+  pangkat: "pangkat", mutlak: "mutlak", bulat: "bulat", lantai: "lantai", langit: "langit", rata: "rata",
+  unik: "unik", petakan: "petakan", saring: "saring", berisi: "berisi", hitung: "hitung", kunci: "kunci",
+  nilai: "nilai", punya: "punya", pertama: "pertama", terakhir: "terakhir", salin: "salin", bersih: "bersih",
+  judul: "judul", ulangi: "ulangi", huruf_besar: "besar", huruf_kecil: "kecil"
+};
+const TEXT_ALIASES = new Set(["huruf_besar", "huruf_kecil"]);
+const GLOBAL_FUNCS = ["masukan", "angka", "teks", "panjang", "tipe", "rentang", "daftar", "acak", "acak_antara",
+  "pilih_acak", "waktu", "tanggal", "tidur", "keluar", "baca_file", "tulis_file", "tambah_file", "ada_file", "maks", "min"];
+const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+class Interpreter {
+  constructor(opts) {
+    opts = opts || {};
+    this.io = opts.io || {};
+    this.baseDir = opts.baseDir || "";
+    this.imported = new Set();
+    this.steps = 0;
+    this.depth = 0;
+    this.lastYield = Date.now();
+    this.globals = new Environment();
+    for (const n of GLOBAL_FUNCS) this.globals.define(n, (a) => this["f_" + n](a));
+    for (const g of Object.keys(ALIASES)) this.globals.define(g, this.makeAlias(g, ALIASES[g]));
+    this.globals.define("pi", Math.PI);
+    this.globals.define("argumen", (opts.argv || []).slice());
+    this.methods = this.buildMethods();
+    this.installExtras();
+  }
+
+  // ----- modul dan fungsi tambahan (4.0) -----
+  installExtras() {
+    const I = this, G = this.globals;
+    const N = (name, f, lo, hi) => (a) => { I.need(name, a, lo === undefined ? 1 : lo, hi === undefined ? (lo === undefined ? 1 : lo) : hi); a.forEach((x) => I.numArg(name, x)); return f(...a); };
+    const list = (name, a) => {
+      const v = a.length === 1 && Array.isArray(a[0]) ? a[0] : a;
+      if (!v.length || !v.every(isNum)) throw new PlexityError("'" + name + "' membutuhkan daftar angka yang tidak kosong.");
+      return v;
+    };
+    const fromJs = (v) => {
+      if (v === null || v === undefined) return null;
+      if (Array.isArray(v)) return v.map(fromJs);
+      if (typeof v === "object") { const m = new Map(); for (const k of Object.keys(v)) m.set(k, fromJs(v[k])); return m; }
+      return v;
+    };
+    const toJs = (v) => {
+      if (v instanceof Map) { const o = {}; for (const [k, x] of v) { if (typeof x === "function" || (x && x.type === "Function")) continue; o[String(k)] = toJs(x); } return o; }
+      if (Array.isArray(v)) return v.map(toJs);
+      if (typeof v === "function" || (v && v.type === "Function")) return null;
+      return v;
+    };
+    const mod = (name, members, base) => {
+      const w = base ? (a) => base(a) : () => { throw new PlexityError("'" + name + "' adalah modul. Panggil isinya, misalnya " + name + ".nama()."); };
+      w.$ns = members;
+      G.define(name, w);
+    };
+    const sorted = (v) => v.slice().sort((x, y) => x - y);
+    const fact = (n) => {
+      if (!Number.isInteger(n) || n < 0 || n > 170) throw new PlexityError("'faktorial' membutuhkan bilangan bulat 0 sampai 170.");
+      let r = 1; for (let i = 2; i <= n; i++) r *= i; return r;
+    };
+    const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a; };
+    const rx = (p, f) => { try { return new RegExp(I.strArg("regex", p), f); } catch (e) { throw new PlexityError("pola regex tidak valid: " + e.message); } };
+    const keyOf = (k) => { if (!["string", "number", "boolean"].includes(typeof k)) throw new PlexityError("nilai harus berupa teks, angka, atau logika."); return k; };
+
+    mod("matematika", {
+      pi: Math.PI, e: Math.E, tak_hingga: Infinity,
+      sin: N("sin", Math.sin), cos: N("cos", Math.cos), tan: N("tan", Math.tan),
+      asin: N("asin", Math.asin), acos: N("acos", Math.acos), atan: N("atan", Math.atan), atan2: N("atan2", Math.atan2, 2),
+      log: N("log", (x, b) => { if (x <= 0) throw new PlexityError("'log' membutuhkan angka lebih dari 0."); return b === undefined ? Math.log(x) : Math.log(x) / Math.log(b); }, 1, 2),
+      log10: N("log10", Math.log10), log2: N("log2", Math.log2), exp: N("exp", Math.exp),
+      akar: N("akar", (x) => { if (x < 0) throw new PlexityError("'akar' tidak menerima angka negatif."); return Math.sqrt(x); }),
+      pangkat: N("pangkat", Math.pow, 2), lantai: N("lantai", Math.floor), langit: N("langit", Math.ceil), mutlak: N("mutlak", Math.abs),
+      derajat: N("derajat", (x) => x * 180 / Math.PI), radian: N("radian", (x) => x * Math.PI / 180),
+      faktorial: N("faktorial", fact), fpb: N("fpb", gcd, 2), kpk: N("kpk", (a, b) => (a === 0 || b === 0) ? 0 : Math.abs(a * b) / gcd(a, b), 2),
+    });
+    mod("acak", {
+      angka: (a) => I.f_acak(a), antara: (a) => I.f_acak_antara(a), pilih: (a) => I.f_pilih_acak(a),
+      kocok: (a) => {
+        I.need("kocok", a, 1);
+        if (!Array.isArray(a[0])) throw new PlexityError("'kocok' membutuhkan daftar.");
+        const r = a[0].slice();
+        for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+        return r;
+      },
+      contoh: (a) => {
+        I.need("contoh", a, 2);
+        const n = I.intArg("contoh", a[1]);
+        if (!Array.isArray(a[0]) || n < 0 || n > a[0].length) throw new PlexityError("'contoh' membutuhkan daftar dan jumlah yang tidak melebihi panjang daftar.");
+        const r = a[0].slice();
+        for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+        return r.slice(0, n);
+      },
+    }, G.get("acak"));
+    mod("waktu", { sekarang: (a) => I.f_waktu(a), tidur: (a) => I.f_tidur(a), milidetik: () => Date.now() }, G.get("waktu"));
+    const NAMA_HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    const NAMA_BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+    mod("tanggal", {
+      format: (a) => I.f_tanggal(a),
+      tahun: () => new Date().getFullYear(), bulan: () => new Date().getMonth() + 1, hari: () => new Date().getDate(),
+      jam: () => new Date().getHours(), menit: () => new Date().getMinutes(), detik: () => new Date().getSeconds(),
+      nama_hari: () => NAMA_HARI[new Date().getDay()], nama_bulan: () => NAMA_BULAN[new Date().getMonth()],
+    }, G.get("tanggal"));
+    mod("json", {
+      urai: (a) => { I.need("urai", a, 1); try { return fromJs(JSON.parse(I.strArg("urai", a[0]))); } catch (e) { if (e instanceof PlexityError) throw e; throw new PlexityError("json tidak valid: " + e.message); } },
+      teks: (a) => { I.need("teks", a, 1, 2); return JSON.stringify(toJs(a[0]), null, a.length === 2 ? I.intArg("teks", a[1]) : undefined); },
+    });
+    mod("regex", {
+      cocok: (a) => { I.need("cocok", a, 2); return rx(a[0], "u").test(I.strArg("cocok", a[1])); },
+      cari: (a) => { I.need("cari", a, 2); const m = rx(a[0], "u").exec(I.strArg("cari", a[1])); return m ? m[0] : null; },
+      semua: (a) => { I.need("semua", a, 2); return Array.from(I.strArg("semua", a[1]).matchAll(rx(a[0], "gu")), (m) => m[0]); },
+      ganti: (a) => { I.need("ganti", a, 3); const b = I.strArg("ganti", a[1]); return I.strArg("ganti", a[2]).replace(rx(a[0], "gu"), () => b); },
+      pecah: (a) => { I.need("pecah", a, 2); return I.strArg("pecah", a[1]).split(rx(a[0], "u")); },
+    });
+    const variance = (v) => { if (v.length < 2) throw new PlexityError("butuh minimal 2 angka."); const m = v.reduce((x, y) => x + y, 0) / v.length; return v.reduce((x, y) => x + (y - m) * (y - m), 0) / (v.length - 1); };
+    mod("statistik", {
+      jumlah: (a) => list("jumlah", a).reduce((x, y) => x + y, 0),
+      rata: (a) => { const v = list("rata", a); return v.reduce((x, y) => x + y, 0) / v.length; },
+      median: (a) => { const v = sorted(list("median", a)), m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; },
+      modus: (a) => { const v = list("modus", a), c = new Map(); let best = v[0], bc = 0; for (const x of v) { const n = (c.get(x) || 0) + 1; c.set(x, n); if (n > bc) { bc = n; best = x; } } return best; },
+      varians: (a) => variance(list("varians", a)),
+      simpangan: (a) => Math.sqrt(variance(list("simpangan", a))),
+    });
+    mod("koleksi", {
+      hitung: (a) => { I.need("hitung", a, 1); const src = typeof a[0] === "string" ? cp(a[0]) : a[0]; if (!Array.isArray(src)) throw new PlexityError("'hitung' membutuhkan daftar atau teks."); const m = new Map(); for (const x of src) { keyOf(x); m.set(x, (m.get(x) || 0) + 1); } return m; },
+      paling_umum: (a) => {
+        I.need("paling_umum", a, 1, 2);
+        const src = typeof a[0] === "string" ? cp(a[0]) : a[0];
+        if (!Array.isArray(src)) throw new PlexityError("'paling_umum' membutuhkan daftar atau teks.");
+        const m = new Map(); for (const x of src) { keyOf(x); m.set(x, (m.get(x) || 0) + 1); }
+        const r = Array.from(m, ([k, v]) => [k, v]).sort((p, q) => q[1] - p[1]);
+        return a.length === 2 ? r.slice(0, I.intArg("paling_umum", a[1])) : r;
+      },
+    });
+    const hex = (buf) => Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+    mod("sandi", {
+      base64: (a) => { I.need("base64", a, 1); const b = new TextEncoder().encode(I.strArg("base64", a[0])); let s = ""; for (const x of b) s += String.fromCharCode(x); return btoa(s); },
+      dari_base64: (a) => { I.need("dari_base64", a, 1); try { const s = atob(I.strArg("dari_base64", a[0])); return new TextDecoder().decode(Uint8Array.from(s, (c) => c.charCodeAt(0))); } catch (_) { throw new PlexityError("teks base64 tidak valid."); } },
+      sha256: async (a) => { I.need("sha256", a, 1); const c = globalThis.crypto; if (!c || !c.subtle) throw new PlexityError("sha256 tidak tersedia di lingkungan ini."); return hex(await c.subtle.digest("SHA-256", new TextEncoder().encode(I.strArg("sha256", a[0])))); },
+      uuid: () => { const c = globalThis.crypto; if (!c || !c.randomUUID) throw new PlexityError("uuid tidak tersedia di lingkungan ini."); return c.randomUUID(); },
+    });
+    const getUrl = async (name, a) => {
+      I.need(name, a, 1);
+      if (typeof fetch !== "function") throw new PlexityError("'web' tidak tersedia di lingkungan ini.");
+      let r;
+      try { r = await fetch(I.strArg(name, a[0])); } catch (e) { throw new PlexityError("gagal menghubungi alamat: " + e.message); }
+      if (!r.ok) throw new PlexityError("server membalas status " + r.status + ".");
+      return r;
+    };
+    mod("web", {
+      muat: async (a) => (await getUrl("muat", a)).text(),
+      muat_json: async (a) => { const r = await getUrl("muat_json", a); try { return fromJs(await r.json()); } catch (_) { throw new PlexityError("balasan server bukan json yang valid."); } },
+    });
+
+    const cv = () => { if (!I.io.canvas) throw new PlexityError("modul grafik hanya tersedia di Compiler Online."); return I.io.canvas; };
+    const nn = (name, a, i) => I.numArg(name, a[i]);
+    const colorArg = (name, a, i, d) => (a.length > i && a[i] !== null) ? I.strArg(name, a[i]) : d;
+    mod("grafik", {
+      ukuran: (a) => { I.need("ukuran", a, 2); cv().size(I.intArg("ukuran", a[0]), I.intArg("ukuran", a[1])); return null; },
+      lebar: () => cv().w(), tinggi: () => cv().h(),
+      bersih: (a) => { I.need("bersih", a, 0, 1); cv().clear(a.length ? I.strArg("bersih", a[0]) : null); return null; },
+      garis: (a) => { I.need("garis", a, 4, 6); cv().line(nn("garis", a, 0), nn("garis", a, 1), nn("garis", a, 2), nn("garis", a, 3), colorArg("garis", a, 4, "#e2e8f0"), a.length > 5 ? nn("garis", a, 5) : 2); return null; },
+      kotak: (a) => { I.need("kotak", a, 4, 6); cv().rect(nn("kotak", a, 0), nn("kotak", a, 1), nn("kotak", a, 2), nn("kotak", a, 3), colorArg("kotak", a, 4, "#60a5fa"), a.length > 5 ? truthy(a[5]) : true); return null; },
+      lingkaran: (a) => { I.need("lingkaran", a, 3, 5); cv().circle(nn("lingkaran", a, 0), nn("lingkaran", a, 1), nn("lingkaran", a, 2), colorArg("lingkaran", a, 3, "#f472b6"), a.length > 4 ? truthy(a[4]) : true); return null; },
+      titik: (a) => { I.need("titik", a, 2, 3); cv().rect(nn("titik", a, 0) - 1, nn("titik", a, 1) - 1, 3, 3, colorArg("titik", a, 2, "#e2e8f0"), true); return null; },
+      teks: (a) => { I.need("teks", a, 3, 5); cv().text(nn("teks", a, 0), nn("teks", a, 1), toText(a[2]), colorArg("teks", a, 3, "#e2e8f0"), a.length > 4 ? nn("teks", a, 4) : 16); return null; },
+      warna_acak: () => "hsl(" + Math.floor(Math.random() * 360) + ", 80%, 60%)",
+      warna: (a) => { I.need("warna", a, 3); return "rgb(" + [0, 1, 2].map((i) => Math.max(0, Math.min(255, Math.round(nn("warna", a, i))))).join(",") + ")"; },
+    });
+    const T = { x: 0, y: 0, h: 0, down: true, color: "#34d399", w: 2 };
+    const tp = () => ({ x: cv().w() / 2 + T.x, y: cv().h() / 2 - T.y });
+    const tmove = (d) => {
+      const rad = T.h * Math.PI / 180, nx = T.x + Math.sin(rad) * d, ny = T.y + Math.cos(rad) * d, c = cv(), W = c.w() / 2, Hh = c.h() / 2;
+      if (T.down) c.line(W + T.x, Hh - T.y, W + nx, Hh - ny, T.color, T.w);
+      T.x = nx; T.y = ny; return null;
+    };
+    mod("kura", {
+      maju: N("maju", (d) => tmove(d)), mundur: N("mundur", (d) => tmove(-d)),
+      kanan: N("kanan", (d) => { T.h = (T.h + d) % 360; return null; }), kiri: N("kiri", (d) => { T.h = (T.h - d) % 360; return null; }),
+      hadap: N("hadap", (d) => { T.h = d % 360; return null; }),
+      angkat: () => { T.down = false; return null; }, turun: () => { T.down = true; return null; },
+      warna: (a) => { I.need("warna", a, 1); T.color = I.strArg("warna", a[0]); return null; },
+      tebal: N("tebal", (w) => { T.w = Math.max(1, w); return null; }),
+      ke: N("ke", (x, y) => { const c = cv(); if (T.down) c.line(c.w() / 2 + T.x, c.h() / 2 - T.y, c.w() / 2 + x, c.h() / 2 - y, T.color, T.w); T.x = x; T.y = y; return null; }, 2),
+      pusat: () => { T.x = 0; T.y = 0; T.h = 0; return null; },
+      lingkaran: N("lingkaran", (r) => { const p = tp(); cv().circle(p.x, p.y, r, T.color, false); return null; }),
+      titik: () => { const p = tp(); cv().circle(p.x, p.y, Math.max(2, T.w), T.color, true); return null; },
+      posisi: () => [T.x, T.y], arah: () => T.h,
+      bersih: () => { cv().clear(null); T.x = 0; T.y = 0; T.h = 0; T.down = true; return null; },
+    });
+    mod("sistem", { platform: () => (typeof window !== "undefined" ? "browser" : "node"), versi: () => VERSION, bahasa: () => (typeof navigator !== "undefined" && navigator.language) || "id" });
+    G.get("waktu").$ns.tunda = (a) => { const p = I.f_tidur(a); p.catch(() => {}); return new Janji(p); };
+    G.define("tunggu_semua", (a) => {
+      I.need("tunggu_semua", a, 1);
+      if (!Array.isArray(a[0])) throw new PlexityError("'tunggu_semua' membutuhkan daftar.");
+      const p = Promise.all(a[0].map((x) => (x instanceof Janji ? x.p : x)));
+      p.catch(() => {});
+      return new Janji(p);
+    });
+    G.define("buka", async (a) => {
+      I.need("buka", a, 1, 2);
+      const raw = I.strArg("buka", a[0]), p = I.resolvePath(raw), mode = a.length > 1 ? I.strArg("buka", a[1]) : "r", io = I.io;
+      if (!["r", "w", "a"].includes(mode)) throw new PlexityError("mode 'buka' harus \"r\", \"w\", atau \"a\".");
+      if (!io.readFile) throw new PlexityError("akses file tidak tersedia.");
+      let buf = "";
+      try {
+        if (mode === "r") buf = await io.readFile(p);
+        else if (mode === "w") await io.writeFile(p, "");
+      } catch (e) { throw new PlexityError("tidak dapat membuka file '" + raw + "': " + ((e && e.message) || e)); }
+      const f = new Map();
+      f.set("path", raw);
+      f.set("baca", () => buf);
+      f.set("baris", () => { const l = buf.split(/\r?\n/); if (l.length && l[l.length - 1] === "") l.pop(); return l; });
+      f.set("tulis", async (args) => {
+        if (mode === "r") throw new PlexityError("file dibuka untuk dibaca saja.");
+        const t = toText(args[0]);
+        if (mode === "w") { buf += t; await io.writeFile(p, buf); } else await io.appendFile(p, t);
+        return null;
+      });
+      f.set("tutup", () => null);
+      return f;
+    });
+    const setArg = (name, v) => { if (!(v instanceof Set)) throw new PlexityError("'" + name + "' membutuhkan himpunan."); return v; };
+    this.methods.himpunan = {
+      tambah: (t, a) => { I.need("tambah", a, 1); t.add(keyOf(a[0])); return t; },
+      buang: (t, a) => { I.need("buang", a, 1); t.delete(a[0]); return t; },
+      punya: (t, a) => { I.need("punya", a, 1); return t.has(a[0]); },
+      berisi: (t, a) => { I.need("berisi", a, 1); return t.has(a[0]); },
+      panjang: (t, a) => { I.need("panjang", a, 0); return t.size; },
+      gabung: (t, a) => { I.need("gabung", a, 1); return new Set([...t, ...setArg("gabung", a[0])]); },
+      irisan: (t, a) => { I.need("irisan", a, 1); const o = setArg("irisan", a[0]); return new Set([...t].filter((x) => o.has(x))); },
+      selisih: (t, a) => { I.need("selisih", a, 1); const o = setArg("selisih", a[0]); return new Set([...t].filter((x) => !o.has(x))); },
+      bagian_dari: (t, a) => { I.need("bagian_dari", a, 1); const o = setArg("bagian_dari", a[0]); return [...t].every((x) => o.has(x)); },
+      ke_daftar: (t, a) => { I.need("ke_daftar", a, 0); return Array.from(t); },
+      salin: (t, a) => { I.need("salin", a, 0); return new Set(t); },
+      kosongkan: (t, a) => { I.need("kosongkan", a, 0); t.clear(); return t; },
+    };
+    G.define("himpunan", (a) => {
+      I.need("himpunan", a, 0, 1);
+      if (!a.length) return new Set();
+      const v = a[0], src = typeof v === "string" ? cp(v) : (v instanceof Set ? Array.from(v) : (v instanceof Map ? Array.from(v.keys()) : v));
+      if (!Array.isArray(src)) throw new PlexityError("'himpunan' membutuhkan daftar, teks, atau kamus.");
+      return new Set(src.map(keyOf));
+    });
+    const M = this.methods;
+    M.teks.kapital = (t, a) => { I.need("kapital", a, 0); return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase(); };
+    M.teks.rata_tengah = (t, a) => {
+      I.need("rata_tengah", a, 1, 2);
+      const w = I.intArg("rata_tengah", a[0]), p = a.length === 2 ? I.strArg("rata_tengah", a[1]) : " ", n = cp(t).length;
+      if (cp(p).length !== 1) throw new PlexityError("pengisi harus satu huruf.");
+      if (w <= n) return t;
+      const kiri = Math.floor((w - n) / 2);
+      return p.repeat(kiri) + t + p.repeat(w - n - kiri);
+    };
+    M.teks.hapus_awal = (t, a) => { I.need("hapus_awal", a, 1); const x = I.strArg("hapus_awal", a[0]); return x && t.startsWith(x) ? t.slice(x.length) : t; };
+    M.teks.hapus_akhir = (t, a) => { I.need("hapus_akhir", a, 1); const x = I.strArg("hapus_akhir", a[0]); return x && t.endsWith(x) ? t.slice(0, t.length - x.length) : t; };
+    const flat = (v) => v.reduce((r, x) => r.concat(Array.isArray(x) ? flat(x) : [x]), []);
+    M.daftar.ratakan = (t, a) => { I.need("ratakan", a, 0); return flat(t); };
+    M.daftar.bagi = (t, a) => {
+      I.need("bagi", a, 1);
+      const n = I.intArg("bagi", a[0]);
+      if (n < 1) throw new PlexityError("'bagi' membutuhkan bilangan bulat positif.");
+      const r = []; for (let i = 0; i < t.length; i += n) r.push(t.slice(i, i + n)); return r;
+    };
+    const def = (name, f) => G.define(name, f);
+    def("enumerasi", (a) => {
+      I.need("enumerasi", a, 1, 2);
+      const src = typeof a[0] === "string" ? cp(a[0]) : a[0];
+      if (!Array.isArray(src)) throw new PlexityError("'enumerasi' membutuhkan daftar atau teks.");
+      const s = a.length === 2 ? I.intArg("enumerasi", a[1]) : 0;
+      return src.map((x, i) => [i + s, x]);
+    });
+    def("pasangkan", (a) => {
+      I.need("pasangkan", a, 2, 6);
+      const ls = a.map((x) => typeof x === "string" ? cp(x) : x);
+      if (!ls.every(Array.isArray)) throw new PlexityError("'pasangkan' membutuhkan daftar atau teks.");
+      const n = Math.min(...ls.map((x) => x.length));
+      return Array.from({ length: n }, (_, i) => ls.map((x) => x[i]));
+    });
+    def("semua", (a) => { I.need("semua", a, 1); if (!Array.isArray(a[0])) throw new PlexityError("'semua' membutuhkan daftar."); return a[0].every(truthy); });
+    def("ada_yang", (a) => { I.need("ada_yang", a, 1); if (!Array.isArray(a[0])) throw new PlexityError("'ada_yang' membutuhkan daftar."); return a[0].some(truthy); });
+    def("kamus", (a) => {
+      I.need("kamus", a, 0, 1);
+      const m = new Map();
+      if (a.length) {
+        if (!Array.isArray(a[0])) throw new PlexityError("'kamus' membutuhkan daftar pasangan [kunci, nilai].");
+        for (const p of a[0]) { if (!Array.isArray(p) || p.length !== 2) throw new PlexityError("'kamus' membutuhkan daftar pasangan [kunci, nilai]."); keyOf(p[0]); m.set(p[0], p[1]); }
+      }
+      return m;
+    });
+    def("urutkan_dengan", async (a) => {
+      I.need("urutkan_dengan", a, 2, 3);
+      if (!Array.isArray(a[0])) throw new PlexityError("'urutkan_dengan' membutuhkan daftar.");
+      const keys = [];
+      for (const x of a[0]) keys.push(await I.callValue(a[1], [x], null));
+      const idx = a[0].map((_, i) => i);
+      const cmpk = (x, y) => { if (typeof x !== typeof y || (typeof x !== "number" && typeof x !== "string")) throw new PlexityError("kunci urutan tidak sebanding."); return x < y ? -1 : x > y ? 1 : 0; };
+      idx.sort((i, j) => cmpk(keys[i], keys[j]) || i - j);
+      const r = idx.map((i) => a[0][i]);
+      return a.length === 3 && truthy(a[2]) ? r.reverse() : r;
+    });
+  }
+
+
+
+  // ----- ekspresi tambahan (4.0) -----
+  ev_Const(e) { return e.value; }
+  async ex_MultiAssign(s, env) {
+    const vals = [];
+    for (const v of s.values) vals.push(await this.evaluate(v, env));
+    let list = vals;
+    if (vals.length === 1) {
+      const v = vals[0];
+      list = Array.isArray(v) ? v : (v instanceof Set ? Array.from(v) : (typeof v === "string" ? cp(v) : null));
+      if (list === null) throw new PlexityError("penugasan banyak membutuhkan daftar di sisi kanan.", s.line);
+    }
+    if (list.length !== s.targets.length) throw new PlexityError("jumlah variabel (" + s.targets.length + ") tidak sama dengan jumlah nilai (" + list.length + ").", s.line);
+    for (let i = 0; i < s.targets.length; i++) {
+      const t = s.targets[i], value = { type: "Const", value: list[i], line: s.line };
+      if (t.type === "Variable") await this.ex_Assign({ name: t.name, value, line: s.line }, env);
+      else if (t.type === "Index") await this.ex_SetIndex({ target: t.target, index: t.index, value, line: s.line }, env);
+      else await this.ex_SetIndex({ target: t.target, index: { type: "String", value: t.name, line: s.line }, value, line: s.line }, env);
+    }
+  }
+  async ev_DictComp(e, env) {
+    const it = await this.evaluate(e.iterable, env);
+    let items;
+    if (it instanceof Map) items = e.names.length === 2 ? Array.from(it, ([k, v]) => [k, v]) : Array.from(it.keys());
+    else if (Array.isArray(it)) items = it.slice();
+    else if (it instanceof Set) items = Array.from(it);
+    else if (typeof it === "string") items = cp(it);
+    else throw new PlexityError("'untuk ... dalam' membutuhkan daftar, teks, himpunan, atau kamus.", e.line);
+    const out = new Map(), local = new Environment(env);
+    for (const item of items) {
+      await this.tick();
+      if (e.names.length === 1) local.define(e.names[0], item);
+      else {
+        if (!Array.isArray(item) || item.length !== 2) throw new PlexityError("dua variabel membutuhkan pasangan [kunci, nilai].", e.line);
+        local.define(e.names[0], item[0]); local.define(e.names[1], item[1]);
+      }
+      if (e.cond && !truthy(await this.evaluate(e.cond, local))) continue;
+      const k = await this.evaluate(e.key, local);
+      this.checkKey(k, e.line);
+      out.set(k, await this.evaluate(e.val, local));
+    }
+    return out;
+  }
+  async ev_Cond(e, env) { return truthy(await this.evaluate(e.cond, env)) ? this.evaluate(e.then, env) : this.evaluate(e.other, env); }
+  async ev_Lambda(e, env) {
+    return { type: "Function", name: "<lambda>", params: e.params.map((p) => [p, null]), body: [{ type: "Return", value: e.body, line: e.line }], closure: env, line: e.line };
+  }
+  async ev_ListComp(e, env) {
+    const it = await this.evaluate(e.iterable, env);
+    let items;
+    if (it instanceof Map) items = e.names.length === 2 ? Array.from(it, ([k, v]) => [k, v]) : Array.from(it.keys());
+    else if (Array.isArray(it)) items = it.slice();
+    else if (it instanceof Set) items = Array.from(it);
+    else if (typeof it === "string") items = cp(it);
+    else throw new PlexityError("'untuk ... dalam' membutuhkan daftar, teks, himpunan, atau kamus.", e.line);
+    const out = [];
+    const local = new Environment(env);
+    for (const item of items) {
+      await this.tick();
+      if (e.names.length === 1) local.define(e.names[0], item);
+      else {
+        if (!Array.isArray(item) || item.length !== 2) throw new PlexityError("dua variabel membutuhkan pasangan [kunci, nilai].", e.line);
+        local.define(e.names[0], item[0]); local.define(e.names[1], item[1]);
+      }
+      if (e.cond && !truthy(await this.evaluate(e.cond, local))) continue;
+      out.push(await this.evaluate(e.expr, local));
+    }
+    return out;
+  }
+
+  // ----- helper -----
+  need(name, a, lo, hi) {
+    hi = hi === undefined ? lo : hi;
+    if (a.length < lo || a.length > hi) {
+      const exp = lo === hi ? String(lo) : lo + "-" + hi;
+      throw new PlexityError("'" + name + "' membutuhkan " + exp + " argumen, diberikan " + a.length + ".");
+    }
+  }
+  intArg(name, v) { if (!isNum(v) || !Number.isInteger(v)) throw new PlexityError("'" + name + "' membutuhkan bilangan bulat."); return v; }
+  numArg(name, v) { if (!isNum(v)) throw new PlexityError("'" + name + "' membutuhkan angka."); return v; }
+  strArg(name, v) { if (typeof v !== "string") throw new PlexityError("'" + name + "' membutuhkan teks."); return v; }
+  normIndex(index, length, line) {
+    const original = index;
+    if (index < 0) index += length;
+    if (index < 0 || index >= length) throw new PlexityError("indeks " + original + " di luar batas (panjang " + length + ").", line);
+    return index;
+  }
+  rewrap(e, line, label) {
+    if (e instanceof PlexityError) return (e.line === null && line) ? new PlexityError(e.raw, line) : e;
+    if (e instanceof RangeError && /call stack/i.test(e.message)) return new PlexityError("rekursi terlalu dalam.", line);
+    if (e instanceof Error) return new PlexityError(label + ": " + e.message, line);
+    return e;
+  }
+  makeAlias(gname, mname) {
+    return async (args) => {
+      if (!args.length) throw new PlexityError("'" + gname + "' membutuhkan minimal 1 argumen.");
+      let target = args[0];
+      if (TEXT_ALIASES.has(gname) || (gname === "potong" && !Array.isArray(target))) target = toText(target);
+      return this.callMethod(target, mname, args.slice(1), null, this.globals, true);
+    };
+  }
+  async tick() {
+    const io = this.io;
+    if (io.stopped && io.stopped()) throw new StopSignal();
+    if ((++this.steps & 127) === 0) {
+      const now = Date.now();
+      if (now - this.lastYield > 12) {
+        await sleep(0);
+        this.lastYield = Date.now();
+        if (io.stopped && io.stopped()) throw new StopSignal();
+      }
+    }
+  }
+
+  // ----- eksekusi -----
+  hoist(body, env) { for (const s of body) if (s.type === "Function") env.define(s.name, s); }
+  async run(statements) {
+    this.hoist(statements, this.globals);
+    for (const s of statements) await this.execute(s, this.globals);
+  }
+  execute(s, env) { return this["ex_" + s.type](s, env); }
+  async executeBlock(body, env) { for (const s of body) await this.execute(s, env); }
+  evaluate(e, env) {
+    switch (e.type) {
+      case "Number": case "String": case "Boolean": return e.value;
+      case "Null": return null;
+      case "Variable": return env.get(e.name, e.line);
+    }
+    return this["ev_" + e.type](e, env);
+  }
+
+  async ex_Print(s, env) {
+    const parts = [];
+    for (const v of s.values) parts.push(toText(await this.evaluate(v, env)));
+    this.io.print(parts.join(" "));
+  }
+  async ex_ExprStmt(s, env) { await this.evaluate(s.expr, env); }
+  async ex_Assign(s, env) { env.set(s.name, await this.evaluate(s.value, env)); }
+  async ex_SetIndex(s, env) {
+    const target = await this.evaluate(s.target, env);
+    const index = await this.evaluate(s.index, env);
+    const value = await this.evaluate(s.value, env);
+    if (Array.isArray(target)) {
+      if (!isNum(index) || !Number.isInteger(index)) throw new PlexityError("indeks harus bilangan bulat.", s.line);
+      target[this.normIndex(index, target.length, s.line)] = value;
+    } else if (target instanceof Map) {
+      this.checkKey(index, s.line);
+      target.set(index, value);
+    } else throw new PlexityError("hanya daftar dan kamus yang dapat diubah dengan indeks.", s.line);
+  }
+  checkKey(k, line) {
+    const t = typeof k;
+    if (t !== "string" && t !== "number" && t !== "boolean") throw new PlexityError("kunci kamus harus berupa teks, angka, atau logika.", line);
+  }
+  async ex_If(s, env) {
+    if (truthy(await this.evaluate(s.condition, env))) await this.executeBlock(s.thenBranch, env);
+    else if (s.elseBranch !== null) await this.executeBlock(s.elseBranch, env);
+  }
+  async loopBody(body, env) {
+    try { await this.executeBlock(body, env); }
+    catch (e) {
+      if (e instanceof ContinueSignal) return false;
+      if (e instanceof BreakSignal) return true;
+      throw e;
+    }
+    return false;
+  }
+  async ex_While(s, env) {
+    while (truthy(await this.evaluate(s.condition, env))) {
+      await this.tick();
+      if (await this.loopBody(s.body, env)) break;
+    }
+  }
+  async ex_For(s, env) {
+    const start = await this.evaluate(s.start, env), end = await this.evaluate(s.end, env);
+    const step = s.step !== null ? await this.evaluate(s.step, env) : 1;
+    if (!isNum(start) || !isNum(end) || !isNum(step)) throw new PlexityError("batas dan langkah 'ulang' harus berupa angka.", s.line);
+    if (step === 0) throw new PlexityError("'langkah' tidak boleh 0.", s.line);
+    for (let cur = start; step > 0 ? cur <= end : cur >= end; cur += step) {
+      await this.tick();
+      env.define(s.name, cur);
+      if (await this.loopBody(s.body, env)) break;
+    }
+  }
+  async ex_Repeat(s, env) {
+    const count = await this.evaluate(s.count, env);
+    if (!isNum(count)) throw new PlexityError("jumlah 'ulang' harus berupa angka.", s.line);
+    const n = Math.max(0, Math.trunc(count));
+    for (let i = 0; i < n; i++) {
+      await this.tick();
+      if (await this.loopBody(s.body, env)) break;
+    }
+  }
+  async ex_ForEach(s, env) {
+    const it = await this.evaluate(s.iterable, env);
+    let items;
+    if (it instanceof Map) items = s.names.length === 2 ? Array.from(it, ([k, v]) => [k, v]) : Array.from(it.keys());
+    else if (Array.isArray(it)) items = it.slice();
+    else if (it instanceof Set) items = Array.from(it);
+    else if (typeof it === "string") items = cp(it);
+    else throw new PlexityError("'untuk ... dalam' membutuhkan daftar, teks, himpunan, atau kamus.", s.line);
+    for (const item of items) {
+      await this.tick();
+      if (s.names.length === 1) env.define(s.names[0], item);
+      else {
+        if (!Array.isArray(item) || item.length !== 2) throw new PlexityError("dua variabel pada 'untuk' membutuhkan pasangan [kunci, nilai].", s.line);
+        env.define(s.names[0], item[0]); env.define(s.names[1], item[1]);
+      }
+      if (await this.loopBody(s.body, env)) break;
+    }
+  }
+  async ex_Function(s, env) { env.define(s.name, s); }
+  async ex_Return(s, env) { throw new ReturnSignal(s.value !== null ? await this.evaluate(s.value, env) : null); }
+  async ex_Break() { throw new BreakSignal(); }
+  async ex_Continue() { throw new ContinueSignal(); }
+  async ex_Try(s, env) {
+    try {
+      try { await this.executeBlock(s.body, env); }
+      catch (e) {
+        let msg;
+        if (e instanceof PlexityError) msg = e.raw;
+        else if (e instanceof RangeError && /call stack/i.test(e.message)) msg = "rekursi terlalu dalam.";
+        else throw e;
+        if (s.name) env.define(s.name, msg);
+        await this.executeBlock(s.handler, env);
+      }
+    } finally {
+      if (s.final) await this.executeBlock(s.final, env);
+    }
+  }
+  async ex_Pass() {}
+  async ex_Assert(s, env) {
+    if (!truthy(await this.evaluate(s.cond, env)))
+      throw new PlexityError(s.msg ? toText(await this.evaluate(s.msg, env)) : "pastikan gagal: syarat tidak terpenuhi.", s.line);
+  }
+  async ex_Class(s, env) {
+    const I = this;
+    let parent = null;
+    if (s.parent) {
+      parent = env.get(s.parent, s.line);
+      if (!parent || !parent.$class) throw new PlexityError("'" + s.parent + "' bukan kelas.", s.line);
+    }
+    const cls = { name: s.name, parent: parent ? parent.$class : null, methods: new Map(s.methods.map((m) => [m.name, m])) };
+    const bindAll = (c, inst) => {
+      const sup = c.parent ? bindAll(c.parent, inst) : new Map();
+      const out = new Map(sup);
+      for (const [n, m] of c.methods) { const bf = async (args, kw) => I.callFunction(m, args, null, inst, sup, kw); bf.$kw = true; out.set(n, bf); }
+      return out;
+    };
+    const ctor = async (args, kw) => {
+      const inst = new Map();
+      for (const [k, v] of bindAll(cls, inst)) inst.set(k, v);
+      if (inst.has("bangun")) await inst.get("bangun")(args, kw);
+      else if (args.length || kw) throw new PlexityError("kelas '" + s.name + "' tidak punya 'bangun', tidak bisa diberi argumen.");
+      return inst;
+    };
+    ctor.$class = cls; ctor.$kw = true;
+    env.define(s.name, ctor);
+  }
+  async ex_Throw(s, env) { throw new PlexityError(toText(await this.evaluate(s.value, env)), s.line); }
+  async ex_Switch(s, env) {
+    const subject = await this.evaluate(s.subject, env);
+    for (const [exprs, body] of s.cases) {
+      for (const e of exprs) {
+        if (eq(subject, await this.evaluate(e, env))) { await this.executeBlock(body, env); return; }
+      }
+    }
+    if (s.def !== null) await this.executeBlock(s.def, env);
+  }
+  resolvePath(p) { return this.io.resolve ? this.io.resolve(this.baseDir, p) : p; }
+  async ex_Import(s, env) {
+    const path = await this.evaluate(s.path, env);
+    if (typeof path !== "string") throw new PlexityError("'ambil' membutuhkan nama file berupa teks.", s.line);
+    let full = this.resolvePath(path);
+    if (!/\.[^\/\\.]+$/.test(full)) full += ".pxy";
+    if (this.imported.has(full)) return;
+    this.imported.add(full);
+    let source;
+    try { source = await this.io.readFile(full); }
+    catch (_) { throw new PlexityError("file '" + path + "' tidak ditemukan.", s.line); }
+    const old = this.baseDir;
+    this.baseDir = this.io.dirname ? this.io.dirname(full) : old;
+    try {
+      const statements = new Parser(new Lexer(source).tokens()).parse();
+      this.hoist(statements, this.globals);
+      for (const st of statements) await this.execute(st, this.globals);
+    } catch (e) {
+      if (e instanceof PlexityError) throw new PlexityError(full.split(/[\/\\]/).pop() + " -> " + e.message, s.line);
+      throw e;
+    } finally { this.baseDir = old; }
+  }
+
+  // ----- ekspresi -----
+  async ev_Interp(e, env) {
+    const out = [];
+    for (const p of e.parts) out.push(typeof p === "string" ? p : toText(await this.evaluate(p, env)));
+    return out.join("");
+  }
+  async ev_ListLiteral(e, env) {
+    const out = [];
+    for (const x of e.elements) {
+      if (x.type === "Spread") {
+        const v = await this.evaluate(x.value, env);
+        if (Array.isArray(v)) out.push(...v);
+        else if (v instanceof Set) out.push(...v);
+        else if (typeof v === "string") out.push(...cp(v));
+        else throw new PlexityError("'*' membutuhkan daftar, himpunan, atau teks.", x.line);
+      } else out.push(await this.evaluate(x, env));
+    }
+    return out;
+  }
+  async ev_DictLiteral(e, env) {
+    const out = new Map();
+    for (const [k, v] of e.pairs) {
+      if (k.type === "DictSpread") {
+        const m = await this.evaluate(v, env);
+        if (!(m instanceof Map)) throw new PlexityError("'**' membutuhkan kamus.", k.line);
+        for (const [mk2, mv2] of m) out.set(mk2, mv2);
+        continue;
+      }
+      const key = await this.evaluate(k, env);
+      this.checkKey(key, e.line);
+      out.set(key, await this.evaluate(v, env));
+    }
+    return out;
+  }
+  async ev_Index(e, env) {
+    const target = await this.evaluate(e.target, env), index = await this.evaluate(e.index, env);
+    if (target instanceof Map) {
+      if (target.has(index)) return target.get(index);
+      throw new PlexityError("kunci '" + toText(index) + "' tidak ada di kamus.", e.line);
+    }
+    if (!Array.isArray(target) && typeof target !== "string") throw new PlexityError("nilai ini tidak dapat diakses dengan indeks.", e.line);
+    if (!isNum(index) || !Number.isInteger(index)) throw new PlexityError("indeks harus bilangan bulat.", e.line);
+    if (typeof target === "string") { const c = cp(target); return c[this.normIndex(index, c.length, e.line)]; }
+    return target[this.normIndex(index, target.length, e.line)];
+  }
+  async ev_Slice(e, env) {
+    const target = await this.evaluate(e.target, env);
+    if (!Array.isArray(target) && typeof target !== "string") throw new PlexityError("hanya daftar dan teks yang dapat dipotong.", e.line);
+    const a = e.start !== null ? await this.evaluate(e.start, env) : undefined;
+    const b = e.end !== null ? await this.evaluate(e.end, env) : undefined;
+    const st = e.step ? await this.evaluate(e.step, env) : undefined;
+    for (const v of [a, b, st]) if (v !== undefined && (!isNum(v) || !Number.isInteger(v))) throw new PlexityError("batas potongan harus bilangan bulat.", e.line);
+    const arr = typeof target === "string" ? cp(target) : target;
+    let res;
+    if (st === undefined || st === 1) res = arr.slice(a, b);
+    else {
+      if (st === 0) throw new PlexityError("langkah potongan tidak boleh 0.", e.line);
+      const len = arr.length;
+      res = [];
+      if (st > 0) {
+        const s = a === undefined ? 0 : (a < 0 ? Math.max(0, a + len) : Math.min(a, len));
+        const en = b === undefined ? len : (b < 0 ? Math.max(0, b + len) : Math.min(b, len));
+        for (let i = s; i < en; i += st) res.push(arr[i]);
+      } else {
+        const s = a === undefined ? len - 1 : (a < 0 ? Math.max(-1, a + len) : Math.min(a, len - 1));
+        const en = b === undefined ? -1 : (b < 0 ? Math.max(-1, b + len) : Math.min(b, len - 1));
+        for (let i = s; i > en; i += st) res.push(arr[i]);
+      }
+    }
+    return typeof target === "string" ? res.join("") : res;
+  }
+  async ev_Unary(e, env) {
+    const v = await this.evaluate(e.operand, env);
+    if (e.op === "tidak") return !truthy(v);
+    if (!isNum(v)) throw new PlexityError("operator '-' membutuhkan angka.", e.line);
+    return -v;
+  }
+  async ev_Binary(e, env) {
+    const op = e.op;
+    if (op === "dan") { const l = await this.evaluate(e.left, env); return truthy(l) ? this.evaluate(e.right, env) : l; }
+    if (op === "atau") { const l = await this.evaluate(e.left, env); return truthy(l) ? l : this.evaluate(e.right, env); }
+    const a = await this.evaluate(e.left, env), b = await this.evaluate(e.right, env), line = e.line;
+    switch (op) {
+      case "==": return eq(a, b);
+      case "!=": return !eq(a, b);
+      case "dalam": return this.contains(a, b, line);
+      case "<": case "<=": case ">": case ">=": {
+        if (!((isNum(a) && isNum(b)) || (typeof a === "string" && typeof b === "string")))
+          throw new PlexityError("perbandingan hanya untuk dua angka atau dua teks.", line);
+        return op === "<" ? a < b : op === "<=" ? a <= b : op === ">" ? a > b : a >= b;
+      }
+      case "+":
+        if (isNum(a) && isNum(b)) return a + b;
+        if (typeof a === "string" && typeof b === "string") return a + b;
+        if (Array.isArray(a) && Array.isArray(b)) return a.concat(b);
+        throw new PlexityError("'+' hanya untuk angka, teks, atau daftar dengan tipe yang sama.", line);
+      case "*": {
+        if (isNum(a) && isNum(b)) return a * b;
+        for (const [x, y] of [[a, b], [b, a]]) {
+          if ((typeof x === "string" || Array.isArray(x)) && isNum(y) && Number.isInteger(y)) {
+            const n = Math.max(0, y);
+            if (typeof x === "string") return x.repeat(n);
+            let out = []; for (let i = 0; i < n; i++) out = out.concat(x); return out;
+          }
+        }
+        throw new PlexityError("'*' hanya untuk angka, atau teks/daftar dikali bilangan bulat.", line);
+      }
+    }
+    if (!(isNum(a) && isNum(b))) throw new PlexityError("operator '" + op + "' membutuhkan angka.", line);
+    switch (op) {
+      case "-": return a - b;
+      case "/": case "%": case "//":
+        if (b === 0) throw new PlexityError("tidak bisa membagi dengan nol.", line);
+        return op === "/" ? a / b : op === "%" ? mod(a, b) : Math.floor(a / b);
+      case "**": {
+        if (a === 0 && b < 0) throw new PlexityError("hasil pemangkatan tidak valid atau terlalu besar.", line);
+        const r = Math.pow(a, b);
+        if (Number.isNaN(r) && !Number.isNaN(a) && !Number.isNaN(b)) throw new PlexityError("hasil pemangkatan tidak valid atau terlalu besar.", line);
+        return r;
+      }
+    }
+    throw new PlexityError("operator '" + op + "' tidak dikenal.", line);
+  }
+  contains(left, right, line) {
+    if (Array.isArray(right)) return right.some((x) => eq(left, x));
+    if (typeof right === "string") {
+      if (typeof left !== "string") throw new PlexityError("'dalam' pada teks membutuhkan teks di sebelah kiri.", line);
+      return right.includes(left);
+    }
+    if (right instanceof Map || right instanceof Set) return right.has(left);
+    throw new PlexityError("'dalam' membutuhkan daftar, teks, atau kamus di sebelah kanan.", line);
+  }
+  async ev_Call(e, env) {
+    const callee = await this.evaluate(e.callee, env);
+    const { args, kw } = await this.evalArgs(e.args, env);
+    return this.callValue(callee, args, e.line, kw);
+  }
+  async callValue(callee, args, line, kw) {
+    if (callee && callee.type === "Function") return this.callFunction(callee, args, line, undefined, undefined, kw);
+    if (typeof callee === "function") {
+      if (kw && !callee.$kw) throw new PlexityError("argumen bernama hanya untuk fungsi yang dibuat dengan 'fungsi'.", line);
+      try { return await callee(args, kw); }
+      catch (e) { throw this.rewrap(e, line, "operasi gagal"); }
+    }
+    throw new PlexityError("nilai ini bukan fungsi dan tidak dapat dipanggil.", line);
+  }
+  async callFunction(fn, args, line, self, sup, kw) {
+    if (fn.isAsync) {
+      const syncFn = Object.assign({}, fn, { isAsync: false });
+      const pr = this.callFunction(syncFn, args, line, self, sup, kw);
+      pr.catch(() => {});
+      return new Janji(pr);
+    }
+    const params = fn.params;
+    const rest = params.length && params[params.length - 1][2] ? params[params.length - 1] : null;
+    const fixed = rest ? params.slice(0, -1) : params;
+    if (args.length > fixed.length && !rest) {
+      const req0 = fixed.filter((p) => p[1] === null).length;
+      const exp = req0 === fixed.length ? String(fixed.length) : req0 + "-" + fixed.length;
+      throw new PlexityError("fungsi '" + fn.name + "' membutuhkan " + exp + " argumen, diberikan " + args.length + ".", line);
+    }
+    const kwv = new Map(kw || []);
+    const given = [];
+    fixed.forEach(([pname, def], i) => {
+      if (i < args.length) {
+        if (kwv.has(pname)) throw new PlexityError("argumen '" + pname + "' diberikan dua kali.", line);
+        given.push({ v: args[i] });
+      } else if (kwv.has(pname)) { given.push({ v: kwv.get(pname) }); kwv.delete(pname); }
+      else if (def !== null) given.push({ def });
+      else throw new PlexityError("fungsi '" + fn.name + "' kekurangan argumen '" + pname + "'.", line);
+    });
+    if (kwv.size) throw new PlexityError("fungsi '" + fn.name + "' tidak punya parameter '" + kwv.keys().next().value + "'.", line);
+    if (this.depth >= MAX_DEPTH) throw new PlexityError("rekursi terlalu dalam.", line);
+    await this.tick();
+    const local = new Environment(fn.closure || this.globals);
+    if (self !== undefined) { local.define("ini", self); local.define("induk", sup || new Map()); }
+    if (fn.isGen) local.define("__hasil__", []);
+    this.depth++;
+    try {
+      for (let i = 0; i < fixed.length; i++) {
+        const g = given[i];
+        local.define(fixed[i][0], "v" in g ? g.v : await this.evaluate(g.def, local));
+      }
+      if (rest) local.define(rest[0], args.slice(fixed.length));
+      this.hoist(fn.body, local);
+      await this.executeBlock(fn.body, local);
+    } catch (e) {
+      if (e instanceof ReturnSignal) return fn.isGen ? local.get("__hasil__", line) : e.value;
+      throw e;
+    } finally { this.depth--; }
+    return fn.isGen ? local.get("__hasil__", line) : null;
+  }
+  async ev_Await(e, env) {
+    const v = await this.evaluate(e.value, env);
+    if (v instanceof Janji) return v.p;
+    return v;
+  }
+  async ex_With(s, env) {
+    const res = await this.evaluate(s.resource, env);
+    const call = async (name) => {
+      const f = res instanceof Map ? res.get(name) : undefined;
+      if (typeof f === "function" || (f && f.type === "Function")) return this.callValue(f, [], s.line);
+      return undefined;
+    };
+    let value = res;
+    if (res instanceof Map && res.has("masuk")) { const r = await call("masuk"); if (r !== undefined && r !== null) value = r; }
+    if (s.name) env.define(s.name, value);
+    try { this.hoist(s.body, env); await this.executeBlock(s.body, env); }
+    finally {
+      if (res instanceof Map) { if (res.has("keluar")) await call("keluar"); else if (res.has("tutup")) await call("tutup"); }
+    }
+  }
+  async ex_Yield(s, env) {
+    let acc;
+    try { acc = env.get("__hasil__", s.line); } catch (_) { throw new PlexityError("'hasilkan' hanya boleh digunakan di dalam fungsi.", s.line); }
+    acc.push(await this.evaluate(s.value, env));
+  }
+  async evalArgs(nodes, env, line) {
+    const args = []; let kw = null;
+    for (const a of nodes) {
+      if (a.type === "Named") { kw = kw || new Map(); if (kw.has(a.name)) throw new PlexityError("argumen '" + a.name + "' diberikan dua kali.", a.line); kw.set(a.name, await this.evaluate(a.value, env)); }
+      else if (a.type === "Spread") {
+        const v = await this.evaluate(a.value, env);
+        if (Array.isArray(v)) args.push(...v);
+        else if (v instanceof Set) args.push(...v);
+        else if (typeof v === "string") args.push(...cp(v));
+        else throw new PlexityError("'*' membutuhkan daftar, himpunan, atau teks.", a.line);
+      } else args.push(await this.evaluate(a, env));
+    }
+    return { args, kw };
+  }
+  async ev_MethodCall(e, env) {
+    const target = await this.evaluate(e.target, env);
+    const { args, kw } = await this.evalArgs(e.args, env);
+    return this.callMethod(target, e.name, args, e.line, env, e.hasParens, kw);
+  }
+  async callMethod(target, name, args, line, env, hasParens, kw) {
+    const kind = kindOf(target);
+    if (typeof target === "function" && target.$ns) {
+      if (!has(target.$ns, name)) throw new PlexityError("modul tidak punya '" + name + "'.", line);
+      const mv = target.$ns[name];
+      return hasParens ? this.callValue(mv, args, line, kw) : mv;
+    }
+    if (kind === "kamus" && target.has(name)) {
+      const mv = target.get(name);
+      if (!hasParens) return mv;
+      if (typeof mv === "function" || (mv && mv.type === "Function")) return this.callValue(mv, args, line, kw);
+    }
+    let fn = has(this.methods[kind] || {}, name) ? this.methods[kind][name] : (has(this.methods.any, name) ? this.methods.any[name] : null);
+    if (fn) {
+      if (kw) throw new PlexityError("metode '" + name + "' tidak menerima argumen bernama.", line);
+      try { return await fn(target, args); }
+      catch (e) { throw this.rewrap(e, line, "metode '" + name + "' gagal"); }
+    }
+    let f = null;
+    try { f = env.get(name); } catch (_) { f = null; }
+    if (f !== null && (typeof f === "function" || (f && f.type === "Function"))) return this.callValue(f, [target].concat(args), line, kw);
+    if (kind === "kamus" && !hasParens) throw new PlexityError("kunci '" + name + "' tidak ada di kamus.", line);
+    throw new PlexityError("tipe " + kind + " tidak punya metode '" + name + "'.", line);
+  }
+
+  // ----- metode -----
+  buildMethods() {
+    const I = this;
+    const cmp = (x, y) => {
+      const nx = typeof x === "boolean" ? Number(x) : x, ny = typeof y === "boolean" ? Number(y) : y;
+      if (typeof nx !== typeof ny || (typeof nx !== "number" && typeof nx !== "string")) throw new PlexityError("nilai tidak sebanding.");
+      return nx < ny ? -1 : nx > ny ? 1 : 0;
+    };
+    const sliceArgs = (name, a) => { const s = I.intArg(name, a[0]); return a.length === 2 ? [s, I.intArg(name, a[1])] : [s, undefined]; };
+    const parseNum = (s) => {
+      const t = s.trim();
+      if (/^[+-]?\d+$/.test(t)) return Number(t);
+      if (/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(t)) return Number(t);
+      return null;
+    };
+    const powChecked = (x, y) => {
+      if (x === 0 && y < 0) throw new PlexityError("hasil pemangkatan tidak valid atau terlalu besar.");
+      return Math.pow(x, y);
+    };
+    return {
+      any: {
+        teks: (t, a) => { I.need("teks", a, 0); return toText(t); },
+        tipe: (t, a) => { I.need("tipe", a, 0); return kindOf(t); },
+      },
+      daftar: {
+        panjang: (t, a) => { I.need("panjang", a, 0); return t.length; },
+        dorong: (t, a) => { I.need("dorong", a, 1); t.push(a[0]); return t; },
+        tambah: (t, a) => { I.need("tambah", a, 1); if (!Array.isArray(a[0])) throw new PlexityError("'tambah' membutuhkan daftar."); t.push(...a[0]); return t; },
+        sisip: (t, a) => {
+          I.need("sisip", a, 2);
+          let i = I.intArg("sisip", a[0]);
+          if (i < 0) i = Math.max(0, t.length + i); else i = Math.min(i, t.length);
+          t.splice(i, 0, a[1]); return t;
+        },
+        hapus: (t, a) => {
+          I.need("hapus", a, 0, 1);
+          if (!t.length) throw new PlexityError("tidak bisa menghapus dari daftar kosong.");
+          const idx = a.length ? I.intArg("hapus", a[0]) : -1;
+          return t.splice(I.normIndex(idx, t.length), 1)[0];
+        },
+        buang: (t, a) => {
+          I.need("buang", a, 1);
+          const i = t.findIndex((x) => eq(x, a[0]));
+          if (i < 0) throw new PlexityError("nilai yang dibuang tidak ada di daftar.");
+          t.splice(i, 1); return t;
+        },
+        urutkan: (t, a) => {
+          I.need("urutkan", a, 0, 1);
+          const rev = a.length && truthy(a[0]);
+          try { t.sort((x, y) => rev ? -cmp(x, y) : cmp(x, y)); }
+          catch (e) { throw new PlexityError("'urutkan' hanya untuk daftar berisi tipe yang sebanding."); }
+          return t;
+        },
+        balik: (t, a) => { I.need("balik", a, 0); t.reverse(); return t; },
+        jumlah: (t, a) => {
+          I.need("jumlah", a, 0);
+          if (!t.every(isNum)) throw new PlexityError("'jumlah' hanya untuk daftar berisi angka.");
+          return t.reduce((x, y) => x + y, 0);
+        },
+        rata: (t, a) => {
+          I.need("rata", a, 0);
+          if (!t.length) throw new PlexityError("'rata' tidak bisa untuk daftar kosong.");
+          return I.methods.daftar.jumlah(t, []) / t.length;
+        },
+        maks: (t, a) => { I.need("maks", a, 0); if (!t.length) throw new PlexityError("'maks' tidak bisa untuk daftar kosong."); return t.reduce((m, x) => { try { return cmp(x, m) > 0 ? x : m; } catch (_) { throw new PlexityError("'maks' hanya untuk nilai yang sebanding."); } }); },
+        min: (t, a) => { I.need("min", a, 0); if (!t.length) throw new PlexityError("'min' tidak bisa untuk daftar kosong."); return t.reduce((m, x) => { try { return cmp(x, m) < 0 ? x : m; } catch (_) { throw new PlexityError("'min' hanya untuk nilai yang sebanding."); } }); },
+        pertama: (t, a) => { I.need("pertama", a, 0); return t.length ? t[0] : null; },
+        terakhir: (t, a) => { I.need("terakhir", a, 0); return t.length ? t[t.length - 1] : null; },
+        berisi: (t, a) => { I.need("berisi", a, 1); return t.some((x) => eq(x, a[0])); },
+        indeks: (t, a) => { I.need("indeks", a, 1); return t.findIndex((x) => eq(x, a[0])); },
+        hitung: (t, a) => { I.need("hitung", a, 1); return t.filter((x) => eq(x, a[0])).length; },
+        gabung: (t, a) => { I.need("gabung", a, 0, 1); const sep = a.length ? I.strArg("gabung", a[0]) : ""; return t.map(toText).join(sep); },
+        salin: (t, a) => { I.need("salin", a, 0); return t.slice(); },
+        kosongkan: (t, a) => { I.need("kosongkan", a, 0); t.length = 0; return t; },
+        unik: (t, a) => { I.need("unik", a, 0); const out = []; for (const x of t) if (!out.some((y) => eq(x, y))) out.push(x); return out; },
+        potong: (t, a) => { I.need("potong", a, 1, 2); const [s, e] = sliceArgs("potong", a); return t.slice(s, e); },
+        petakan: async (t, a) => { I.need("petakan", a, 1); const out = []; for (const x of t.slice()) out.push(await I.callValue(a[0], [x], null)); return out; },
+        saring: async (t, a) => { I.need("saring", a, 1); const out = []; for (const x of t.slice()) if (truthy(await I.callValue(a[0], [x], null))) out.push(x); return out; },
+      },
+      teks: {
+        panjang: (t, a) => { I.need("panjang", a, 0); return cp(t).length; },
+        besar: (t, a) => { I.need("besar", a, 0); return t.toUpperCase(); },
+        kecil: (t, a) => { I.need("kecil", a, 0); return t.toLowerCase(); },
+        judul: (t, a) => { I.need("judul", a, 0); return t.replace(/\p{L}+/gu, (w) => w[0].toUpperCase() + w.slice(1).toLowerCase()); },
+        bersih: (t, a) => { I.need("bersih", a, 0); return t.trim(); },
+        balik: (t, a) => { I.need("balik", a, 0); return cp(t).reverse().join(""); },
+        huruf: (t, a) => { I.need("huruf", a, 0); return cp(t); },
+        baris: (t, a) => { I.need("baris", a, 0); const p = t.split(/\r\n|\r|\n/); if (p.length && p[p.length - 1] === "") p.pop(); return p; },
+        pecah: (t, a) => {
+          I.need("pecah", a, 0, 1);
+          if (!a.length) { const s = t.trim(); return s === "" ? [] : s.split(/\s+/); }
+          const sep = I.strArg("pecah", a[0]);
+          return sep === "" ? cp(t) : t.split(sep);
+        },
+        ganti: (t, a) => {
+          I.need("ganti", a, 2);
+          const x = I.strArg("ganti", a[0]), y = I.strArg("ganti", a[1]);
+          if (x === "") return y + cp(t).join(y) + (t === "" ? "" : y);
+          return t.split(x).join(y);
+        },
+        cari: (t, a) => { I.need("cari", a, 1); const i = t.indexOf(I.strArg("cari", a[0])); return i < 0 ? -1 : cp(t.slice(0, i)).length; },
+        berisi: (t, a) => { I.need("berisi", a, 1); return t.includes(I.strArg("berisi", a[0])); },
+        mulai: (t, a) => { I.need("mulai", a, 1); return t.startsWith(I.strArg("mulai", a[0])); },
+        akhir: (t, a) => { I.need("akhir", a, 1); return t.endsWith(I.strArg("akhir", a[0])); },
+        potong: (t, a) => { I.need("potong", a, 1, 2); const [s, e] = sliceArgs("potong", a); return cp(t).slice(s, e).join(""); },
+        ulangi: (t, a) => { I.need("ulangi", a, 1); return t.repeat(Math.max(0, I.intArg("ulangi", a[0]))); },
+        hitung: (t, a) => {
+          I.need("hitung", a, 1);
+          const s = I.strArg("hitung", a[0]);
+          if (s === "") throw new PlexityError("'hitung' tidak boleh mencari teks kosong.");
+          return t.split(s).length - 1;
+        },
+        numerik: (t, a) => { I.need("numerik", a, 0); return parseNum(t) !== null; },
+        isi_kiri: (t, a) => {
+          I.need("isi_kiri", a, 1, 2);
+          const ch = a.length === 2 ? I.strArg("isi_kiri", a[1]) : " ";
+          if (cp(ch).length !== 1) throw new PlexityError("karakter pengisi harus tepat satu huruf.");
+          const n = I.intArg("isi_kiri", a[0]), len = cp(t).length;
+          return len >= n ? t : ch.repeat(n - len) + t;
+        },
+        isi_kanan: (t, a) => {
+          I.need("isi_kanan", a, 1, 2);
+          const ch = a.length === 2 ? I.strArg("isi_kanan", a[1]) : " ";
+          if (cp(ch).length !== 1) throw new PlexityError("karakter pengisi harus tepat satu huruf.");
+          const n = I.intArg("isi_kanan", a[0]), len = cp(t).length;
+          return len >= n ? t : t + ch.repeat(n - len);
+        },
+        angka: (t, a) => I.f_angka([t].concat(a)),
+      },
+      angka: {
+        bulat: (t, a) => {
+          I.need("bulat", a, 0, 1);
+          const d = a.length ? I.intArg("bulat", a[0]) : 0;
+          if (d < 0) throw new PlexityError("jumlah digit 'bulat' tidak boleh negatif.");
+          return roundHalfUp(t, d);
+        },
+        lantai: (t, a) => { I.need("lantai", a, 0); return Math.floor(t); },
+        langit: (t, a) => { I.need("langit", a, 0); return Math.ceil(t); },
+        mutlak: (t, a) => { I.need("mutlak", a, 0); return Math.abs(t); },
+        akar: (t, a) => { I.need("akar", a, 0); if (t < 0) throw new PlexityError("'akar' tidak menerima angka negatif."); return Math.sqrt(t); },
+        pangkat: (t, a) => { I.need("pangkat", a, 1); return powChecked(t, I.numArg("pangkat", a[0])); },
+        genap: (t, a) => { I.need("genap", a, 0); return mod(t, 2) === 0; },
+        ganjil: (t, a) => { I.need("ganjil", a, 0); return mod(t, 2) === 1; },
+        antara: (t, a) => { I.need("antara", a, 2); return I.numArg("antara", a[0]) <= t && t <= I.numArg("antara", a[1]); },
+      },
+      kamus: {
+        kunci: (t, a) => { I.need("kunci", a, 0); return Array.from(t.keys()); },
+        nilai: (t, a) => { I.need("nilai", a, 0); return Array.from(t.values()); },
+        panjang: (t, a) => { I.need("panjang", a, 0); return t.size; },
+        punya: (t, a) => { I.need("punya", a, 1); return t.has(a[0]); },
+        hapus: (t, a) => {
+          I.need("hapus", a, 1);
+          if (!t.has(a[0])) throw new PlexityError("kunci '" + toText(a[0]) + "' tidak ada di kamus.");
+          const v = t.get(a[0]); t.delete(a[0]); return v;
+        },
+        ambil: (t, a) => { I.need("ambil", a, 1, 2); return t.has(a[0]) ? t.get(a[0]) : (a.length === 2 ? a[1] : null); },
+        salin: (t, a) => { I.need("salin", a, 0); return new Map(t); },
+        gabung: (t, a) => {
+          I.need("gabung", a, 1);
+          if (!(a[0] instanceof Map)) throw new PlexityError("'gabung' pada kamus membutuhkan kamus.");
+          for (const [k, v] of a[0]) t.set(k, v);
+          return t;
+        },
+        pasangan: (t, a) => { I.need("pasangan", a, 0); return Array.from(t, ([k, v]) => [k, v]); },
+        kosongkan: (t, a) => { I.need("kosongkan", a, 0); t.clear(); return t; },
+      },
+    };
+  }
+
+  // ----- fungsi bawaan -----
+  async f_masukan(a) {
+    this.need("masukan", a, 0, 1);
+    if (!this.io.input) throw new PlexityError("masukan tidak tersedia di lingkungan ini.");
+    const v = await this.io.input(a.length ? toText(a[0]) : "");
+    if (v === null || v === undefined) throw new StopSignal();
+    return v;
+  }
+  f_angka(a) {
+    this.need("angka", a, 1, 2);
+    const v = a[0];
+    if (isNum(v)) return v;
+    if (typeof v === "boolean") return v ? 1 : 0;
+    if (typeof v === "string") {
+      const t = v.trim();
+      if (/^[+-]?\d+$/.test(t) || /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(t)) return Number(t);
+    }
+    if (a.length === 2) return a[1];
+    throw new PlexityError("nilai '" + toText(v) + "' tidak dapat diubah menjadi angka.");
+  }
+  f_teks(a) { this.need("teks", a, 1); return toText(a[0]); }
+  f_tipe(a) { this.need("tipe", a, 1); return kindOf(a[0]); }
+  f_panjang(a) {
+    this.need("panjang", a, 1);
+    const v = a[0];
+    if (typeof v === "string") return cp(v).length;
+    if (Array.isArray(v)) return v.length;
+    if (v instanceof Map || v instanceof Set) return v.size;
+    throw new PlexityError("'panjang' hanya menerima teks, daftar, himpunan, atau kamus.");
+  }
+  f_daftar(a) {
+    this.need("daftar", a, 1);
+    const v = a[0];
+    if (typeof v === "string") return cp(v);
+    if (Array.isArray(v)) return v.slice();
+    if (v instanceof Map) return Array.from(v.keys());
+    if (v instanceof Set) return Array.from(v);
+    throw new PlexityError("'daftar' hanya menerima teks, daftar, himpunan, atau kamus.");
+  }
+  f_rentang(a) {
+    this.need("rentang", a, 1, 3);
+    if (!a.every(isNum)) throw new PlexityError("'rentang' hanya menerima angka.");
+    let start, end, step;
+    if (a.length === 1) { start = 0; end = a[0]; step = 1; }
+    else if (a.length === 2) { start = a[0]; end = a[1]; step = 1; }
+    else { [start, end, step] = a; }
+    if (step === 0) throw new PlexityError("langkah 'rentang' tidak boleh 0.");
+    const out = [];
+    for (let cur = start; step > 0 ? cur <= end : cur >= end; cur += step) {
+      out.push(cur);
+      if (out.length > 5000000) throw new PlexityError("'rentang' terlalu besar.");
+    }
+    return out;
+  }
+  f_acak(a) { this.need("acak", a, 0); return Math.random(); }
+  f_acak_antara(a) {
+    this.need("acak_antara", a, 2);
+    const [lo, hi] = a;
+    if (!isNum(lo) || !isNum(hi)) throw new PlexityError("'acak_antara' membutuhkan angka.");
+    if (Number.isInteger(lo) && Number.isInteger(hi)) {
+      if (hi < lo) throw new PlexityError("batas atas harus lebih besar dari batas bawah.");
+      return lo + Math.floor(Math.random() * (hi - lo + 1));
+    }
+    return lo + Math.random() * (hi - lo);
+  }
+  f_pilih_acak(a) {
+    this.need("pilih_acak", a, 1);
+    const v = a[0], items = typeof v === "string" ? cp(v) : v;
+    if (!Array.isArray(items) || items.length === 0) throw new PlexityError("'pilih_acak' membutuhkan daftar/teks yang tidak kosong.");
+    return items[Math.floor(Math.random() * items.length)];
+  }
+  f_waktu(a) { this.need("waktu", a, 0); return Date.now() / 1000; }
+  f_tanggal(a) {
+    this.need("tanggal", a, 0, 1);
+    const fmt = a.length ? this.strArg("tanggal", a[0]) : "%Y-%m-%d";
+    const d = new Date(), p = (n) => String(n).padStart(2, "0");
+    const map = { Y: d.getFullYear(), m: p(d.getMonth() + 1), d: p(d.getDate()), H: p(d.getHours()), M: p(d.getMinutes()),
+      S: p(d.getSeconds()), y: p(d.getFullYear() % 100), "%": "%" };
+    return fmt.replace(/%([YmdHMSy%])/g, (_, k) => String(map[k]));
+  }
+  async f_tidur(a) {
+    this.need("tidur", a, 1);
+    let ms = Math.max(0, this.numArg("tidur", a[0])) * 1000;
+    while (ms > 0) {
+      const step = Math.min(ms, 100);
+      await sleep(step);
+      ms -= step;
+      if (this.io.stopped && this.io.stopped()) throw new StopSignal();
+    }
+    return null;
+  }
+  f_keluar(a) { this.need("keluar", a, 0, 1); throw new ExitSignal(a.length ? this.intArg("keluar", a[0]) : 0); }
+  async f_baca_file(a) {
+    this.need("baca_file", a, 1);
+    const p = this.strArg("baca_file", a[0]);
+    if (!this.io.readFile) throw new PlexityError("akses file tidak tersedia.");
+    try { return await this.io.readFile(this.resolvePath(p)); }
+    catch (e) { throw new PlexityError("tidak dapat membaca file '" + p + "': " + ((e && e.message) || e)); }
+  }
+  async f_tulis_file(a) {
+    this.need("tulis_file", a, 2);
+    const p = this.strArg("tulis_file", a[0]);
+    if (!this.io.writeFile) throw new PlexityError("akses file tidak tersedia.");
+    try { await this.io.writeFile(this.resolvePath(p), toText(a[1])); }
+    catch (e) { throw new PlexityError("tidak dapat menulis file '" + p + "': " + ((e && e.message) || e)); }
+    return null;
+  }
+  async f_tambah_file(a) {
+    this.need("tambah_file", a, 2);
+    const p = this.strArg("tambah_file", a[0]);
+    if (!this.io.appendFile) throw new PlexityError("akses file tidak tersedia.");
+    try { await this.io.appendFile(this.resolvePath(p), toText(a[1])); }
+    catch (e) { throw new PlexityError("tidak dapat menulis file '" + p + "': " + ((e && e.message) || e)); }
+    return null;
+  }
+  async f_ada_file(a) {
+    this.need("ada_file", a, 1);
+    const p = this.strArg("ada_file", a[0]);
+    if (!this.io.exists) throw new PlexityError("akses file tidak tersedia.");
+    return !!(await this.io.exists(this.resolvePath(p)));
+  }
+  extreme(name, a, pick) {
+    const items = a.length === 1 && Array.isArray(a[0]) ? a[0] : a;
+    if (!items.length) throw new PlexityError("'" + name + "' membutuhkan minimal satu nilai.");
+    const ok = items.every((x) => isNum(x) || typeof x === "boolean") || items.every((x) => typeof x === "string");
+    if (!ok) throw new PlexityError("'" + name + "' hanya untuk nilai yang sebanding.");
+    return items.reduce((m, x) => (pick(x, m) ? x : m));
+  }
+  f_maks(a) { return this.extreme("maks", a, (x, m) => x > m); }
+  f_min(a) { return this.extreme("min", a, (x, m) => x < m); }
+}
+
+// ---------------- API publik ----------------
+function parse(source) { return new Parser(new Lexer(source).tokens()).parse(); }
+
+function check(source) {
+  try { parse(source); return null; }
+  catch (e) { if (e instanceof PlexityError) return e.message; throw e; }
+}
+
+async function run(source, opts) {
+  const interp = new Interpreter(opts);
+  let statements;
+  try { statements = parse(source); }
+  catch (e) { if (e instanceof PlexityError) return { code: 1, error: e.message }; throw e; }
+  try { await interp.run(statements); return { code: 0 }; }
+  catch (e) {
+    if (e instanceof PlexityError) return { code: 1, error: e.message };
+    if (e instanceof ExitSignal) return { code: e.code };
+    if (e instanceof StopSignal) return { code: 130, stopped: true };
+    if (e instanceof ReturnSignal) return { code: 1, error: "'kembali' hanya boleh digunakan di dalam fungsi." };
+    if (e instanceof BreakSignal) return { code: 1, error: "'putus' hanya boleh digunakan di dalam perulangan." };
+    if (e instanceof ContinueSignal) return { code: 1, error: "'lanjut' hanya boleh digunakan di dalam perulangan." };
+    if (e instanceof RangeError && /call stack/i.test(e.message)) return { code: 1, error: "rekursi terlalu dalam." };
+    return { code: 1, error: "kesalahan internal: " + ((e && e.message) || e) };
+  }
+}
+
+function meta() {
+  const it = new Interpreter({ io: {} });
+  const methods = {};
+  for (const kind of ["daftar", "teks", "angka", "kamus", "any"]) {
+    for (const n of Object.keys(it.methods[kind])) (methods[n] = methods[n] || []).push(kind === "any" ? "semua" : kind);
+  }
+  const consts = ["benar", "salah", "kosong"];
+  const builtins = [];
+  for (const [k, v] of it.globals.values) if (typeof v === "function") builtins.push(k);
+  builtins.sort();
+  builtins.push("pi", "argumen");
+  return {
+    keywords: Object.keys(KEYWORD_DOCS).filter((k) => !consts.includes(k)),
+    consts, builtins, methods, docs: KEYWORD_DOCS,
+    methodsByKind: ["daftar", "teks", "angka", "kamus", "any"].map((k) => [k, Object.keys(it.methods[k]).sort()]),
+  };
+}
+
+function helpText() {
+  const m = meta(), L = [];
+  L.push("Plexity " + VERSION + " - bahasa pemrograman sederhana (.pxy)", "", "Kata kunci:");
+  for (const k of Object.keys(KEYWORD_DOCS)) L.push("  " + k.padEnd(8) + " " + KEYWORD_DOCS[k]);
+  L.push("", "Operator: + - * / // % **  == != < <= > >=  dalam  dan atau tidak  = += -= *= /= %=");
+  L.push('Teks: "Halo {nama}" (interpolasi), \\{ untuk kurung biasa, \'...\' juga boleh');
+  L.push('Kamus: {nama: "Alkha", umur: 17}  ->  data.nama atau data["nama"]');
+  L.push("Potongan: daftar[1:3], teks[:4]", "", 'Metode (contoh: daftar.dorong(5), "abc".besar()):');
+  for (const [kind, names] of m.methodsByKind) L.push(" [" + (kind === "any" ? "semua tipe" : kind) + "] " + names.join(", "));
+  L.push("", "Fungsi bawaan: " + m.builtins.join(", "));
+  return L.join("\n");
+}
+
+const api = { VERSION, PlexityError, Lexer, Parser, Interpreter, run, check, meta, helpText, toText, KEYWORD_DOCS };
+return api;
+})();
+if (typeof module !== "undefined" && module.exports) module.exports = PlexityCore;
+
+
+</script>
+<script>
+(function(){
+"use strict";
+
+const META=PlexityCore.meta();
+const KW=new Set(META.keywords),CONST=new Set(META.consts.concat(["ini","induk"])),BUILTIN=new Set(META.builtins);
+const MODS=new Set(["matematika","acak","waktu","tanggal","json","regex","statistik","koleksi","sandi","web","grafik","kura","sistem"]);
+const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>Array.from((r||document).querySelectorAll(s));
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const TOKEN=/(#.*$)|("(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\])*'?)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_\u00C0-\u024F][A-Za-z0-9_\u00C0-\u024F]*)|(=>|[+\-*\/%=<>!]+)|([\s\S])/g;
+function strHtml(s){return s.split(/(\\.|\{[^{}]*\})/).map(function(p){if(!p)return"";if(p[0]==="{"&&p.length>1&&p[p.length-1]==="}")return'<span class="tk-int">'+esc(p)+"</span>";return esc(p);}).join("");}
+function hlLine(line){
+  let out="",lastSig="",prevWord="";TOKEN.lastIndex=0;let m;
+  while((m=TOKEN.exec(line))!==null){
+    const t=m[0];
+    if(m[1])out+='<span class="tk-com">'+esc(t)+"</span>";
+    else if(m[2])out+='<span class="tk-str">'+strHtml(t)+"</span>";
+    else if(m[3])out+='<span class="tk-num">'+t+"</span>";
+    else if(m[4]){
+      const nx=line.slice(TOKEN.lastIndex).match(/^\s*(\(|\.)?/)[1]||"";let c="";
+      if(lastSig===".")c=nx==="("?"tk-fn":"tk-prop";
+      else if(CONST.has(t))c="tk-const";
+      else if(KW.has(t))c="tk-kw";
+      else if(lastSig===prevWord&&(prevWord==="fungsi"||prevWord==="kelas"||prevWord==="turunan"))c="tk-fn";
+      else if(MODS.has(t)&&nx===".")c="tk-mod";
+      else if(BUILTIN.has(t)&&nx==="(")c="tk-fn";
+      out+=c?'<span class="'+c+'">'+t+"</span>":t;prevWord=t;
+    }else if(m[5])out+='<span class="tk-op">'+esc(t)+"</span>";
+    else out+=esc(t);
+    if(!/^\s+$/.test(t))lastSig=t;
+  }
+  return out;
+}
+const hlCode=t=>t.split("\n").map(hlLine).join("\n");
+function toast(t){let e=$("#toast");if(!e){e=document.createElement("div");e.id="toast";e.className="toast";document.body.appendChild(e);}e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove("on");},1600);}
+function toB64(s){const b=new TextEncoder().encode(s);let x="";for(const c of b)x+=String.fromCharCode(c);return btoa(x).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
+function openInCompiler(code){const u="plexity-compiler#c="+toB64(code);window.open(u.length>7000?"plexity-compiler":u,"_blank","noopener");}
+function makeCanvas(wrap,cv){
+  const ctx=cv.getContext("2d");let W=320,H=240;
+  const show=()=>wrap.classList.remove("hidden");
+  const bg=c=>{ctx.fillStyle=c||"#0b1120";ctx.fillRect(0,0,W,H);};
+  cv.width=W;cv.height=H;bg();
+  return{
+    size(w,h){W=Math.max(20,Math.min(1200,w));H=Math.max(20,Math.min(1200,h));cv.width=W;cv.height=H;show();bg();},
+    w(){return W;},h(){return H;},clear(c){show();bg(c);},
+    line(x1,y1,x2,y2,c,w){show();ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();},
+    rect(x,y,w,h,c,f){show();if(f){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}else{ctx.strokeStyle=c;ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);}},
+    circle(x,y,r,c,f){show();ctx.beginPath();ctx.arc(x,y,Math.max(0,r),0,Math.PI*2);if(f){ctx.fillStyle=c;ctx.fill();}else{ctx.strokeStyle=c;ctx.lineWidth=2;ctx.stroke();}},
+    text(x,y,t,c,s){show();ctx.fillStyle=c;ctx.font=s+"px system-ui,sans-serif";ctx.fillText(t,x,y);},
+    reset(){wrap.classList.add("hidden");W=320;H=240;cv.width=W;cv.height=H;bg();}
+  };
+}
+/* Menjalankan kode dengan antrean input (untuk uji) atau prompt */
+async function runCode(code,opt){
+  opt=opt||{};const out=[];const q=(opt.input||[]).slice();const t0=Date.now(),limit=opt.limit||4000;
+  let stopped=false;
+  const io={
+    print:function(s){out.push(s);if(opt.onPrint)opt.onPrint(s);},
+    input:async function(p){if(opt.prompt){const v=window.prompt(p||"Masukan:");if(opt.onPrint&&v!==null)opt.onPrint("\u0001"+(p||"")+v);return v;}return q.length?q.shift():"";},
+    stopped:function(){if(Date.now()-t0>limit){stopped=true;return true;}return !!(opt.stopFlag&&opt.stopFlag());},
+    resolve:function(b,p){return p;},dirname:function(){return"";},
+    readFile:async function(){throw new Error("tidak tersedia");},
+    canvas:opt.canvas||null
+  };
+  const res=await PlexityCore.run(code,{io:io,baseDir:"",argv:[]});
+  return{out:out.join("\n"),error:res.error||null,stopped:!!res.stopped,timeout:stopped};
+}
+const norm=s=>String(s).split("\n").map(l=>l.replace(/\s+$/,"")).join("\n").trim();
+async function judge(code,tests){
+  const rows=[];
+  for(const t of tests){
+    const src=(t.pre||"")+code+"\n"+(t.post||"");
+    const r=await runCode(src,{input:t.input||[],limit:3000});
+    const ok=!r.error&&!r.timeout&&norm(r.out)===norm(t.out);
+    rows.push({ok:ok,t:t,got:r.error?("Error: "+r.error):(r.timeout?"Waktu habis (program terlalu lama)":r.out)});
+  }
+  return rows;
+}
+function miniEditor(host,init){
+  host.innerHTML='<div class="ed"><div class="gut"></div><div class="cw"><pre></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea></div></div><div class="mkeys"></div>';
+  const ta=$("textarea",host),hl=$("pre",host),gut=$(".gut",host);
+  function render(){const l=ta.value.split("\n");hl.innerHTML=hlCode(ta.value)+"\n ";gut.textContent=l.map((_,i)=>i+1).join("\n");sync();}
+  function sync(){hl.scrollTop=ta.scrollTop;hl.scrollLeft=ta.scrollLeft;gut.scrollTop=ta.scrollTop;}
+  function ins(t){ta.focus();if(!(document.execCommand&&document.execCommand("insertText",false,t))){ta.setRangeText(t,ta.selectionStart,ta.selectionEnd,"end");render();}}
+  ta.addEventListener("scroll",sync);ta.addEventListener("input",render);
+  ta.addEventListener("keydown",function(e){if(e.key==="Tab"){e.preventDefault();ins("    ");}});
+  ta.addEventListener("beforeinput",function(e){
+    if(e.inputType==="insertLineBreak"||e.inputType==="insertParagraph"){
+      const v=ta.value,s=ta.selectionStart,ls=v.lastIndexOf("\n",s-1)+1,ind=(v.slice(ls,s).match(/^[ \t]*/)||[""])[0];
+      e.preventDefault();
+      if(v[s-1]==="{"&&v[s]==="}"){ins("\n"+ind+"    \n"+ind);const p=s+1+ind.length+4;ta.setSelectionRange(p,p);}
+      else if(v[s-1]==="{")ins("\n"+ind+"    ");else ins("\n"+ind);
+    }
+  });
+  ["Tab","{","}","(",")","[","]",'"',"=","=>",".",",","#","+","-","*","/","%","<",">"].forEach(function(k){
+    const b=document.createElement("button");b.type="button";b.textContent=k;
+    b.addEventListener("mousedown",function(e){e.preventDefault();});
+    b.addEventListener("click",function(){ins(k==="Tab"?"    ":(k==='"'?'""':k));if(k==='"'){const p=ta.selectionStart-1;ta.setSelectionRange(p,p);}ta.focus();});
+    $(".mkeys",host).appendChild(b);
+  });
+  ta.value=init||"";render();
+  return{get:()=>ta.value,set:v=>{ta.value=v;render();},focus:()=>ta.focus()};
+}
+function navHtml(active){
+  const L=[["Dokumentasi","./","docs"],["Compiler","plexity-compiler","compiler"],["Belajar","plexity-belajar","belajar"],["Galeri","plexity-galeri","galeri"],["Tantangan","plexity-tantangan","tantangan"]];
+  return '<nav class="nav"><a class="brand" href="./"><span class="logo">P</span>Plexity</a>'+L.map(function(x){return'<a class="l'+(x[2]===active?" on":"")+'" href="'+x[1]+'">'+x[0]+"</a>";}).join("")+'<span class="sp"></span></nav>';
+}
+(function(){const t=localStorage.getItem("plexity-theme");if(t)document.documentElement.setAttribute("data-theme",t);})();
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register("/sw.js").catch(function(){});}
+
+$("#nav").innerHTML=navHtml("tantangan");
+
+const CH=[{"judul": "Jumlah dua angka", "tingkat": "Mudah", "soal": "Baca dua angka (masing-masing satu baris) lalu cetak jumlahnya.", "starter": "a = angka(masukan(), 0)\nb = angka(masukan(), 0)\n# cetak jumlahnya\n", "tests": [{"input": ["3", "4"], "out": "7"}, {"input": ["-5", "12"], "out": "7"}, {"input": ["0", "0"], "out": "0"}], "solusi": "a = angka(masukan(), 0)\nb = angka(masukan(), 0)\ntulis a + b"}, {"judul": "Genap atau ganjil", "tingkat": "Mudah", "soal": "Baca satu bilangan bulat. Cetak <code>genap</code> atau <code>ganjil</code>.", "starter": "n = angka(masukan(), 0)\n", "tests": [{"input": ["4"], "out": "genap"}, {"input": ["7"], "out": "ganjil"}, {"input": ["0"], "out": "genap"}], "solusi": "n = angka(masukan(), 0)\ntulis \"genap\" jika n % 2 == 0 lain \"ganjil\""}, {"judul": "Faktorial", "tingkat": "Mudah", "soal": "Baca <code>n</code> (0 sampai 15). Cetak n! (n faktorial).", "starter": "n = angka(masukan(), 0)\n", "tests": [{"input": ["5"], "out": "120"}, {"input": ["0"], "out": "1"}, {"input": ["10"], "out": "3628800"}], "solusi": "n = angka(masukan(), 0)\nhasil = 1\nulang i = 2 sampai n { hasil *= i }\ntulis hasil"}, {"judul": "Bilangan Fibonacci", "tingkat": "Mudah", "soal": "Baca <code>n</code>. Cetak bilangan Fibonacci ke-n, dengan F(0)=0 dan F(1)=1.", "starter": "n = angka(masukan(), 0)\n", "tests": [{"input": ["10"], "out": "55"}, {"input": ["0"], "out": "0"}, {"input": ["1"], "out": "1"}, {"input": ["20"], "out": "6765"}], "solusi": "n = angka(masukan(), 0)\na, b = 0, 1\nulang n { a, b = b, a + b }\ntulis a"}, {"judul": "Palindrom", "tingkat": "Mudah", "soal": "Baca satu kata. Cetak <code>ya</code> jika kata itu sama saat dibaca terbalik, selain itu <code>tidak</code>.", "starter": "kata = masukan()\n", "tests": [{"input": ["katak"], "out": "ya"}, {"input": ["plexity"], "out": "tidak"}, {"input": ["a"], "out": "ya"}, {"input": ["malam"], "out": "ya"}], "solusi": "kata = masukan()\ntulis \"ya\" jika kata == kata[::-1] lain \"tidak\""}, {"judul": "Hitung huruf vokal", "tingkat": "Mudah", "soal": "Baca satu kalimat. Cetak jumlah huruf vokal (a, i, u, e, o), tanpa membedakan huruf besar dan kecil.", "starter": "kalimat = masukan()\n", "tests": [{"input": ["Halo dunia"], "out": "5"}, {"input": ["xyz"], "out": "0"}, {"input": ["AIUEO"], "out": "5"}], "solusi": "kalimat = masukan().kecil()\ntulis [h untuk h dalam kalimat jika h dalam \"aiueo\"].panjang()"}, {"judul": "FizzBuzz", "tingkat": "Mudah", "soal": "Baca <code>n</code>. Untuk 1 sampai n, cetak <code>Fizz</code> jika habis dibagi 3, <code>Buzz</code> jika habis dibagi 5, <code>FizzBuzz</code> jika keduanya, selain itu angkanya. Satu per baris.", "starter": "n = angka(masukan(), 0)\n", "tests": [{"input": ["5"], "out": "1\n2\nFizz\n4\nBuzz"}, {"input": ["15"], "out": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz"}], "solusi": "n = angka(masukan(), 0)\nulang i = 1 sampai n {\n    jika i % 15 == 0 { tulis \"FizzBuzz\" }\n    lain jika i % 3 == 0 { tulis \"Fizz\" }\n    lain jika i % 5 == 0 { tulis \"Buzz\" }\n    lain { tulis i }\n}"}, {"judul": "Bilangan prima", "tingkat": "Sedang", "soal": "Baca <code>n</code>. Cetak <code>prima</code> jika n bilangan prima, selain itu <code>bukan</code>.", "starter": "n = angka(masukan(), 0)\n", "tests": [{"input": ["7"], "out": "prima"}, {"input": ["1"], "out": "bukan"}, {"input": ["2"], "out": "prima"}, {"input": ["15"], "out": "bukan"}, {"input": ["97"], "out": "prima"}], "solusi": "n = angka(masukan(), 0)\nprima = n >= 2\ni = 2\nselama i * i <= n {\n    jika n % i == 0 {\n        prima = salah\n        putus\n    }\n    i += 1\n}\ntulis \"prima\" jika prima lain \"bukan\""}, {"judul": "Balik urutan kata", "tingkat": "Sedang", "soal": "Baca satu kalimat. Cetak kata-katanya dengan urutan dibalik (dipisah satu spasi).", "starter": "kalimat = masukan()\n", "tests": [{"input": ["saya suka kode"], "out": "kode suka saya"}, {"input": ["satu"], "out": "satu"}], "solusi": "kalimat = masukan()\ntulis kalimat.pecah().balik().gabung(\" \")"}, {"judul": "Jumlah digit", "tingkat": "Mudah", "soal": "Baca bilangan bulat tak negatif. Cetak jumlah semua digitnya.", "starter": "n = masukan()\n", "tests": [{"input": ["123"], "out": "6"}, {"input": ["0"], "out": "0"}, {"input": ["9999"], "out": "36"}], "solusi": "n = masukan()\ntotal = 0\nuntuk d dalam n { total += angka(d, 0) }\ntulis total"}, {"judul": "Angka terbesar", "tingkat": "Mudah", "soal": "Baca satu baris berisi angka-angka dipisah spasi. Cetak angka terbesar.", "starter": "baris = masukan()\n", "tests": [{"input": ["3 9 2"], "out": "9"}, {"input": ["-5 -1 -9"], "out": "-1"}, {"input": ["42"], "out": "42"}], "solusi": "baris = masukan()\ntulis maks(baris.pecah().petakan(x => angka(x, 0)))"}, {"judul": "Kata unik", "tingkat": "Sedang", "soal": "Baca satu kalimat. Cetak jumlah kata yang berbeda (tanpa membedakan huruf besar dan kecil).", "starter": "kalimat = masukan()\n", "tests": [{"input": ["a b a c b"], "out": "3"}, {"input": ["Saya saya SAYA"], "out": "1"}, {"input": ["satu dua tiga"], "out": "3"}], "solusi": "kalimat = masukan().kecil()\ntulis himpunan(kalimat.pecah()).panjang()"}, {"judul": "Celsius ke Fahrenheit", "tingkat": "Mudah", "soal": "Baca suhu Celsius. Cetak suhu Fahrenheit dibulatkan 1 desimal (F = C * 9 / 5 + 32).", "starter": "c = angka(masukan(), 0)\n", "tests": [{"input": ["100"], "out": "212"}, {"input": ["0"], "out": "32"}, {"input": ["36.6"], "out": "97.9"}, {"input": ["-40"], "out": "-40"}], "solusi": "c = angka(masukan(), 0)\ntulis (c * 9 / 5 + 32).bulat(1)"}, {"judul": "Anagram", "tingkat": "Sedang", "soal": "Baca dua kata (dua baris). Cetak <code>ya</code> jika keduanya anagram (huruf sama, urutan boleh beda), selain itu <code>tidak</code>.", "starter": "a = masukan()\nb = masukan()\n", "tests": [{"input": ["listen", "silent"], "out": "ya"}, {"input": ["kata", "kota"], "out": "tidak"}, {"input": ["abc", "cab"], "out": "ya"}], "solusi": "a = masukan()\nb = masukan()\ntulis \"ya\" jika a.huruf().urutkan() == b.huruf().urutkan() lain \"tidak\""}, {"judul": "Segitiga bintang", "tingkat": "Mudah", "soal": "Baca <code>n</code>. Cetak segitiga bintang setinggi n baris: baris ke-i berisi i bintang (<code>*</code>).", "starter": "n = angka(masukan(), 0)\n", "tests": [{"input": ["3"], "out": "*\n**\n***"}, {"input": ["1"], "out": "*"}, {"input": ["5"], "out": "*\n**\n***\n****\n*****"}], "solusi": "n = angka(masukan(), 0)\nulang i = 1 sampai n { tulis \"*\" * i }"}, {"judul": "FPB", "tingkat": "Sedang", "soal": "Baca dua bilangan bulat positif (dua baris). Cetak faktor persekutuan terbesarnya.", "starter": "a = angka(masukan(), 0)\nb = angka(masukan(), 0)\n", "tests": [{"input": ["12", "18"], "out": "6"}, {"input": ["17", "5"], "out": "1"}, {"input": ["100", "75"], "out": "25"}], "solusi": "a = angka(masukan(), 0)\nb = angka(masukan(), 0)\nselama b != 0 { a, b = b, a % b }\ntulis a"}, {"judul": "Desimal ke biner", "tingkat": "Sedang", "soal": "Baca bilangan bulat tak negatif. Cetak representasi binernya.", "starter": "n = angka(masukan(), 0)\n", "tests": [{"input": ["10"], "out": "1010"}, {"input": ["0"], "out": "0"}, {"input": ["255"], "out": "11111111"}, {"input": ["1"], "out": "1"}], "solusi": "n = angka(masukan(), 0)\nhasil = \"\"\nselama n > 0 {\n    hasil = teks(n % 2) + hasil\n    n = n // 2\n}\ntulis hasil jika hasil lain \"0\""}, {"judul": "Angka Armstrong", "tingkat": "Sedang", "soal": "Baca bilangan tiga digit. Cetak <code>ya</code> jika jumlah pangkat tiga tiap digitnya sama dengan bilangan itu (contoh 153), selain itu <code>tidak</code>.", "starter": "n = masukan()\n", "tests": [{"input": ["153"], "out": "ya"}, {"input": ["154"], "out": "tidak"}, {"input": ["370"], "out": "ya"}, {"input": ["100"], "out": "tidak"}], "solusi": "n = masukan()\ntotal = 0\nuntuk d dalam n { total += angka(d, 0) ** 3 }\ntulis \"ya\" jika total == angka(n, 0) lain \"tidak\""}];
+const KEY="plexity-tantangan-v1";
+let st;try{st=JSON.parse(localStorage.getItem(KEY)||"null");}catch(_){st=null;}
+if(!st)st={solved:{},days:{}};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(_){}}
+function dayKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+const now=new Date();const today=dayKey(now);
+const base=Date.UTC(2026,0,1);
+function idxFor(d){const u=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());return ((Math.floor((u-base)/86400000)%CH.length)+CH.length)%CH.length;}
+let cur=idxFor(now);
+const ed=miniEditor($("#editor"),"");
+function streak(){let n=0;const d=new Date(now);if(!st.days[dayKey(d)])d.setDate(d.getDate()-1);while(st.days[dayKey(d)]){n++;d.setDate(d.getDate()-1);}return n;}
+function head(){
+  $("#tdate").textContent=now.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  $("#tstreak").textContent="Rentetan: "+streak()+" hari";
+  $("#tdone").textContent="Terselesaikan: "+Object.keys(st.solved).length+"/"+CH.length;
+}
+function show(i){
+  cur=i;const c=CH[i];$("#ctitle").textContent=(i===idxFor(now)?"Hari ini: ":"")+c.judul;$("#clevel").textContent=c.tingkat+(st.solved[i]?" \u2713":"");
+  $("#csoal").innerHTML=c.soal;
+  const t=c.tests[0];$("#cex").innerHTML='<span class="tag">Contoh</span> <code>masukan: '+esc(t.input.join(" \u23ce ")||"(kosong)")+'</code> &rarr; <code>keluaran: '+esc(t.out.split("\n").join(" \u23ce "))+"</code>";
+  ed.set(c.starter);$("#out").textContent="";$("#res").innerHTML="";window.scrollTo({top:0,behavior:"smooth"});list();
+}
+function list(){
+  const l=$("#list");l.innerHTML="";
+  CH.forEach(function(c,i){const d=document.createElement("div");d.className="card";d.style.cursor="pointer";if(i===cur)d.style.borderColor="var(--accent)";
+    d.innerHTML='<div style="display:flex;justify-content:space-between;gap:8px"><b></b><span class="tag"></span></div><div style="color:var(--muted);font-size:13px;margin-top:6px"></div>';
+    $("b",d).textContent=(st.solved[i]?"\u2713 ":"")+c.judul;$(".tag",d).textContent=c.tingkat;$("div:last-child",d).textContent=i===idxFor(now)?"Soal hari ini":"Soal #"+(i+1);
+    d.onclick=function(){show(i);};l.appendChild(d);});
+}
+$("#bComp").onclick=function(){openInCompiler(ed.get());};
+$("#bSol").onclick=function(){if(confirm("Lihat solusi? Soal ini tidak akan menambah rentetan jika kamu menyalinnya sebelum menjawab.")){ed.set(CH[cur].solusi);}};
+$("#bRun").onclick=async function(){
+  const out=$("#out");out.textContent="";const t=CH[cur].tests[0];
+  const r=await runCode(ed.get(),{input:t.input,limit:3000});
+  const s=document.createElement("span");s.textContent=r.out+(r.out?"\n":"");out.appendChild(s);
+  if(r.error){const e=document.createElement("span");e.className="e";e.textContent="Plexity Error: "+r.error;out.appendChild(e);}
+  else if(r.timeout){const e=document.createElement("span");e.className="s";e.textContent="[waktu habis]";out.appendChild(e);}
+};
+$("#bSend").onclick=async function(){
+  const rows=await judge(ed.get(),CH[cur].tests);const res=$("#res");res.innerHTML="";
+  rows.forEach(function(r,i){
+    const d=document.createElement("div");d.className="t "+(r.ok?"p":"f");
+    if(i===0&&!r.ok)d.textContent="\u2717 Uji 1\nDiharapkan: "+r.t.out+"\nHasilmu   : "+r.got;
+    else d.textContent=(r.ok?"\u2713 ":"\u2717 ")+"Uji "+(i+1)+(i===0?"":" (tersembunyi)");
+    res.appendChild(d);
+  });
+  if(rows.every(function(r){return r.ok;})){
+    const fresh=!st.solved[cur];st.solved[cur]=true;
+    if(cur===idxFor(now))st.days[today]=true;
+    save();head();list();$("#clevel").textContent=CH[cur].tingkat+" \u2713";
+    toast(fresh?"Benar! Soal terselesaikan \u2713":"Benar lagi \u2713");
+  }
+};
+head();show(cur);
+
+})();
+</script>
+</body>
+</html>
