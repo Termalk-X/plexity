@@ -98,11 +98,10 @@ pre.code{margin:0;padding:12px 14px;background:#0b1324;color:#e2e8f0;border-radi
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "6.2 Ty";
+const VERSION = "6.3 Ty";
 const MAX_DEPTH = 5000;
 const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'", "tetap": "Konstanta yang tidak bisa diubah: tetap PI2 = 6.28", "uji": "Blok uji otomatis: uji \"nama\" { pastikan 1 + 1 adalah 2 }"};
-const INTI_TEKS = "Inti PleXity (cukup 12 hal ini):\n  tulis \"Halo {nama}\"       cetak teks; {x} memasukkan nilai\n  nama = \"Alkha\"            simpan nilai di variabel\n  jika x > 5 { } lain { }   pilih jalan\n  ulang 3 { }               ulangi 3 kali\n  selama x < 10 { }         ulangi selama syarat benar\n  untuk a dalam daftar { }  ulangi tiap isi daftar\n  fungsi tambah(a, b) { kembali a + b }\n  daftar = [1, 2, 3]        kumpulan nilai: daftar[0]\n  data = {nama: \"Ani\"}      kamus: data.nama\n  masukan(\"Nama? \")         tanya pengguna\n  dan  atau  tidak          gabung syarat\n  # komentar                catatan untuk manusia\nButuh lebih? bantuan(\"nama\") menjelaskan kata kunci atau modul.";
-const SOFT_DOCS = {"hapuskan": "Hapus (del): hapuskan x, hapuskan daftar[0], hapuskan kamus[\"a\"]", "umum": "Variabel global (global): umum total, di dalam fungsi", "luar": "Variabel fungsi pembungkus (nonlocal): luar hitung", "dari": "Ambil sebagian berkas (from): dari \"alat.pxy\" ambil sapa, pamit", "lambda": "Fungsi kecil gaya Python: lambda x, y => x + y", "ataujika": "Sama dengan 'lain jika' (elif): ataujika kondisi { }", "sukses": "Blok try-else: jalan jika 'coba' tidak error: sukses { }", "hasilkan_dari": "Hasilkan semua isi (yield from): hasilkan_dari daftar", "cetak": "Fungsi cetak (print): cetak(\"halo\", 5)", "adalah bukan": "Bukan sama dengan (is not): x adalah bukan kosong"};
+const SOFT_DOCS = {"akhir": "Penutup blok tanpa kurung kurawal: jika x > 5 ... akhir", "hapuskan": "Hapus (del): hapuskan x, hapuskan daftar[0], hapuskan kamus[\"a\"]", "umum": "Variabel global (global): umum total, di dalam fungsi", "luar": "Variabel fungsi pembungkus (nonlocal): luar hitung", "dari": "Ambil sebagian berkas (from): dari \"alat.pxy\" ambil sapa, pamit", "lambda": "Fungsi kecil gaya Python: lambda x, y => x + y", "ataujika": "Sama dengan 'lain jika' (elif): ataujika kondisi { }", "sukses": "Blok try-else: jalan jika 'coba' tidak error: sukses { }", "hasilkan_dari": "Hasilkan semua isi (yield from): hasilkan_dari daftar", "cetak": "Fungsi cetak (print): cetak(\"halo\", 5)", "adalah bukan": "Bukan sama dengan (is not): x adalah bukan kosong"};
 const KEYWORDS = new Set(Object.keys(KEYWORD_DOCS));
 const ASSIGN_OPS = new Set(["=", "+=", "-=", "*=", "/=", "%=", "//=", "**=", "??="]);
 const TWO_CHAR_ARITH = new Set(["+=", "-=", "*=", "/=", "%=", "**", "//"]);
@@ -269,14 +268,28 @@ class Parser {
     while (this.current.type !== "EOF") { out.push(this.statement()); this.skipSep(); }
     return out;
   }
-  block() {
+  braceBlock() {
     this.skipSep();
     this.expectOp("{", "blok harus dibuka dengan '{'.");
     const body = [];
     this.skipSep();
     while (this.current.type !== "EOF" && !this.isOp("}")) { body.push(this.statement()); this.skipSep(); }
     this.expectOp("}", "blok belum ditutup dengan '}'.");
+    this.endKind = "brace";
     return body;
+  }
+  softEnd() { const t = this.current; if (!(t.type === "IDENT" && t.value === "akhir")) return false; const n = this.peek(); return n.type === "NEWLINE" || n.type === "EOF" || (n.type === "OP" && (n.value === "}" || n.value === ";")); }
+  block() {
+    this.skipSep();
+    if (this.isOp("{")) return this.braceBlock();
+    const body = [], line = this.current.line;
+    for (;;) {
+      this.skipSep();
+      if (this.current.type === "EOF" || this.isOp("}")) throw new PlexityError("blok belum ditutup: tambahkan 'akhir' (atau pakai { }).", line);
+      if (this.softEnd()) { this.advance(); this.endKind = "akhir"; return body; }
+      if (this.isKw("lain", "tangkap", "akhirnya")) { this.endKind = "lain"; return body; }
+      body.push(this.statement());
+    }
   }
   decoratedStmt() {
     const decos = [], line = this.current.line;
@@ -437,9 +450,11 @@ class Parser {
   ifTail(line) {
     const condition = this.expression();
     const thenBranch = this.block();
+    const thenEnd = this.endKind;
     this.skipSep();
     let elseBranch = null;
-    if (this.isKw("lain")) {
+    if (thenEnd === "akhir") { /* blok ditutup 'akhir': tidak ada cabang lain */ }
+    else if (this.isKw("lain")) {
       this.advance(); this.skipSep();
       if (this.isKw("jika")) elseBranch = [this.ifTail(this.advance().line)];
       else elseBranch = this.block();
@@ -449,7 +464,7 @@ class Parser {
     return { type: "If", condition, thenBranch, elseBranch, line };
   }
   whileStmt() { return this.withElse(this._whileStmt()); }
-  withElse(node) { this.skipSep(); if (this.isKw("lain")) { this.advance(); node.elseBody = this.block(); } return node; }
+  withElse(node) { if (this.endKind === "akhir") return node; this.skipSep(); if (this.isKw("lain")) { this.advance(); node.elseBody = this.block(); } return node; }
   _whileStmt() { const line = this.advance().line; const condition = this.expression(); return { type: "While", condition, body: this.block(), line }; }
   repeatStmt() { return this.withElse(this._repeatStmt()); }
   _repeatStmt() {
@@ -527,7 +542,7 @@ class Parser {
     let elseBody = null;
     if (this.current.type === "IDENT" && this.current.value === "sukses" && this.peek().type === "OP" && this.peek().value === "{") { this.advance(); elseBody = this.block(); this.skipSep(); }
     let fin = null;
-    if (this.isKw("akhirnya")) { this.advance(); fin = this.block(); }
+    if (this.endKind !== "akhir" && this.isKw("akhirnya")) { this.advance(); fin = this.block(); }
     return { type: "Try", body, name, handler, final: fin, elseBody, line };
   }
   switchStmt() {
@@ -548,8 +563,8 @@ class Parser {
         };
         const exprs = [caseExpr()];
         while (this.isOp(",")) { this.advance(); exprs.push(caseExpr()); }
-        cases.push([exprs, this.block()]);
-      } else if (this.isKw("bawaan")) { this.advance(); def = this.block(); }
+        cases.push([exprs, this.braceBlock()]);
+      } else if (this.isKw("bawaan")) { this.advance(); def = this.braceBlock(); }
       else throw new PlexityError("di dalam 'pilih' hanya boleh ada 'kasus' atau 'bawaan'.", this.current.line);
       this.skipSep();
     }
@@ -590,16 +605,19 @@ class Parser {
     let parent = null;
     if (this.isKw("turunan")) { this.advance(); parent = this.expectIdent("nama kelas induk"); }
     this.skipSep();
-    this.expectOp("{", "kelas harus dibuka dengan '{'.");
+    let braceless = true;
+    if (this.isOp("{")) { this.advance(); braceless = false; }
     const methods = [], statics = [];
     this.skipSep();
-    while (!this.isOp("}")) {
+    while (braceless ? !this.softEnd() : !this.isOp("}")) {
+      if (this.current.type === "EOF" || (braceless && this.isOp("}"))) throw new PlexityError("kelas belum ditutup: tambahkan 'akhir' (atau pakai { }).", line);
       if (this.current.type === "IDENT" && this.current.value === "statis" && this.peek().type === "KEYWORD" && this.peek().value === "fungsi") { this.advance(); statics.push(this.functionStmt()); }
       else if (!this.isKw("fungsi")) throw new PlexityError("di dalam 'kelas' hanya boleh ada 'fungsi' atau 'statis fungsi'.", this.current.line);
       else methods.push(this.functionStmt());
       this.skipSep();
     }
-    this.expectOp("}", "kelas belum ditutup dengan '}'.");
+    if (braceless) this.advance(); else this.expectOp("}", "kelas belum ditutup dengan '}'.");
+    this.endKind = braceless ? "akhir" : "brace";
     return { type: "Class", name, parent, methods, statics, line };
   }
   dictComp(key, val, line) {
@@ -1676,7 +1694,188 @@ class Interpreter {
     G.define("ukur", async (a) => { I.need("ukur", a, 1); const f = fnArg("ukur", a[0]); const t0 = Date.now(); const h = await I.callValue(f, [], null); return M2({ hasil: h, milidetik: Date.now() - t0 }); });
     G.define("bandingkan", (a) => { I.need("bandingkan", a, 2); const x = a[0], y = a[1]; if (!((isNum(x) && isNum(y)) || (typeof x === "string" && typeof y === "string"))) throw new PlexityError("'bandingkan' membutuhkan dua angka atau dua teks."); return x < y ? -1 : x > y ? 1 : 0; });
     G.define("salin_dalam", (a) => { I.need("salin_dalam", a, 1); const cp2 = (v) => Array.isArray(v) ? v.map(cp2) : v instanceof Map ? new Map(Array.from(v, ([k, x]) => [k, cp2(x)])) : v instanceof Set ? new Set(Array.from(v, cp2)) : v; return cp2(a[0]); });
-    G.define("bantuan", (a) => { I.need("bantuan", a, 0, 1); if (!a.length) { I.io.print(INTI_TEKS); return null; } const n = I.strArg("bantuan", a[0]); if (has(KEYWORD_DOCS, n)) return n + ": " + KEYWORD_DOCS[n]; if (has(SOFT_DOCS, n)) return n + ": " + SOFT_DOCS[n]; const v = G.values.get(n); if (typeof v === "function" && v.$ns) return n + ": " + Object.keys(v.$ns).join(", "); throw new PlexityError("'" + n + "' bukan kata kunci atau modul. Coba bantuan(\"jika\") atau bantuan(\"peta\")."); });
+    G.define("bantuan", (a) => { I.need("bantuan", a, 1); const n = I.strArg("bantuan", a[0]); if (has(KEYWORD_DOCS, n)) return n + ": " + KEYWORD_DOCS[n]; if (has(SOFT_DOCS, n)) return n + ": " + SOFT_DOCS[n]; const v = G.values.get(n); if (typeof v === "function" && v.$ns) return n + ": " + Object.keys(v.$ns).join(", "); throw new PlexityError("'" + n + "' bukan kata kunci atau modul. Coba bantuan(\"jika\") atau bantuan(\"peta\")."); });
+    {
+
+    // ----- modul numpxy 6.3 Ty -----
+    const NP_MAX = 1000000;
+    const npNum = (v) => (typeof v === "boolean" ? (v ? 1 : 0) : v);
+    const prodOf = (s) => s.reduce((p, x) => p * x, 1);
+    const toT = (nm, x) => {
+      if (isNum(x) || typeof x === "boolean") return { shape: [], data: [npNum(x)] };
+      if (!Array.isArray(x)) throw new PlexityError("'" + nm + "' membutuhkan angka atau daftar angka.");
+      const shape = []; let cur = x;
+      while (Array.isArray(cur)) { if (!cur.length) throw new PlexityError("'" + nm + "' tidak menerima daftar kosong."); shape.push(cur.length); cur = cur[0]; }
+      if (prodOf(shape) > NP_MAX) throw new PlexityError("'" + nm + "' membatasi ukuran larik sampai " + NP_MAX + " elemen.");
+      const data = [];
+      const fill = (v, d) => {
+        if (d === shape.length) { if (!(isNum(v) || typeof v === "boolean")) throw new PlexityError("'" + nm + "' membutuhkan larik berisi angka saja."); data.push(npNum(v)); return; }
+        if (!Array.isArray(v) || v.length !== shape[d]) throw new PlexityError("'" + nm + "' membutuhkan larik berbentuk persegi (semua baris sama panjang).");
+        for (const e of v) fill(e, d + 1);
+      };
+      fill(x, 0);
+      return { shape, data };
+    };
+    const fromT = (t) => {
+      const conv = t.bool ? (v) => v !== 0 : (v) => v;
+      if (!t.shape.length) return conv(t.data[0]);
+      let p = 0;
+      const build = (d) => { const n = t.shape[d], out = new Array(n); if (d === t.shape.length - 1) { for (let i = 0; i < n; i++) out[i] = conv(t.data[p++]); } else for (let i = 0; i < n; i++) out[i] = build(d + 1); return out; };
+      return build(0);
+    };
+    const mkT = (shape, data, bool) => ({ shape, data, bool: !!bool });
+    const bShape = (nm, shapes) => {
+      const n = Math.max(...shapes.map((s) => s.length)), out = [];
+      for (let i = 0; i < n; i++) { let d = 1; for (const s of shapes) { const k = i - (n - s.length); const v = k >= 0 ? s[k] : 1; if (v !== 1) { if (d !== 1 && d !== v) throw new PlexityError("'" + nm + "': bentuk larik tidak cocok (" + shapes.map((q) => "[" + q.join(", ") + "]").join(" dan ") + ")."); d = v; } } out.push(d); }
+      return out;
+    };
+    const expand = (t, shape) => {
+      const total = prodOf(shape); if (total > NP_MAX) throw new PlexityError("hasil melebihi " + NP_MAX + " elemen.");
+      if (t.shape.length === shape.length && t.shape.every((v, i) => v === shape[i])) return t.data;
+      const n = shape.length, off = n - t.shape.length, st = new Array(n).fill(0); let acc = 1;
+      for (let i = t.shape.length - 1; i >= 0; i--) { st[i + off] = t.shape[i] === 1 ? 0 : acc; acc *= t.shape[i]; }
+      const out = new Array(total), idx = new Array(n).fill(0); let src = 0;
+      for (let o = 0; o < total; o++) { out[o] = t.data[src]; for (let d = n - 1; d >= 0; d--) { idx[d]++; src += st[d]; if (idx[d] < shape[d]) break; src -= st[d] * shape[d]; idx[d] = 0; } }
+      return out;
+    };
+    const bin = (nm, x, y, f, bool) => { const a = toT(nm, x), b = toT(nm, y), s = bShape(nm, [a.shape, b.shape]); const da = expand(a, s), db = expand(b, s); const out = new Array(da.length); for (let i = 0; i < da.length; i++) out[i] = f(da[i], db[i]); return mkT(s, out, bool); };
+    const un = (nm, f, bool) => (a) => { needN(nm, a, 1); const t = toT(nm, a[0]); return fromT(mkT(t.shape, t.data.map(f), bool)); };
+    const bn = (nm, f, bool) => (a) => { needN(nm, a, 2); return fromT(bin(nm, a[0], a[1], f, bool)); };
+    const axArg = (nm, t, v) => { let ax = Z2(nm, v); if (ax < 0) ax += t.shape.length; if (ax < 0 || ax >= t.shape.length) throw new PlexityError("'" + nm + "': sumbu " + v + " di luar batas."); return ax; };
+    const reduceAx = (nm, t, ax, f) => {
+      const n = t.shape[ax], outer = prodOf(t.shape.slice(0, ax)), inner = prodOf(t.shape.slice(ax + 1)), out = new Array(outer * inner);
+      for (let o = 0; o < outer; o++) for (let i = 0; i < inner; i++) { const v = new Array(n); for (let k = 0; k < n; k++) v[k] = t.data[(o * n + k) * inner + i]; out[o * inner + i] = f(v); }
+      return mkT(t.shape.filter((_, i) => i !== ax), out);
+    };
+    const red = (nm, f, lo, hi) => (a) => { needN(nm, a, 1, hi || 2); const t = toT(nm, a[0]); if (a.length < 2 || a[1] === null) return f(t.data, a); return fromT(reduceAx(nm, t, axArg(nm, t, a[1]), (v) => f(v, a))); };
+    const mapAx = (nm, t, ax, f) => {
+      const n = t.shape[ax], outer = prodOf(t.shape.slice(0, ax)), inner = prodOf(t.shape.slice(ax + 1)); let m = n, out = null;
+      for (let o = 0; o < outer; o++) for (let i = 0; i < inner; i++) { const v = new Array(n); for (let k = 0; k < n; k++) v[k] = t.data[(o * n + k) * inner + i]; const r = f(v); if (out === null) { m = r.length; out = new Array(outer * m * inner); } for (let k = 0; k < m; k++) out[(o * m + k) * inner + i] = r[k]; }
+      const shape = t.shape.slice(); shape[ax] = m; return mkT(shape, out || []);
+    };
+    const sum = (v) => v.reduce((s, x) => s + x, 0);
+    const mean = (v) => sum(v) / v.length;
+    const variance = (v, dd) => { const m = mean(v); return v.reduce((s, x) => s + (x - m) ** 2, 0) / (v.length - dd); };
+    const sortedNum = (v) => v.slice().sort((p, q) => p - q);
+    const medianOf = (v) => { const s = sortedNum(v), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
+    const pctOf = (v, q) => { const s = sortedNum(v), idx = (s.length - 1) * q / 100, lo = Math.floor(idx), hi = Math.ceil(idx); return s[lo] + (s[hi] - s[lo]) * (idx - lo); };
+    const roundHE = (x, d) => { const m = Math.pow(10, d), y = x * m, f = Math.floor(y), df = y - f; let r; if (Math.abs(df - 0.5) < 1e-9) r = f % 2 === 0 ? f : f + 1; else r = Math.round(y); return r / m; };
+    const shapeArg = (nm, v) => { const s = isNum(v) ? [v] : v; if (!Array.isArray(s) || !s.length || !s.every((x) => Number.isInteger(x) && x >= 1)) throw new PlexityError("'" + nm + "' membutuhkan bentuk berupa bilangan bulat positif atau daftarnya, misalnya [2, 3]."); if (prodOf(s) > NP_MAX) throw new PlexityError("'" + nm + "' membatasi ukuran larik sampai " + NP_MAX + " elemen."); return s; };
+    const filled = (shape, v) => fromT(mkT(shape, new Array(prodOf(shape)).fill(v)));
+    const cmp2 = (nm, f) => bn(nm, (p, q) => (f(p, q) ? 1 : 0), true);
+    const matOf = (nm, x) => { const t = toT(nm, x); if (t.shape.length !== 2) throw new PlexityError("'" + nm + "' membutuhkan matriks 2 dimensi."); const [r, c] = t.shape; return Array.from({ length: r }, (_, i) => t.data.slice(i * c, (i + 1) * c)); };
+    const sqMat = (nm, x) => { const m = matOf(nm, x); if (m.length !== m[0].length) throw new PlexityError("'" + nm + "' membutuhkan matriks persegi."); return m; };
+    const mm = (A, B) => A.map((r) => B[0].map((_, j) => r.reduce((s, v, k) => s + v * B[k][j], 0)));
+    const gauss = (nm, A, B) => {
+      const n = A.length, M = A.map((r, i) => r.concat(B[i])); let det = 1;
+      for (let c = 0; c < n; c++) { let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r; if (Math.abs(M[p][c]) < 1e-12) return { singular: true, det: 0 }; if (p !== c) { [M[p], M[c]] = [M[c], M[p]]; det = -det; } det *= M[c][c]; const pv = M[c][c]; for (let j = c; j < M[c].length; j++) M[c][j] /= pv; for (let r = 0; r < n; r++) if (r !== c) { const f = M[r][c]; if (f !== 0) for (let j = c; j < M[r].length; j++) M[r][j] -= f * M[c][j]; } }
+      return { singular: false, det, sol: M.map((r) => r.slice(n)) };
+    };
+    const detOf = (A) => { const n = A.length, M = A.map((r) => r.slice()); let d = 1; for (let c = 0; c < n; c++) { let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r; if (M[p][c] === 0) return 0; if (p !== c) { [M[p], M[c]] = [M[c], M[p]]; d = -d; } d *= M[c][c]; for (let r = c + 1; r < n; r++) { const f = M[r][c] / M[c][c]; for (let j = c; j < n; j++) M[r][j] -= f * M[c][j]; } } return d; };
+    const ident = (n) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)));
+    const dotT = (nm, x, y) => {
+      const a = toT(nm, x), b = toT(nm, y);
+      if (!a.shape.length || !b.shape.length) return fromT(bin(nm, x, y, (p, q) => p * q));
+      if (a.shape.length === 1 && b.shape.length === 1) { if (a.shape[0] !== b.shape[0]) throw new PlexityError("'" + nm + "': panjang vektor tidak sama."); return a.data.reduce((s, v, i) => s + v * b.data[i], 0); }
+      if (a.shape.length > 2 || b.shape.length > 2) throw new PlexityError("'" + nm + "' mendukung vektor dan matriks (maksimal 2 dimensi).");
+      const A = a.shape.length === 1 ? [a.data] : matOf(nm, x), B = b.shape.length === 1 ? b.data.map((v) => [v]) : matOf(nm, y);
+      if (A[0].length !== B.length) throw new PlexityError("'" + nm + "': bentuk tidak cocok untuk perkalian (" + A.length + "x" + A[0].length + " dan " + B.length + "x" + B[0].length + ").");
+      const R = mm(A, B);
+      if (a.shape.length === 1) return R[0].slice().length === 1 && b.shape.length === 1 ? R[0][0] : R[0];
+      if (b.shape.length === 1) return R.map((r) => r[0]);
+      return R;
+    };
+    let npRnd = Math.random;
+    const randShape = (nm, a) => { if (!a.length) return null; if (a.length === 1 && Array.isArray(a[0])) return shapeArg(nm, a[0]); return shapeArg(nm, a); };
+    const randFill = (nm, shape, f) => (shape === null ? f() : fromT(mkT(shape, Array.from({ length: prodOf(shape) }, f))));
+    const gauss01 = () => { let u = 0; while (u === 0) u = npRnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * npRnd()); };
+    const sizeArg = (nm, v) => (v === undefined || v === null ? null : shapeArg(nm, v));
+    const flatNum = (nm, x) => toT(nm, x).data;
+    const nsMod = (members) => { const w = () => { throw new PlexityError("ini adalah kumpulan fungsi, panggil isinya."); }; w.$ns = members; return w; };
+    const linalg = nsMod({
+      det: (a) => { needN("det", a, 1); return detOf(sqMat("det", a[0])); },
+      inv: (a) => { needN("inv", a, 1); const A = sqMat("inv", a[0]); const g = gauss("inv", A, ident(A.length)); if (g.singular) throw new PlexityError("'inv': matriks singular (tidak punya invers)."); return g.sol; },
+      solve: (a) => { needN("solve", a, 2); const A = sqMat("solve", a[0]), bt = toT("solve", a[1]); if (bt.shape[0] !== A.length || bt.shape.length > 2) throw new PlexityError("'solve': ukuran b tidak cocok dengan A."); const B = bt.shape.length === 1 ? bt.data.map((v) => [v]) : matOf("solve", a[1]); const g = gauss("solve", A, B); if (g.singular) throw new PlexityError("'solve': matriks singular."); return bt.shape.length === 1 ? g.sol.map((r) => r[0]) : g.sol; },
+      norm: (a) => { needN("norm", a, 1, 2); const t = toT("norm", a[0]); const p = a.length === 2 ? N2("norm", a[1]) : 2; if (a.length === 2 && t.shape.length > 1) throw new PlexityError("'norm' dengan ord hanya untuk vektor (1 dimensi)."); if (p === Infinity) return Math.max(...t.data.map(Math.abs)); if (p === 1) return sum(t.data.map(Math.abs)); if (p === 2) return Math.sqrt(sum(t.data.map((v) => v * v))); if (p < 1) throw new PlexityError("'norm' membutuhkan ord >= 1."); return Math.pow(sum(t.data.map((v) => Math.pow(Math.abs(v), p))), 1 / p); },
+      matrix_rank: (a) => { needN("matrix_rank", a, 1); const M = matOf("matrix_rank", a[0]).map((r) => r.slice()); const mx = Math.max(...M.flat().map(Math.abs), 1), tol = 1e-10 * mx; let rank = 0; const R = M.length, C = M[0].length; for (let c = 0; c < C && rank < R; c++) { let p = rank; for (let r = rank + 1; r < R; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r; if (Math.abs(M[p][c]) <= tol) continue; [M[p], M[rank]] = [M[rank], M[p]]; for (let r = rank + 1; r < R; r++) { const f = M[r][c] / M[rank][c]; for (let j = c; j < C; j++) M[r][j] -= f * M[rank][j]; } rank++; } return rank; },
+    });
+    const random = nsMod({
+      seed: (a) => { needN("seed", a, 1); let s = Z2("seed", a[0]) >>> 0; npRnd = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; return null; },
+      rand: (a) => randFill("rand", randShape("rand", a), () => npRnd()),
+      randn: (a) => randFill("randn", randShape("randn", a), gauss01),
+      randint: (a) => { needN("randint", a, 2, 3); const lo = Z2("randint", a[0]), hi = Z2("randint", a[1]); if (hi <= lo) throw new PlexityError("'randint' membutuhkan batas atas > batas bawah (batas atas tidak termasuk)."); return randFill("randint", sizeArg("randint", a[2]), () => lo + Math.floor(npRnd() * (hi - lo))); },
+      uniform: (a) => { needN("uniform", a, 0, 3); const lo = a.length > 0 ? N2("uniform", a[0]) : 0, hi = a.length > 1 ? N2("uniform", a[1]) : 1; return randFill("uniform", sizeArg("uniform", a[2]), () => lo + (hi - lo) * npRnd()); },
+      normal: (a) => { needN("normal", a, 0, 3); const mu = a.length > 0 ? N2("normal", a[0]) : 0, sd = a.length > 1 ? N2("normal", a[1]) : 1; return randFill("normal", sizeArg("normal", a[2]), () => mu + sd * gauss01()); },
+      choice: (a) => { needN("choice", a, 1, 2); const v = L2("choice", a[0]); if (!v.length) throw new PlexityError("'choice' membutuhkan daftar yang tidak kosong."); return randFill("choice", sizeArg("choice", a[1]), () => v[Math.floor(npRnd() * v.length)]); },
+      permutation: (a) => { needN("permutation", a, 1); const v = Array.isArray(a[0]) ? a[0].slice() : Array.from({ length: posInt("permutation", a[0], 1, NP_MAX) }, (_, i) => i); for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(npRnd() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; } return v; },
+    });
+    const NP = {};
+    Object.assign(NP, {
+      pi: Math.PI, e: Math.E, inf: Infinity, nan: NaN, linalg, random,
+      array: (a) => { needN("array", a, 1); return fromT(toT("array", a[0])); },
+      zeros: (a) => { needN("zeros", a, 1); return filled(shapeArg("zeros", a[0]), 0); },
+      ones: (a) => { needN("ones", a, 1); return filled(shapeArg("ones", a[0]), 1); },
+      full: (a) => { needN("full", a, 2); return filled(shapeArg("full", a[0]), N2("full", a[1])); },
+      zeros_like: (a) => { needN("zeros_like", a, 1); const t = toT("zeros_like", a[0]); return fromT(mkT(t.shape, t.data.map(() => 0))); },
+      ones_like: (a) => { needN("ones_like", a, 1); const t = toT("ones_like", a[0]); return fromT(mkT(t.shape, t.data.map(() => 1))); },
+      eye: (a) => { needN("eye", a, 1, 2); const n = posInt("eye", a[0], 1, 1000), m = a.length === 2 ? posInt("eye", a[1], 1, 1000) : n; return Array.from({ length: n }, (_, i) => Array.from({ length: m }, (_, j) => (i === j ? 1 : 0))); },
+      identity: (a) => { needN("identity", a, 1); return ident(posInt("identity", a[0], 1, 1000)); },
+      arange: (a) => { needN("arange", a, 1, 3); let s = 0, e, st = 1; if (a.length === 1) e = N2("arange", a[0]); else { s = N2("arange", a[0]); e = N2("arange", a[1]); if (a.length === 3) st = N2("arange", a[2]); } if (st === 0) throw new PlexityError("'arange' membutuhkan langkah bukan nol."); const n = Math.max(0, Math.ceil((e - s) / st)); if (n > NP_MAX) throw new PlexityError("'arange' membatasi sampai " + NP_MAX + " elemen."); return Array.from({ length: n }, (_, i) => s + i * st); },
+      linspace: (a) => { needN("linspace", a, 2, 3); const s = N2("linspace", a[0]), e = N2("linspace", a[1]), n = a.length === 3 ? posInt("linspace", a[2], 1, NP_MAX) : 50; if (n === 1) return [s]; return Array.from({ length: n }, (_, i) => (i === n - 1 ? e : s + (e - s) * i / (n - 1))); },
+      diag: (a) => { needN("diag", a, 1); const t = toT("diag", a[0]); if (t.shape.length === 1) { const n = t.shape[0]; return Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? t.data[i] : 0))); } const M = matOf("diag", a[0]); return M.slice(0, Math.min(M.length, M[0].length)).map((r, i) => r[i]); },
+      shape: (a) => { needN("shape", a, 1); return toT("shape", a[0]).shape.slice(); },
+      ndim: (a) => { needN("ndim", a, 1); return toT("ndim", a[0]).shape.length; },
+      size: (a) => { needN("size", a, 1); return toT("size", a[0]).data.length; },
+      reshape: (a) => { needN("reshape", a, 2); const t = toT("reshape", a[0]); let s = isNum(a[1]) ? [a[1]] : a[1]; if (!Array.isArray(s) || !s.length || !s.every((x) => Number.isInteger(x) && (x >= 1 || x === -1)) || s.filter((x) => x === -1).length > 1) throw new PlexityError("'reshape' membutuhkan bentuk bilangan bulat positif (satu boleh -1)."); s = s.slice(); const k = s.indexOf(-1); const known = prodOf(s.filter((x) => x !== -1)); if (k >= 0) { if (t.data.length % known) throw new PlexityError("'reshape': ukuran " + t.data.length + " tidak bisa dibentuk ulang."); s[k] = t.data.length / known; } if (prodOf(s) !== t.data.length) throw new PlexityError("'reshape': ukuran " + t.data.length + " tidak cocok dengan bentuk [" + s.join(", ") + "]."); return fromT(mkT(s, t.data, t.bool)); },
+      flatten: (a) => { needN("flatten", a, 1); return toT("flatten", a[0]).data.slice(); },
+      ravel: (a) => { needN("ravel", a, 1); return toT("ravel", a[0]).data.slice(); },
+      transpose: (a) => { needN("transpose", a, 1); const t = toT("transpose", a[0]); const n = t.shape.length; if (n < 2) return fromT(t); const ns = t.shape.slice().reverse(), out = new Array(t.data.length), st = new Array(n); let acc = 1; for (let i = n - 1; i >= 0; i--) { st[i] = acc; acc *= t.shape[i]; } const idx = new Array(n).fill(0); for (let o = 0; o < out.length; o++) { let src = 0; for (let d = 0; d < n; d++) src += idx[d] * st[n - 1 - d]; out[o] = t.data[src]; for (let d = n - 1; d >= 0; d--) { idx[d]++; if (idx[d] < ns[d]) break; idx[d] = 0; } } return fromT(mkT(ns, out)); },
+      concatenate: (a) => { needN("concatenate", a, 1, 2); const L = L2("concatenate", a[0]); if (!L.length) throw new PlexityError("'concatenate' membutuhkan minimal satu larik."); const ts = L.map((x) => toT("concatenate", x)); const nd = ts[0].shape.length; if (!nd) throw new PlexityError("'concatenate' tidak menerima angka tunggal."); const ax = a.length === 2 ? axArg("concatenate", ts[0], a[1]) : 0; for (const t of ts) { if (t.shape.length !== nd || t.shape.some((v, i) => i !== ax && v !== ts[0].shape[i])) throw new PlexityError("'concatenate': bentuk larik tidak cocok."); } const outer = prodOf(ts[0].shape.slice(0, ax)), inner = prodOf(ts[0].shape.slice(ax + 1)), out = []; for (let o = 0; o < outer; o++) for (const t of ts) { const ch = t.shape[ax] * inner; for (let k = 0; k < ch; k++) out.push(t.data[o * ch + k]); } const s = ts[0].shape.slice(); s[ax] = sum(ts.map((t) => t.shape[ax])); return fromT(mkT(s, out)); },
+      vstack: (a) => { needN("vstack", a, 1); const L = L2("vstack", a[0]).map((x) => { const t = toT("vstack", x); return t.shape.length === 1 ? [fromT(t)] : fromT(t); }); return NP.concatenate([L, 0]); },
+      hstack: (a) => { needN("hstack", a, 1); const L = L2("hstack", a[0]); const nd = toT("hstack", L[0]).shape.length; return NP.concatenate([L, nd === 1 ? 0 : 1]); },
+      sum: red("sum", (v) => sum(v)), prod: red("prod", (v) => v.reduce((p, x) => p * x, 1)), mean: red("mean", (v) => mean(v)), median: red("median", (v) => medianOf(v)),
+      std: red("std", (v, a) => Math.sqrt(variance(v, a.length > 2 ? Z2("std", a[2]) : 0)), 1, 3), var: red("var", (v, a) => variance(v, a.length > 2 ? Z2("var", a[2]) : 0), 1, 3),
+      min: red("min", (v) => Math.min(...v)), max: red("max", (v) => Math.max(...v)), ptp: red("ptp", (v) => Math.max(...v) - Math.min(...v)),
+      argmin: red("argmin", (v) => v.indexOf(Math.min(...v))), argmax: red("argmax", (v) => v.indexOf(Math.max(...v))),
+      any: red("any", (v) => v.some((x) => x !== 0)), all: red("all", (v) => v.every((x) => x !== 0)), count_nonzero: red("count_nonzero", (v) => v.filter((x) => x !== 0).length),
+      percentile: (a) => { needN("percentile", a, 2); const q = N2("percentile", a[1]); if (q < 0 || q > 100) throw new PlexityError("'percentile' membutuhkan q 0 sampai 100."); return pctOf(toT("percentile", a[0]).data, q); },
+      average: (a) => { needN("average", a, 1, 2); const t = toT("average", a[0]); if (a.length === 1) return mean(t.data); const w = toT("average", a[1]); if (w.data.length !== t.data.length) throw new PlexityError("'average': bobot harus sama banyak dengan data."); const sw = sum(w.data); if (sw === 0) throw new PlexityError("'average': jumlah bobot nol."); return sum(t.data.map((v, i) => v * w.data[i])) / sw; },
+      sort: (a) => { needN("sort", a, 1, 2); const t = toT("sort", a[0]); if (!t.shape.length) throw new PlexityError("'sort' membutuhkan larik."); const ax = a.length === 2 ? axArg("sort", t, a[1]) : t.shape.length - 1; return fromT(mapAx("sort", t, ax, sortedNum)); },
+      argsort: (a) => { needN("argsort", a, 1, 2); const t = toT("argsort", a[0]); if (!t.shape.length) throw new PlexityError("'argsort' membutuhkan larik."); const ax = a.length === 2 ? axArg("argsort", t, a[1]) : t.shape.length - 1; return fromT(mapAx("argsort", t, ax, (v) => v.map((x, i) => [x, i]).sort((p, q) => p[0] - q[0] || p[1] - q[1]).map((p) => p[1]))); },
+      cumsum: (a) => { needN("cumsum", a, 1, 2); const t = toT("cumsum", a[0]); if (a.length < 2 || a[1] === null) { let s = 0; return t.data.map((v) => (s += v)); } return fromT(mapAx("cumsum", t, axArg("cumsum", t, a[1]), (v) => { let s = 0; return v.map((x) => (s += x)); })); },
+      cumprod: (a) => { needN("cumprod", a, 1, 2); const t = toT("cumprod", a[0]); if (a.length < 2 || a[1] === null) { let s = 1; return t.data.map((v) => (s *= v)); } return fromT(mapAx("cumprod", t, axArg("cumprod", t, a[1]), (v) => { let s = 1; return v.map((x) => (s *= x)); })); },
+      diff: (a) => { needN("diff", a, 1); const t = toT("diff", a[0]); if (!t.shape.length || t.shape[t.shape.length - 1] < 2) throw new PlexityError("'diff' membutuhkan minimal 2 elemen pada sumbu terakhir."); return fromT(mapAx("diff", t, t.shape.length - 1, (v) => v.slice(1).map((x, i) => x - v[i]))); },
+      flip: (a) => { needN("flip", a, 1, 2); const t = toT("flip", a[0]); if (!t.shape.length) return fromT(t); const ax = a.length === 2 ? axArg("flip", t, a[1]) : 0; return fromT(mapAx("flip", t, ax, (v) => v.slice().reverse())); },
+      unique: (a) => { needN("unique", a, 1); return Array.from(new Set(toT("unique", a[0]).data)).sort((p, q) => p - q); },
+      where: (a) => { needN("where", a, 3); const c = toT("where", a[0]), x = toT("where", a[1]), y = toT("where", a[2]), s = bShape("where", [c.shape, x.shape, y.shape]); const dc = expand(c, s), dx = expand(x, s), dy = expand(y, s); return fromT(mkT(s, dc.map((v, i) => (v !== 0 ? dx[i] : dy[i])))); },
+      clip: (a) => { needN("clip", a, 3); const lo = N2("clip", a[1]), hi = N2("clip", a[2]); if (lo > hi) throw new PlexityError("'clip' membutuhkan batas bawah <= batas atas."); const t = toT("clip", a[0]); return fromT(mkT(t.shape, t.data.map((v) => Math.min(hi, Math.max(lo, v))))); },
+      round: (a) => { needN("round", a, 1, 2); const d = a.length === 2 ? Z2("round", a[1]) : 0; const t = toT("round", a[0]); return fromT(mkT(t.shape, t.data.map((v) => roundHE(v, d)))); },
+      repeat: (a) => { needN("repeat", a, 2); const n = posInt("repeat", a[1], 0, 100000); const d = toT("repeat", a[0]).data; if (d.length * n > NP_MAX) throw new PlexityError("'repeat' membatasi hasil sampai " + NP_MAX + " elemen."); return d.flatMap((v) => new Array(n).fill(v)); },
+      dot: (a) => { needN("dot", a, 2); return dotT("dot", a[0], a[1]); },
+      matmul: (a) => { needN("matmul", a, 2); if (!Array.isArray(a[0]) || !Array.isArray(a[1])) throw new PlexityError("'matmul' tidak menerima angka tunggal; pakai multiply."); return dotT("matmul", a[0], a[1]); },
+      inner: (a) => { needN("inner", a, 2); const x = toT("inner", a[0]), y = toT("inner", a[1]); if (x.shape.length !== 1 || y.shape.length !== 1) throw new PlexityError("'inner' mendukung vektor 1 dimensi."); return dotT("inner", a[0], a[1]); },
+      outer: (a) => { needN("outer", a, 2); const x = toT("outer", a[0]).data, y = toT("outer", a[1]).data; return x.map((p) => y.map((q) => p * q)); },
+      cross: (a) => { needN("cross", a, 2); const x = toT("cross", a[0]), y = toT("cross", a[1]); if (x.shape.length !== 1 || x.shape[0] !== 3 || y.shape.length !== 1 || y.shape[0] !== 3) throw new PlexityError("'cross' membutuhkan dua vektor 3 dimensi."); const p = x.data, q = y.data; return [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]]; },
+      trace: (a) => { needN("trace", a, 1); const M = matOf("trace", a[0]); return sum(M.slice(0, Math.min(M.length, M[0].length)).map((r, i) => r[i])); },
+      add: bn("add", (p, q) => p + q), subtract: bn("subtract", (p, q) => p - q), multiply: bn("multiply", (p, q) => p * q), divide: bn("divide", (p, q) => p / q),
+      power: bn("power", (p, q) => Math.pow(p, q)), mod: bn("mod", (p, q) => (q === 0 ? NaN : ((p % q) + q) % q)), maximum: bn("maximum", (p, q) => Math.max(p, q)), minimum: bn("minimum", (p, q) => Math.min(p, q)),
+      greater: cmp2("greater", (p, q) => p > q), less: cmp2("less", (p, q) => p < q), equal: cmp2("equal", (p, q) => p === q), not_equal: cmp2("not_equal", (p, q) => p !== q), greater_equal: cmp2("greater_equal", (p, q) => p >= q), less_equal: cmp2("less_equal", (p, q) => p <= q),
+      logical_and: cmp2("logical_and", (p, q) => p !== 0 && q !== 0), logical_or: cmp2("logical_or", (p, q) => p !== 0 || q !== 0),
+      abs: un("abs", Math.abs), sqrt: un("sqrt", Math.sqrt), square: un("square", (v) => v * v), exp: un("exp", Math.exp), log: un("log", Math.log), log10: un("log10", Math.log10), log2: un("log2", Math.log2),
+      sin: un("sin", Math.sin), cos: un("cos", Math.cos), tan: un("tan", Math.tan), arcsin: un("arcsin", Math.asin), arccos: un("arccos", Math.acos), arctan: un("arctan", Math.atan), sinh: un("sinh", Math.sinh), cosh: un("cosh", Math.cosh), tanh: un("tanh", Math.tanh),
+      floor: un("floor", Math.floor), ceil: un("ceil", Math.ceil), sign: un("sign", Math.sign), negative: un("negative", (v) => -v), radians: un("radians", (v) => v * Math.PI / 180), degrees: un("degrees", (v) => v * 180 / Math.PI),
+      isnan: un("isnan", (v) => (Number.isNaN(v) ? 1 : 0), true), logical_not: un("logical_not", (v) => (v === 0 ? 1 : 0), true),
+      allclose: (a) => { needN("allclose", a, 2, 4); const rt = a.length > 2 ? N2("allclose", a[2]) : 1e-5, at = a.length > 3 ? N2("allclose", a[3]) : 1e-8; const t = bin("allclose", a[0], a[1], (p, q) => (Math.abs(p - q) <= at + rt * Math.abs(q) ? 1 : 0), true); return t.data.every((v) => v === 1); },
+      polyfit: (a) => { needN("polyfit", a, 3); const x = toT("polyfit", a[0]).data, y = toT("polyfit", a[1]).data, deg = posInt("polyfit", a[2], 0, 20); if (x.length !== y.length || x.length <= deg) throw new PlexityError("'polyfit' membutuhkan x dan y sama panjang dan lebih banyak dari derajat."); const V = x.map((v) => Array.from({ length: deg + 1 }, (_, k) => Math.pow(v, deg - k))); const VT = V[0].map((_, j) => V.map((r) => r[j])); const g = gauss("polyfit", mm(VT, V), mm(VT, y.map((v) => [v]))); if (g.singular) throw new PlexityError("'polyfit': data tidak cukup bervariasi."); return g.sol.map((r) => r[0]); },
+      polyval: (a) => { needN("polyval", a, 2); const p = toT("polyval", a[0]).data, t = toT("polyval", a[1]); return fromT(mkT(t.shape, t.data.map((x) => p.reduce((s, c) => s * x + c, 0)))); },
+      interp: (a) => { needN("interp", a, 3); const xp = toT("interp", a[1]).data, fp = toT("interp", a[2]).data; if (xp.length !== fp.length || xp.length < 2 || xp.some((v, i) => i && v <= xp[i - 1])) throw new PlexityError("'interp' membutuhkan xp menaik dan sama panjang dengan fp."); const t = toT("interp", a[0]); return fromT(mkT(t.shape, t.data.map((x) => { if (x <= xp[0]) return fp[0]; if (x >= xp[xp.length - 1]) return fp[fp.length - 1]; let i = 1; while (xp[i] < x) i++; return fp[i - 1] + (fp[i] - fp[i - 1]) * (x - xp[i - 1]) / (xp[i] - xp[i - 1]); }))); },
+      trapz: (a) => { needN("trapz", a, 1, 2); const y = toT("trapz", a[0]).data; const x = a.length === 2 ? toT("trapz", a[1]).data : y.map((_, i) => i); if (x.length !== y.length) throw new PlexityError("'trapz' membutuhkan x dan y sama panjang."); let s = 0; for (let i = 1; i < y.length; i++) s += (x[i] - x[i - 1]) * (y[i] + y[i - 1]) / 2; return s; },
+      cov: (a) => { needN("cov", a, 2); const x = toT("cov", a[0]).data, y = toT("cov", a[1]).data; if (x.length !== y.length || x.length < 2) throw new PlexityError("'cov' membutuhkan dua vektor sama panjang (minimal 2)."); const mx = mean(x), my = mean(y), n = x.length - 1; const c = (p, q, mp, mq) => sum(p.map((v, i) => (v - mp) * (q[i] - mq))) / n; return [[c(x, x, mx, mx), c(x, y, mx, my)], [c(y, x, my, mx), c(y, y, my, my)]]; },
+      corrcoef: (a) => { needN("corrcoef", a, 2); const x = toT("corrcoef", a[0]).data, y = toT("corrcoef", a[1]).data; if (x.length !== y.length || x.length < 2) throw new PlexityError("'corrcoef' membutuhkan dua vektor sama panjang (minimal 2)."); const mx = mean(x), my = mean(y); const sxy = sum(x.map((v, i) => (v - mx) * (y[i] - my))), sxx = sum(x.map((v) => (v - mx) ** 2)), syy = sum(y.map((v) => (v - my) ** 2)); if (!sxx || !syy) throw new PlexityError("'corrcoef' membutuhkan data yang bervariasi."); const r = sxy / Math.sqrt(sxx * syy); return [[1, r], [r, 1]]; },
+      histogram: (a) => { needN("histogram", a, 1, 2); const v = toT("histogram", a[0]).data, n = a.length === 2 ? posInt("histogram", a[1], 1, 1000) : 10; const lo = Math.min(...v), hi = Math.max(...v), w = (hi - lo) / n || 1; const cnt = new Array(n).fill(0); for (const x of v) cnt[Math.min(n - 1, Math.floor((x - lo) / w))]++; const edges = Array.from({ length: n + 1 }, (_, i) => (hi === lo ? lo + i : lo + i * w)); return [cnt, edges]; },
+    });
+    mod("numpxy", NP);
+    }
     mod("kata", {
       jumlah_kata: (a) => { needN("jumlah_kata", a, 1); const t = S2("jumlah_kata", a[0]).trim(); return t ? t.split(/\s+/).length : 0; },
       palindrom: (a) => { needN("palindrom", a, 1); const t = Array.from(S2("palindrom", a[0]).toLowerCase()).filter((c) => /[\p{L}\p{N}]/u.test(c)); return t.length > 0 && t.join("") === t.slice().reverse().join(""); },
@@ -3124,7 +3323,7 @@ function meta() {
 
 function helpText() {
   const m = meta(), L = [];
-  L.push("PleXity " + VERSION + " - bahasa pemrograman sederhana (.pxy)", "", INTI_TEKS, "", "Semua kata kunci:");
+  L.push("PleXity " + VERSION + " - bahasa pemrograman sederhana (.pxy)", "", "Kata kunci:");
   for (const k of Object.keys(KEYWORD_DOCS)) L.push("  " + k.padEnd(8) + " " + KEYWORD_DOCS[k]);
   L.push("", "Kata kunci lunak (bisa tetap jadi nama variabel):");
   for (const k of Object.keys(SOFT_DOCS)) L.push("  " + k.padEnd(13) + " " + SOFT_DOCS[k]);
@@ -3150,7 +3349,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = PlexityCor
 
 const META=PlexityCore.meta();
 const KW=new Set(META.keywords),CONST=new Set(META.consts.concat(["ini","induk"])),BUILTIN=new Set(META.builtins);
-const MODS=new Set(["matematika","acak","waktu","tanggal","json","regex","statistik","koleksi","sandi","web","grafik","kura","sistem","kata","susunan","bilangan","uang","warna","satuan","geometri","kalender","matriks","validasi","csv","url","hash","uuid","pengaturan","bit","aljabar","kode","graf","fisika","algoritma","pecahan","kompleks","analisis","tampil","struktur","simulasi","naskah","permainan","jam","peta","rumus","vektor","logika","pola","peluang","deret"]);
+const MODS=new Set(["matematika","acak","waktu","tanggal","json","regex","statistik","koleksi","sandi","web","grafik","kura","sistem","kata","susunan","bilangan","uang","warna","satuan","geometri","kalender","matriks","validasi","csv","url","hash","uuid","pengaturan","bit","aljabar","kode","graf","fisika","algoritma","pecahan","kompleks","analisis","tampil","struktur","simulasi","naskah","permainan","jam","peta","rumus","vektor","logika","pola","peluang","deret","numpxy"]);
 const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>Array.from((r||document).querySelectorAll(s));
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const TOKEN=/(#.*$)|("(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\])*'?)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_\u00C0-\u024F][A-Za-z0-9_\u00C0-\u024F]*)|(=>|[+\-*\/%=<>!]+)|([\s\S])/g;
