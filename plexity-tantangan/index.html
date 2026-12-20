@@ -97,9 +97,9 @@ pre.code{margin:0;padding:12px 14px;background:#0b1324;color:#e2e8f0;border-radi
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "4.5";
+const VERSION = "4.6";
 const MAX_DEPTH = 5000;
-const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'"};
+const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'", "tetap": "Konstanta yang tidak bisa diubah: tetap PI2 = 6.28", "uji": "Blok uji otomatis: uji \"nama\" { pastikan 1 + 1 adalah 2 }"};
 const KEYWORDS = new Set(Object.keys(KEYWORD_DOCS));
 const ASSIGN_OPS = new Set(["=", "+=", "-=", "*=", "/=", "%=", "//=", "**="]);
 const TWO_CHAR_ARITH = new Set(["+=", "-=", "*=", "/=", "%=", "**", "//"]);
@@ -157,6 +157,7 @@ class Lexer {
         else throw new PlexityError("karakter '?' tidak dikenal. Gunakan '??' atau '?.'.", line);
       }
       else if (c === ":" && src[this.i + 1] === "=") { const line = this.line, col = this.col; this.advance(); this.advance(); out.push(this.tok("OP", ":=", line, col)); }
+      else if (c === "|" && src[this.i + 1] === ">") { const line = this.line, col = this.col; this.advance(); this.advance(); out.push(this.tok("OP", "|>", line, col)); }
       else if ("&|^~@".includes(c)) { out.push(this.tok("OP", c, this.line, this.col)); this.advance(); }
       else if ((c === "<" || c === ">") && src[this.i + 1] === c) {
         const line = this.line, col = this.col; this.advance(); this.advance(); out.push(this.tok("OP", c + c, line, col));
@@ -311,6 +312,17 @@ class Parser {
           return { type: "With", resource, name: wname, body: this.block(), line: wl };
         }
         case "hasilkan": { const yl = this.advance().line; return { type: "Yield", value: this.expression(), line: yl }; }
+        case "tetap": {
+          const line = this.advance().line;
+          const name = this.expectIdent("nama setelah 'tetap'");
+          this.expectOp("=", "'tetap' membutuhkan '=' dan nilai: tetap PI2 = 6.28");
+          return { type: "Const", name, value: this.expression(), line };
+        }
+        case "uji": {
+          const line = this.advance().line;
+          const title = this.expression();
+          return { type: "Test", title, body: this.block(), line };
+        }
         case "lewati": this.advance(); return { type: "Pass", line: tok.line };
         case "pastikan": {
           const line = this.advance().line;
@@ -472,8 +484,21 @@ class Parser {
     return { type: "Switch", subject, cases, def, line };
   }
   // ----- ekspresi -----
+  pipeExpr() {
+    let l = this.orExpr();
+    for (;;) {
+      let j = this.pos;
+      while (this.tokens[j].type === "NEWLINE") j++;
+      const t = this.tokens[j];
+      if (!(t.type === "OP" && t.value === "|>")) break;
+      this.pos = j + 1;
+      this.skipSep();
+      l = { type: "Pipe", left: l, right: this.orExpr(), line: t.line };
+    }
+    return l;
+  }
   expression() {
-    const left = this.orExpr();
+    const left = this.pipeExpr();
     if (!this.noTernary && this.isKw("jika")) {
       const line = this.advance().line;
       const saved = this.noTernary;
@@ -835,8 +860,16 @@ class Environment {
     for (let e = this; e; e = e.parent) for (const k of e.values.keys()) names.push(k);
     throw new PlexityError("variabel '" + n + "' belum dibuat." + didYou(n, names), line);
   }
-  set(n, v) {
-    for (let e = this; e; e = e.parent) if (e.values.has(n)) { e.values.set(n, v); return; }
+  defineConst(n, v, line) {
+    if (this.values.has(n)) throw new PlexityError(this.consts && this.consts.has(n) ? "'" + n + "' adalah tetap dan tidak bisa dibuat ulang." : "'" + n + "' sudah dipakai sebagai variabel di lingkup ini.", line);
+    this.values.set(n, v);
+    (this.consts = this.consts || new Set()).add(n);
+  }
+  set(n, v, line) {
+    for (let e = this; e; e = e.parent) if (e.values.has(n)) {
+      if (e.consts && e.consts.has(n)) throw new PlexityError("'" + n + "' adalah tetap (konstanta) dan tidak bisa diubah.", line);
+      e.values.set(n, v); return;
+    }
     this.values.set(n, v);
   }
 }
@@ -1399,6 +1432,7 @@ class Interpreter {
   async run(statements) {
     this.hoist(statements, this.globals);
     for (const s of statements) await this.execute(s, this.globals);
+    if (this.tests) this.io.print("Hasil uji: " + this.tests.ok + " lulus, " + this.tests.bad + " gagal.");
   }
   execute(s, env) { return this["ex_" + s.type](s, env); }
   async executeBlock(body, env) { for (const s of body) await this.execute(s, env); }
@@ -1424,7 +1458,32 @@ class Interpreter {
     this.io.print(parts.join(" "));
   }
   async ex_ExprStmt(s, env) { await this.evaluate(s.expr, env); }
-  async ex_Assign(s, env) { env.set(s.name, await this.evaluate(s.value, env)); }
+  async ex_Assign(s, env) { env.set(s.name, await this.evaluate(s.value, env), s.line); }
+  async ex_Const(s, env) { env.defineConst(s.name, await this.evaluate(s.value, env), s.line); }
+  async ev_Pipe(e, env) {
+    const r = e.right;
+    if (r.type === "Call") {
+      const callee = await this.evaluate(r.callee, env);
+      const { args, kw } = await this.evalArgs([e.left].concat(r.args), env);
+      return this.callValue(callee, args, e.line, kw);
+    }
+    const left = await this.evaluate(e.left, env);
+    return this.callValue(await this.evaluate(r, env), [left], e.line);
+  }
+  async ex_Test(s, env) {
+    const title = toText(await this.evaluate(s.title, env));
+    this.tests = this.tests || { ok: 0, bad: 0 };
+    try {
+      await this.executeBlock(s.body, new Environment(env));
+      this.tests.ok++; this.io.print("  [lulus] " + title);
+    } catch (e) {
+      let msg;
+      if (e instanceof PlexityError) msg = e.raw;
+      else if (e instanceof RangeError && /call stack/i.test(e.message)) msg = "rekursi terlalu dalam.";
+      else throw e;
+      this.tests.bad++; this.io.print("  [GAGAL] " + title + ": " + msg);
+    }
+  }
   async ex_SetIndex(s, env) {
     const target = await this.evaluate(s.target, env);
     const index = await this.evaluate(s.index, env);
@@ -1951,6 +2010,20 @@ class Interpreter {
         potong: (t, a) => { I.need("potong", a, 1, 2); const [s, e] = sliceArgs("potong", a); return t.slice(s, e); },
         petakan: async (t, a) => { I.need("petakan", a, 1); const out = []; for (const x of t.slice()) out.push(await I.callValue(a[0], [x], null)); return out; },
         saring: async (t, a) => { I.need("saring", a, 1); const out = []; for (const x of t.slice()) if (truthy(await I.callValue(a[0], [x], null))) out.push(x); return out; },
+        lipat: async (t, a) => {
+          I.need("lipat", a, 1, 2);
+          const items = t.slice(); let acc;
+          if (a.length === 2) acc = a[1];
+          else { if (!items.length) throw new PlexityError("'lipat' pada daftar kosong membutuhkan nilai awal."); acc = items.shift(); }
+          for (const x of items) acc = await I.callValue(a[0], [acc, x], null);
+          return acc;
+        },
+        temukan: async (t, a) => { I.need("temukan", a, 1); for (const x of t.slice()) if (truthy(await I.callValue(a[0], [x], null))) return x; return null; },
+        kelompok: (t, a) => {
+          I.need("kelompok", a, 1);
+          if (!Number.isInteger(a[0]) || a[0] < 1) throw new PlexityError("'kelompok' membutuhkan ukuran bilangan bulat positif.");
+          const out = []; for (let i = 0; i < t.length; i += a[0]) out.push(t.slice(i, i + a[0])); return out;
+        },
       },
       teks: {
         panjang: (t, a) => { I.need("panjang", a, 0); return cp(t).length; },

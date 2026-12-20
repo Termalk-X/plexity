@@ -1,5 +1,5 @@
 // Plexity service worker: cache halaman agar bisa dibuka offline.
-const CACHE = "plexity-v4.5";
+const CACHE = "plexity-v4.6";
 const PAGES = ["/", "/plexity-compiler/", "/plexity-belajar/", "/plexity-galeri/", "/plexity-tantangan/", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(PAGES.map((u) => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
