@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dokumentasi Plexity 4.6</title>
+<title>Dokumentasi Plexity 4.7</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
-<meta name="description" content="Dokumentasi bahasa pemrograman Plexity 4.6 (.pxy): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
+<meta name="description" content="Dokumentasi bahasa pemrograman Plexity 4.7 (.pxy): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
 <style>
 :root {
   --bg: #f8fafc; --panel: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
@@ -120,7 +120,7 @@ code { overflow-wrap: anywhere; }
 <body>
 <header class="topbar">
   <button class="icon-btn" id="menu-btn" aria-label="Menu">&#9776;</button>
-  <a class="brand" href="#pengantar"><span class="logo">P</span> Plexity <small>v4.6</small></a>
+  <a class="brand" href="#pengantar"><span class="logo">P</span> Plexity <small>v4.7</small></a>
   <span class="spacer"></span>
   <input class="search" id="search" type="search" placeholder="Cari kata kunci atau metode ( / )" aria-label="Cari">
   <a class="icon-btn cmp-btn" id="cmp-top" href="/plexity-compiler/" target="_blank" rel="noopener">&#9654; Compiler</a>
@@ -156,7 +156,9 @@ code { overflow-wrap: anywhere; }
 <a href="#fitur42">Fitur baru 4.2</a>
 <a href="#fitur43">Fitur baru 4.3</a>
 <a href="#fitur44">Fitur baru 4.4</a>
-<a href="#fitur45">Fitur baru 4.6</a>
+<a href="#fitur45">Fitur baru 4.5</a>
+<a href="#fitur46">Fitur baru 4.6</a>
+<a href="#fitur47">Fitur baru 4.7</a>
 <a href="#modul-bawaan">Modul bawaan</a>
 <h4>Referensi</h4>
 <a href="#kata-kunci">Kata kunci</a>
@@ -171,7 +173,7 @@ code { overflow-wrap: anywhere; }
 <main>
 <section id="pengantar">
   <div class="hero">
-    <h1>Dokumentasi Plexity 4.6</h1>
+    <h1>Dokumentasi Plexity 4.7</h1>
     <p class="lead">Bahasa pemrograman sederhana berbahasa Indonesia dengan file berekstensi <code>.pxy</code>. Tanpa indentasi wajib, tanpa titik dua, dan semua kata kuncinya mudah dibaca.</p>
     <div class="badges"><span class="badge">ekstensi .pxy</span><span class="badge">berbahasa Indonesia</span><span class="badge">plugin Acode</span><span class="badge">jalan di browser &amp; Node.js</span></div>
     <a class="hero-cta" href="/plexity-compiler/" target="_blank" rel="noopener">&#9654; Buka Compiler Online</a><a class="hero-cta alt" href="/plexity-belajar/" target="_blank" rel="noopener">Belajar interaktif</a><a class="hero-cta alt" href="/plexity-galeri/" target="_blank" rel="noopener">Galeri</a><a class="hero-cta alt" href="/plexity-tantangan/" target="_blank" rel="noopener">Tantangan harian</a>
@@ -1019,6 +1021,48 @@ kosong
 </div>
 </section>
 
+<section id="fitur47">
+  <h2>Fitur baru 4.7</h2>
+  <h3>Pesan pastikan yang menjelaskan nilai</h3>
+  <p>Jika <code>pastikan</code> berisi perbandingan (<code>adalah</code>, <code>bukan</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>) dan tidak diberi pesan sendiri, error-nya menampilkan kedua nilai yang dibandingkan. Sangat berguna di dalam blok <code>uji</code>.</p>
+  <div class="example">
+<div class="bar"><span class="grow">plexity</span></div>
+<pre><code class="pxy">uji &quot;penjumlahan&quot; { pastikan 2 + 2 adalah 5 }
+uji &quot;perbandingan&quot; {
+    x = 3
+    pastikan x &gt; 10
+}</code></pre>
+<pre class="out">  [GAGAL] penjumlahan: pastikan gagal: 4 adalah 5 tidak terpenuhi.
+  [GAGAL] perbandingan: pastikan gagal: 3 &gt; 10 tidak terpenuhi.
+Hasil uji: 0 lulus, 2 gagal.</pre>
+</div>
+  <h3>Metode daftar baru</h3>
+  <p><code>awal(n)</code> dan <code>akhir(n)</code> mengambil n item pertama atau terakhir. <code>frekuensi()</code> menghitung kemunculan tiap item menjadi kamus. <code>kelompok_oleh(fungsi)</code> mengelompokkan item menurut hasil fungsi.</p>
+  <div class="example">
+<div class="bar"><span class="grow">plexity</span></div>
+<pre><code class="pxy">tetap DATA = [3, 8, 15, 4, 12, 7]
+tulis DATA.awal(2), DATA.akhir(2)
+tulis [&quot;a&quot;, &quot;b&quot;, &quot;a&quot;, &quot;c&quot;, &quot;a&quot;].frekuensi()
+tulis DATA.kelompok_oleh(x =&gt; &quot;besar&quot; jika x &gt; 7 lain &quot;kecil&quot;)</code></pre>
+<pre class="out">[3, 8] [12, 7]
+{a: 3, b: 1, c: 1}
+{kecil: [3, 4, 7], besar: [8, 15, 12]}</pre>
+</div>
+  <h3>Metode kamus baru</h3>
+  <p><code>peta_nilai(fungsi)</code> mengubah setiap nilai (fungsi menerima nilai, lalu kunci). <code>saring(fungsi)</code> menyisakan pasangan yang cocok (fungsi menerima kunci, lalu nilai). <code>urutkan_kunci()</code> mengurutkan kamus menurut kunci.</p>
+  <div class="example">
+<div class="bar"><span class="grow">plexity</span></div>
+<pre><code class="pxy">harga = {&quot;apel&quot;: 3000, &quot;jeruk&quot;: 5000, &quot;pir&quot;: 8000}
+tulis harga.peta_nilai((v, k) =&gt; v * 2)
+tulis harga.saring((k, v) =&gt; v &gt;= 5000)
+tulis harga.urutkan_kunci().kunci()</code></pre>
+<pre class="out">{apel: 6000, jeruk: 10000, pir: 16000}
+{jeruk: 5000, pir: 8000}
+[apel, jeruk, pir]</pre>
+</div>
+</section>
+
+
 
 <section id="modul-bawaan">
   <h2>Modul bawaan</h2>
@@ -1171,16 +1215,22 @@ UGxleGl0eQ== Plexity</pre>
   <h3>Metode daftar</h3>
 <p>Dipanggil dengan titik, misalnya <code>angka.dorong(5)</code>. Metode bisa dirantai: <code>daftar.urutkan().gabung(", ")</code>.</p>
 <div class="tw"><table><thead><tr><th>Metode</th><th>Fungsi</th></tr></thead><tbody>
+<tr class="ref-row"><td><code>akhir(n)</code></td><td>n item terakhir.</td></tr>
+<tr class="ref-row"><td><code>awal(n)</code></td><td>n item pertama.</td></tr>
 <tr class="ref-row"><td><code>balik()</code></td><td>Membalik urutan daftar dan mengubah daftar aslinya.</td></tr>
 <tr class="ref-row"><td><code>berisi(x)</code></td><td>Benar jika x ada di dalam daftar.</td></tr>
 <tr class="ref-row"><td><code>buang(x)</code></td><td>Membuang kemunculan pertama nilai x.</td></tr>
 <tr class="ref-row"><td><code>dorong(x)</code></td><td>Menambah x di akhir daftar dan mengembalikan daftarnya (bisa dirantai).</td></tr>
+<tr class="ref-row"><td><code>frekuensi()</code></td><td>Kamus berisi jumlah kemunculan tiap item.</td></tr>
 <tr class="ref-row"><td><code>gabung(pemisah = &quot;&quot;)</code></td><td>Menggabungkan semua isi menjadi satu teks.</td></tr>
 <tr class="ref-row"><td><code>hapus(indeks = -1)</code></td><td>Menghapus dan mengembalikan item pada indeks (default item terakhir).</td></tr>
 <tr class="ref-row"><td><code>hitung(x)</code></td><td>Menghitung berapa kali x muncul.</td></tr>
 <tr class="ref-row"><td><code>indeks(x)</code></td><td>Posisi pertama x, atau -1 jika tidak ada.</td></tr>
 <tr class="ref-row"><td><code>jumlah()</code></td><td>Menjumlahkan semua angka di daftar.</td></tr>
+<tr class="ref-row"><td><code>kelompok(n)</code></td><td>Memecah daftar menjadi daftar-daftar kecil berukuran n.</td></tr>
+<tr class="ref-row"><td><code>kelompok_oleh(fungsi)</code></td><td>Kamus yang mengelompokkan item menurut hasil fungsi.</td></tr>
 <tr class="ref-row"><td><code>kosongkan()</code></td><td>Mengosongkan daftar.</td></tr>
+<tr class="ref-row"><td><code>lipat(fungsi, awal)</code></td><td>Menggabungkan semua item jadi satu nilai. Awal boleh dihilangkan.</td></tr>
 <tr class="ref-row"><td><code>maks()</code></td><td>Nilai terbesar.</td></tr>
 <tr class="ref-row"><td><code>min()</code></td><td>Nilai terkecil.</td></tr>
 <tr class="ref-row"><td><code>panjang()</code></td><td>Jumlah item.</td></tr>
@@ -1238,14 +1288,16 @@ UGxleGl0eQ== Plexity</pre>
 <tr class="ref-row"><td><code>ambil(kunci, default = kosong)</code></td><td>Nilai untuk kunci, atau default jika tidak ada.</td></tr>
 <tr class="ref-row"><td><code>gabung(kamus2)</code></td><td>Memasukkan semua isi kamus2 ke kamus ini.</td></tr>
 <tr class="ref-row"><td><code>hapus(kunci)</code></td><td>Menghapus kunci dan mengembalikan nilainya.</td></tr>
-<tr class="ref-row"><td><code>kelompok(n)</code></td><td>Memecah daftar menjadi daftar-daftar kecil berukuran n.</td></tr>
 <tr class="ref-row"><td><code>kosongkan()</code></td><td>Mengosongkan kamus.</td></tr>
 <tr class="ref-row"><td><code>kunci()</code></td><td>Daftar semua kunci.</td></tr>
 <tr class="ref-row"><td><code>nilai()</code></td><td>Daftar semua nilai.</td></tr>
 <tr class="ref-row"><td><code>panjang()</code></td><td>Jumlah pasangan.</td></tr>
 <tr class="ref-row"><td><code>pasangan()</code></td><td>Daftar pasangan [kunci, nilai].</td></tr>
+<tr class="ref-row"><td><code>peta_nilai(fungsi)</code></td><td>Kamus baru dengan setiap nilai diubah fungsi (menerima nilai, lalu kunci).</td></tr>
 <tr class="ref-row"><td><code>punya(kunci)</code></td><td>Benar jika kunci ada.</td></tr>
 <tr class="ref-row"><td><code>salin()</code></td><td>Salinan kamus.</td></tr>
+<tr class="ref-row"><td><code>saring(fungsi)</code></td><td>Kamus baru berisi pasangan yang lolos fungsi (menerima kunci, lalu nilai).</td></tr>
+<tr class="ref-row"><td><code>urutkan_kunci()</code></td><td>Kamus baru yang diurutkan menurut kunci.</td></tr>
 </tbody></table></div>
 <h3>Metode semua tipe</h3>
 <div class="tw"><table><thead><tr><th>Metode</th><th>Fungsi</th></tr></thead><tbody>
@@ -1291,7 +1343,6 @@ UGxleGl0eQ== Plexity</pre>
 <tr class="ref-row"><td><code>format(nilai, spesifikasi)</code></td><td>Memformat angka atau teks, misalnya <code>format(3.14159, ".2f")</code>.</td></tr>
 <tr class="ref-row"><td><code>kode_huruf(h)</code></td><td>Kode Unicode dari huruf pertama.</td></tr>
 <tr class="ref-row"><td><code>huruf_dari_kode(n)</code></td><td>Huruf dari kode Unicode.</td></tr>
-<tr class="ref-row"><td><code>lipat(fungsi, awal)</code></td><td>Menggabungkan semua item jadi satu nilai. Awal boleh dihilangkan.</td></tr>
 <tr class="ref-row"><td><code>bagi_sisa(a, b)</code></td><td>Mengembalikan [hasil bagi bulat, sisa].</td></tr>
 </tbody></table></div>
 </section>
@@ -1366,13 +1417,13 @@ Halo Alkha!</pre>
 </section>
 </main>
 
-<footer>Dokumentasi Plexity 4.6 &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter Plexity.</footer>
+<footer>Dokumentasi Plexity 4.7 &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter Plexity.</footer>
 
 <script>
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "4.6";
+const VERSION = "4.7";
 const MAX_DEPTH = 5000;
 const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'", "tetap": "Konstanta yang tidak bisa diubah: tetap PI2 = 6.28", "uji": "Blok uji otomatis: uji \"nama\" { pastikan 1 + 1 adalah 2 }"};
 const KEYWORDS = new Set(Object.keys(KEYWORD_DOCS));
@@ -2862,6 +2913,13 @@ class Interpreter {
   }
   async ex_Pass() {}
   async ex_Assert(s, env) {
+    const cd = s.cond;
+    if (!s.msg && cd.type === "Binary" && ["==", "!=", "<", ">", "<=", ">="].includes(cd.op)) {
+      const L = await this.evaluate(cd.left, env), R = await this.evaluate(cd.right, env);
+      const ok = truthy(await this.evaluate({ type: "Binary", op: cd.op, left: { type: "Const", value: L }, right: { type: "Const", value: R }, line: s.line }, env));
+      if (!ok) throw new PlexityError("pastikan gagal: " + (await this.show(L)) + " " + ({ "==": "adalah", "!=": "bukan" }[cd.op] || cd.op) + " " + (await this.show(R)) + " tidak terpenuhi.", s.line);
+      return;
+    }
     if (!truthy(await this.evaluate(s.cond, env)))
       throw new PlexityError(s.msg ? toText(await this.evaluate(s.msg, env)) : "pastikan gagal: syarat tidak terpenuhi.", s.line);
   }
@@ -3294,6 +3352,15 @@ class Interpreter {
           return acc;
         },
         temukan: async (t, a) => { I.need("temukan", a, 1); for (const x of t.slice()) if (truthy(await I.callValue(a[0], [x], null))) return x; return null; },
+        awal: (t, a) => { I.need("awal", a, 1); if (!Number.isInteger(a[0]) || a[0] < 0) throw new PlexityError("'awal' membutuhkan bilangan bulat tidak negatif."); return t.slice(0, a[0]); },
+        akhir: (t, a) => { I.need("akhir", a, 1); if (!Number.isInteger(a[0]) || a[0] < 0) throw new PlexityError("'akhir' membutuhkan bilangan bulat tidak negatif."); return a[0] === 0 ? [] : t.slice(-a[0]); },
+        frekuensi: (t, a) => { I.need("frekuensi", a, 0); const out = new Map(); for (const x of t) out.set(x, (out.get(x) || 0) + 1); return out; },
+        kelompok_oleh: async (t, a) => {
+          I.need("kelompok_oleh", a, 1);
+          const out = new Map();
+          for (const x of t.slice()) { const k = await I.callValue(a[0], [x], null); if (!out.has(k)) out.set(k, []); out.get(k).push(x); }
+          return out;
+        },
         kelompok: (t, a) => {
           I.need("kelompok", a, 1);
           if (!Number.isInteger(a[0]) || a[0] < 1) throw new PlexityError("'kelompok' membutuhkan ukuran bilangan bulat positif.");
@@ -3386,6 +3453,9 @@ class Interpreter {
         },
         pasangan: (t, a) => { I.need("pasangan", a, 0); return Array.from(t, ([k, v]) => [k, v]); },
         kosongkan: (t, a) => { I.need("kosongkan", a, 0); t.clear(); return t; },
+        peta_nilai: async (t, a) => { I.need("peta_nilai", a, 1); const out = new Map(); for (const [k, v] of Array.from(t)) out.set(k, await I.callValue(a[0], [v, k], null)); return out; },
+        saring: async (t, a) => { I.need("saring", a, 1); const out = new Map(); for (const [k, v] of Array.from(t)) if (truthy(await I.callValue(a[0], [k, v], null))) out.set(k, v); return out; },
+        urutkan_kunci: (t, a) => { I.need("urutkan_kunci", a, 0); return new Map(Array.from(t).sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0))); },
       },
     };
   }
