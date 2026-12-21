@@ -101,7 +101,7 @@ pre.code{margin:0;padding:12px 14px;background:#0b1324;color:#e2e8f0;border-radi
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "7.5 VR4C4";
+const VERSION = "8 FG5";
 const MAX_DEPTH = 5000;
 const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'", "tetap": "Konstanta yang tidak bisa diubah: tetap PI2 = 6.28", "uji": "Blok uji otomatis: uji \"nama\" { pastikan 1 + 1 adalah 2 }"};
 const SOFT_DOCS = {"akhir": "Penutup blok tanpa kurung kurawal: jika x > 5 ... akhir", "hapuskan": "Hapus (del): hapuskan x, hapuskan daftar[0], hapuskan kamus[\"a\"]", "umum": "Variabel global (global): umum total, di dalam fungsi", "luar": "Variabel fungsi pembungkus (nonlocal): luar hitung", "dari": "Ambil sebagian berkas (from): dari \"alat.pxy\" ambil sapa, pamit", "lambda": "Fungsi kecil gaya Python: lambda x, y => x + y", "ataujika": "Sama dengan 'lain jika' (elif): ataujika kondisi { }", "sukses": "Blok try-else: jalan jika 'coba' tidak error: sukses { }", "hasilkan_dari": "Hasilkan semua isi (yield from): hasilkan_dari daftar", "cetak": "Fungsi cetak (print): cetak(\"halo\", 5)", "adalah bukan": "Bukan sama dengan (is not): x adalah bukan kosong"};
@@ -1690,6 +1690,105 @@ class Interpreter {
       angka: (a) => { needN("angka", a, 1, 2); const x = N2("angka", a[0]), d = a.length > 1 ? Z2("angka", a[1]) : 0; if (d < 0 || d > 10) throw new PlexityError("'angka' menerima desimal 0 sampai 10."); return idNum75(x, d); },
       persen: (a) => { needN("persen", a, 1, 2); const x = N2("persen", a[0]), d = a.length > 1 ? Z2("persen", a[1]) : 0; if (d < 0 || d > 10) throw new PlexityError("'persen' menerima desimal 0 sampai 10."); return idNum75(x * 100, d) + "%"; },
       urutan: (a) => { needN("urutan", a, 1); const n = Z2("urutan", a[0]); if (n < 1) throw new PlexityError("'urutan' membutuhkan bilangan bulat positif."); return "ke-" + n; },
+    });
+    const sukuKata76 = (w) => {
+      const ch = Array.from(w), lc = ch.map((c) => c.toLowerCase()), U = [];
+      let i = 0;
+      while (i < ch.length) {
+        const c = lc[i], two = c + (lc[i + 1] || "");
+        if ("aiueo".includes(c)) {
+          if (i + 2 === ch.length && (two === "ai" || two === "au" || two === "oi")) { U.push({ v: true, s: ch[i] + ch[i + 1] }); i += 2; continue; }
+          U.push({ v: true, s: ch[i] }); i++; continue;
+        }
+        if (two === "ng" || two === "ny" || two === "sy" || two === "kh") { U.push({ v: false, s: ch[i] + ch[i + 1] }); i += 2; continue; }
+        U.push({ v: false, s: ch[i] }); i++;
+      }
+      const vi = []; U.forEach((u, k) => { if (u.v) vi.push(k); });
+      if (vi.length < 2) return [w];
+      const cuts = [];
+      for (let k = 0; k + 1 < vi.length; k++) { const m = vi[k + 1] - vi[k] - 1; cuts.push(m <= 1 ? vi[k] : vi[k] + 1); }
+      const out = []; let from = 0;
+      for (const c of cuts) { out.push(U.slice(from, c + 1).map((u) => u.s).join("")); from = c + 1; }
+      out.push(U.slice(from).map((u) => u.s).join(""));
+      return out;
+    };
+    const SKIP76 = new Set(["dan", "yang", "di", "ke", "dari", "untuk", "atau", "pada", "dengan"]);
+    const PART76 = new Set(["bin", "binti", "van", "von", "de", "der", "al"]);
+    mod("ejaan", {
+      suku_kata: (a) => { needN("suku_kata", a, 1); const w = S2("suku_kata", a[0]); if (!/^\p{L}+$/u.test(w)) throw new PlexityError("'suku_kata' membutuhkan satu kata yang hanya berisi huruf."); return sukuKata76(w); },
+      jumlah_suku: (a) => { needN("jumlah_suku", a, 1); const w = S2("jumlah_suku", a[0]); if (!/^\p{L}+$/u.test(w)) throw new PlexityError("'jumlah_suku' membutuhkan satu kata yang hanya berisi huruf."); return sukuKata76(w).length; },
+      singkatan: (a) => { needN("singkatan", a, 1); return S2("singkatan", a[0]).split(/[\s-]+/).filter((w) => w && !SKIP76.has(w.toLowerCase())).map((w) => Array.from(w)[0].toUpperCase()).join(""); },
+      inisial: (a) => { needN("inisial", a, 1); return S2("inisial", a[0]).split(/\s+/).filter(Boolean).map((w) => Array.from(w)[0].toUpperCase()).join(""); },
+      nama_kapital: (a) => { needN("nama_kapital", a, 1); return S2("nama_kapital", a[0]).trim().split(/\s+/).filter(Boolean).map((w, i) => { const l = w.toLowerCase(); if (i > 0 && PART76.has(l)) return l; const c = Array.from(l); return c[0].toUpperCase() + c.slice(1).join(""); }).join(" "); },
+    });
+    const GRD76 = { A: 4, B: 3, C: 2, D: 1, E: 0 };
+    mod("rapor", {
+      huruf: (a) => { needN("huruf", a, 1); const n = N2("huruf", a[0]); if (n < 0 || n > 100) throw new PlexityError("'huruf' menerima nilai 0 sampai 100."); return n >= 85 ? "A" : n >= 70 ? "B" : n >= 55 ? "C" : n >= 40 ? "D" : "E"; },
+      bobot: (a) => { needN("bobot", a, 1); const h = S2("bobot", a[0]).toUpperCase(); if (!(h in GRD76)) throw new PlexityError("'bobot' menerima huruf A, B, C, D, atau E."); return GRD76[h]; },
+      ip: (a) => { needN("ip", a, 1); const v = a[0]; if (!Array.isArray(v) || !v.length) throw new PlexityError("'ip' membutuhkan daftar pasangan [huruf, sks] yang tidak kosong."); let tot = 0, sks = 0; for (const p of v) { if (!Array.isArray(p) || p.length !== 2) throw new PlexityError("'ip' membutuhkan pasangan [huruf, sks]."); const h = S2("ip", p[0]).toUpperCase(), s = N2("ip", p[1]); if (!(h in GRD76) || s <= 0) throw new PlexityError("'ip' membutuhkan huruf A sampai E dan sks lebih dari 0."); tot += GRD76[h] * s; sks += s; } return Math.round(tot / sks * 100) / 100; },
+      peringkat: (a) => { needN("peringkat", a, 1); const v = a[0]; if (!Array.isArray(v)) throw new PlexityError("'peringkat' membutuhkan daftar angka."); const n = v.map((x) => N2("peringkat", x)); return n.map((x) => 1 + n.filter((y) => y > x).length); },
+      lulus: (a) => { needN("lulus", a, 1, 2); return N2("lulus", a[0]) >= (a.length > 1 ? N2("lulus", a[1]) : 60); },
+    });
+    const ZOD77 = [["Akuarius", 1, 20], ["Pisces", 2, 19], ["Aries", 3, 21], ["Taurus", 4, 20], ["Gemini", 5, 21], ["Kanker", 6, 21], ["Leo", 7, 23], ["Virgo", 8, 23], ["Libra", 9, 23], ["Skorpio", 10, 23], ["Sagitarius", 11, 22], ["Kaprikornus", 12, 22]];
+    const SHIO77 = ["Tikus", "Kerbau", "Macan", "Kelinci", "Naga", "Ular", "Kuda", "Kambing", "Monyet", "Ayam", "Anjing", "Babi"];
+    const PSR77 = ["Legi", "Pahing", "Pon", "Wage", "Kliwon"];
+    const dayNo77 = (p) => Math.round(Date.UTC(p.y, p.mo - 1, p.d) / 86400000);
+    const REF77 = Math.round(Date.UTC(1945, 7, 17) / 86400000);
+    const pasaran77 = (p) => PSR77[(((dayNo77(p) - REF77) % 5) + 5) % 5];
+    const todayTgl77 = () => { const n = new Date(); return { y: n.getUTCFullYear(), mo: n.getUTCMonth() + 1, d: n.getUTCDate() }; };
+    const usia77 = (nm, a) => { needN(nm, a, 1, 2); const l = parseTgl75(nm, S2(nm, a[0])), r = a.length > 1 ? parseTgl75(nm, S2(nm, a[1])) : todayTgl77(); if (dayNo77(r) < dayNo77(l)) throw new PlexityError("'" + nm + "' membutuhkan tanggal acuan setelah tanggal lahir."); let th = r.y - l.y, bl = r.mo - l.mo, hr = r.d - l.d; if (hr < 0) { bl--; hr += new Date(Date.UTC(r.y, r.mo - 1, 0)).getUTCDate(); } if (bl < 0) { th--; bl += 12; } return [th, bl, hr]; };
+    mod("penanggalan", {
+      zodiak: (a) => { needN("zodiak", a, 1); const p = parseTgl75("zodiak", S2("zodiak", a[0])); let r = "Kaprikornus"; for (const [n, m, d] of ZOD77) if (p.mo > m || (p.mo === m && p.d >= d)) r = n; return r; },
+      shio: (a) => { needN("shio", a, 1); const y = Z2("shio", a[0]); if (y < 1) throw new PlexityError("'shio' membutuhkan tahun positif."); return SHIO77[(((y - 4) % 12) + 12) % 12]; },
+      pasaran: (a) => { needN("pasaran", a, 1); return pasaran77(parseTgl75("pasaran", S2("pasaran", a[0]))); },
+      weton: (a) => { needN("weton", a, 1); const p = parseTgl75("weton", S2("weton", a[0])); return HRI75[p.w] + " " + pasaran77(p); },
+      usia: (a) => usia77("usia", a)[0],
+      usia_lengkap: (a) => { const [t, b, h] = usia77("usia_lengkap", a); return t + " tahun " + b + " bulan " + h + " hari"; },
+    });
+    const rp77 = (x) => idNum75(x, 0);
+    const itemsOf77 = (nm, v) => { if (!Array.isArray(v) || !v.length) throw new PlexityError("'" + nm + "' membutuhkan daftar [nama, harga, jumlah] yang tidak kosong."); return v.map((p) => { if (!Array.isArray(p) || p.length < 2 || p.length > 3) throw new PlexityError("'" + nm + "' membutuhkan item [nama, harga, jumlah]."); const q = p.length === 3 ? N2(nm, p[2]) : 1, h = N2(nm, p[1]); if (h < 0 || q <= 0) throw new PlexityError("'" + nm + "' membutuhkan harga tidak negatif dan jumlah lebih dari 0."); return { n: toText(p[0]), h, q }; }); };
+    const pctOf77 = (nm, v) => { const x = N2(nm, v); if (x < 0 || x > 100) throw new PlexityError("'" + nm + "' menerima persen 0 sampai 100."); return x; };
+    mod("kasir", {
+      subtotal: (a) => { needN("subtotal", a, 1); return Math.round(itemsOf77("subtotal", a[0]).reduce((s, i) => s + i.h * i.q, 0)); },
+      struk: (a) => {
+        needN("struk", a, 1, 3); const it = itemsOf77("struk", a[0]), dp = a.length > 2 ? pctOf77("struk", a[2]) : 0, pp = a.length > 1 ? pctOf77("struk", a[1]) : 0, W = 36;
+        const sub = Math.round(it.reduce((s, i) => s + i.h * i.q, 0)), disc = Math.round(sub * dp / 100), after = sub - disc, ppn = Math.round(after * pp / 100), tot = after + ppn;
+        const row = (l, r) => { const sp = W - Array.from(l).length - r.length; return l + " ".repeat(Math.max(1, sp)) + r; };
+        const L = it.map((i) => row(i.n + " " + i.q + " x " + rp77(i.h), rp77(Math.round(i.h * i.q))));
+        L.push("-".repeat(W), row("Subtotal", rp77(sub)));
+        if (dp) L.push(row("Diskon " + dp + "%", "-" + rp77(disc)));
+        if (pp) L.push(row("PPN " + pp + "%", rp77(ppn)));
+        L.push(row("TOTAL", "Rp " + rp77(tot)));
+        return L.join("\n");
+      },
+      bagi_tagihan: (a) => { needN("bagi_tagihan", a, 2); const t = Z2("bagi_tagihan", a[0]), n = Z2("bagi_tagihan", a[1]); if (t < 0 || n < 1 || n > 1000) throw new PlexityError("'bagi_tagihan' membutuhkan total tidak negatif dan 1 sampai 1000 orang."); const base = Math.floor(t / n), r = t - base * n; return Array.from({ length: n }, (_, i) => base + (i < r ? 1 : 0)); },
+    });
+    const NOTE78 = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"], NSEMI78 = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+    const midi78 = (nm, t) => { const m = /^([A-Ga-g])([#b]?)(-?\d+)$/.exec(t.trim()); if (!m) throw new PlexityError("'" + nm + "' membutuhkan nada seperti C4, F#3, atau Bb5."); const o = parseInt(m[3], 10); if (o < -1 || o > 9) throw new PlexityError("'" + nm + "' menerima oktaf -1 sampai 9."); return 12 * (o + 1) + NSEMI78[m[1].toUpperCase()] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0); };
+    const nada78 = (nm, n) => { if (!Number.isInteger(n) || n < 0 || n > 127) throw new PlexityError("'" + nm + "' menerima nomor MIDI 0 sampai 127."); return NOTE78[n % 12] + (Math.floor(n / 12) - 1); };
+    const TANGGA78 = { mayor: [0, 2, 4, 5, 7, 9, 11, 12], minor: [0, 2, 3, 5, 7, 8, 10, 12], pentatonik: [0, 2, 4, 7, 9, 12] };
+    const AKOR78 = { mayor: [0, 4, 7], minor: [0, 3, 7] };
+    mod("musik", {
+      nomor_midi: (a) => { needN("nomor_midi", a, 1); return midi78("nomor_midi", S2("nomor_midi", a[0])); },
+      nama_nada: (a) => { needN("nama_nada", a, 1); return nada78("nama_nada", Z2("nama_nada", a[0])); },
+      frekuensi: (a) => { needN("frekuensi", a, 1); return Math.round(440 * Math.pow(2, (midi78("frekuensi", S2("frekuensi", a[0])) - 69) / 12) * 100) / 100; },
+      tangga: (a) => { needN("tangga", a, 1, 2); const j = a.length > 1 ? S2("tangga", a[1]).toLowerCase() : "mayor", p = TANGGA78[j]; if (!p) throw new PlexityError("'tangga' mengenal jenis: mayor, minor, pentatonik."); const b = midi78("tangga", S2("tangga", a[0])); return p.map((s) => nada78("tangga", b + s)); },
+      akor: (a) => { needN("akor", a, 1, 2); const j = a.length > 1 ? S2("akor", a[1]).toLowerCase() : "mayor", p = AKOR78[j]; if (!p) throw new PlexityError("'akor' mengenal jenis: mayor, minor."); const b = midi78("akor", S2("akor", a[0])); return p.map((s) => nada78("akor", b + s)); },
+      transpos: (a) => { needN("transpos", a, 2); const v = a[0], n = Z2("transpos", a[1]); if (!Array.isArray(v)) throw new PlexityError("'transpos' membutuhkan daftar nada."); return v.map((t) => nada78("transpos", midi78("transpos", S2("transpos", t)) + n)); },
+      interval: (a) => { needN("interval", a, 2); return midi78("interval", S2("interval", a[1])) - midi78("interval", S2("interval", a[0])); },
+    });
+    const VOL78 = { ml: 1, liter: 1000, sdt: 5, sdm: 15, cangkir: 240 }, BRT78 = { gram: 1, kg: 1000, ons: 100 };
+    const famOf78 = (nm, u) => { const k = u.toLowerCase(); if (k in VOL78) return ["volume", VOL78[k]]; if (k in BRT78) return ["berat", BRT78[k]]; throw new PlexityError("'" + nm + "' mengenal satuan: ml, liter, sdt, sdm, cangkir, gram, kg, ons."); };
+    mod("masak", {
+      konversi: (a) => { needN("konversi", a, 3); const x = N2("konversi", a[0]), p = famOf78("konversi", S2("konversi", a[1])), q = famOf78("konversi", S2("konversi", a[2])); if (p[0] !== q[0]) throw new PlexityError("'konversi' tidak bisa mengubah " + p[0] + " ke " + q[0] + "."); return Math.round(x * p[1] / q[1] * 1e6) / 1e6; },
+      skala: (a) => { needN("skala", a, 3); const m = a[0], l = N2("skala", a[1]), b = N2("skala", a[2]); if (!(m instanceof Map)) throw new PlexityError("'skala' membutuhkan kamus bahan {nama: jumlah}."); if (l <= 0 || b <= 0) throw new PlexityError("'skala' membutuhkan porsi lebih dari 0."); const r = new Map(); for (const [k, v] of m) r.set(k, Math.round(N2("skala", v) * b / l * 100) / 100); return r; },
+      satuan: (a) => { needN("satuan", a, 0); return Object.keys(VOL78).concat(Object.keys(BRT78)); },
+    });
+    mod("jelajah", {
+      modul: (a) => { needN("modul", a, 0); const r = []; for (const [k, v] of G.values) if (typeof v === "function" && v.$ns) r.push(k); return r.sort(); },
+      isi: (a) => { needN("isi", a, 1); const n = S2("isi", a[0]), v = G.values.get(n); if (!v || typeof v !== "function" || !v.$ns) throw new PlexityError("'isi' tidak mengenal modul '" + n + "'. Lihat daftar dengan jelajah.modul()."); return Object.keys(v.$ns); },
+      cari: (a) => { needN("cari", a, 1); const q = S2("cari", a[0]).toLowerCase().trim(); if (!q) return []; const r = []; for (const [k, v] of G.values) if (typeof v === "function" && v.$ns) for (const f of Object.keys(v.$ns)) if (f.toLowerCase().includes(q)) r.push(k + "." + f); return r.sort(); },
+      metode: (a) => { needN("metode", a, 1); const k = S2("metode", a[0]).toLowerCase(), m = I.methods[k]; if (!m) throw new PlexityError("'metode' mengenal tipe: " + Object.keys(I.methods).join(", ") + "."); return Object.keys(m).sort(); },
     });
     mod("naskah", {
       kalimat: (a) => { needN("kalimat", a, 1); return S2("kalimat", a[0]).split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean); },
@@ -4299,21 +4398,172 @@ function check(source) {
   catch (e) { if (e instanceof PlexityError) return e.message; throw e; }
 }
 
+/* ---------- 8 FG5: bantuan otomatis saat terjadi kesalahan ---------- */
+const ALIEN8 = { print: "tulis", println: "tulis", echo: "tulis", log: "tulis", len: "panjang", length: "panjang", size: "panjang", count: "hitung", range: "rentang", str: "teks", string: "teks", int: "angka", float: "angka", number: "angka", parseInt: "angka", True: "benar", False: "salah", true: "benar", false: "salah", None: "kosong", null: "kosong", nil: "kosong", undefined: "kosong", def: "fungsi", function: "fungsi", func: "fungsi", fn: "fungsi", if: "jika", else: "lain", elif: "lain jika", for: "untuk", foreach: "untuk", while: "selama", repeat: "ulang", return: "kembali", import: "ambil", require: "ambil", class: "kelas", break: "putus", continue: "lanjut", try: "coba", catch: "tangkap", except: "tangkap", finally: "akhirnya", throw: "lempar", raise: "lempar", and: "dan", or: "atau", not: "tidak", in: "dalam", input: "masukan", prompt: "masukan", append: "dorong", push: "dorong", sorted: "urutkan", sort: "urutkan", reverse: "balik", upper: "besar", lower: "kecil", max: "maks", sum: "jumlah", abs: "mutlak", sqrt: "akar", pow: "pangkat", round: "bulat", floor: "lantai", ceil: "langit" };
+function lev8(a, b) {
+  if (a === b) return 0;
+  const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let p = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; }
+  return p[n];
+}
+function closest8(word, cands, n) {
+  const w = word.toLowerCase(), lim = w.length <= 4 ? 1 : w.length <= 7 ? 2 : 3, seen = new Set(), sc = [];
+  for (const c of cands) { if (seen.has(c) || c === word) continue; seen.add(c); const l = c.toLowerCase(), d = lev8(w, l); if (d <= lim || (w.length >= 3 && (l.startsWith(w) || w.startsWith(l)) && Math.abs(l.length - w.length) <= 3)) sc.push([c, d]); }
+  sc.sort((x, y) => x[1] - y[1] || x[0].length - y[0].length);
+  return sc.slice(0, n || 3).map((x) => x[0]);
+}
+function stripCode8(s) { return s.replace(/"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?/g, '""').replace(/#.*$/, ""); }
+function buildHelp(source, msg, interp) {
+  const H = [], lm = /^Baris (\d+): /.exec(msg), ln = lm ? +lm[1] : 0, body = lm ? msg.slice(lm[0].length) : msg;
+  const lines = source.split("\n"), line = ln ? (lines[ln - 1] || "") : "", code = stripCode8(line), tr = code.trim();
+  const kw = Object.keys(KEYWORD_DOCS).concat(Object.keys(SOFT_DOCS).filter((k) => !k.includes(" ")));
+  const mods = {}, globalsN = [];
+  for (const [k, v] of interp.globals.values) { if (typeof v === "function") { globalsN.push(k); if (v.$ns) mods[k] = Object.keys(v.$ns); } }
+  const idRe = /[A-Za-z_\u00C0-\u024F][\w\u00C0-\u024F]*/g, defs = new Map();
+  stripCode8(source).split("\n").forEach((l, i) => {
+    let m;
+    if ((m = /^\s*([A-Za-z_\u00C0-\u024F][\w\u00C0-\u024F]*)\s*(?:[-+*\/%]?=)(?!=)/.exec(l))) if (!defs.has(m[1])) defs.set(m[1], i + 1);
+    if ((m = /^\s*(?:statis\s+|serentak\s+)?(?:fungsi|kelas)\s+([A-Za-z_\u00C0-\u024F][\w\u00C0-\u024F]*)/.exec(l))) if (!defs.has(m[1])) defs.set(m[1], i + 1);
+    if ((m = /^\s*untuk\s+([^\n]*?)\s+dalam\b/.exec(l))) (m[1].match(idRe) || []).forEach((x) => { if (!defs.has(x)) defs.set(x, i + 1); });
+    if ((m = /\((.*?)\)/.exec(l)) && /^\s*(?:statis\s+|serentak\s+)?fungsi\b/.test(l)) (m[1].match(idRe) || []).forEach((x) => { if (!defs.has(x)) defs.set(x, i + 1); });
+  });
+  const kinds = Object.keys(interp.methods).filter((k) => k !== "any");
+  const methodKinds = (nm) => kinds.concat(["any"]).filter((k) => interp.methods[k] && has(interp.methods[k], nm));
+  let m;
+  if ((m = /^variabel '([^']+)' belum dibuat/.exec(body))) {
+    const x = m[1], first = tr.startsWith(x), esc = x.replace(/[^\w\u00C0-\u024F]/g, ""), isCall = new RegExp("(^|[^\\w.])" + esc + "\\s*\\(").test(code);
+    let primary = false;
+    if (/^\s*ambil\b/.test(code)) {
+      H.push("Modul bawaan langsung dipakai tanpa 'ambil'. Lihat daftar dengan jelajah.modul()." + (closest8(x, Object.keys(mods), 2).length ? " Mirip: " + closest8(x, Object.keys(mods), 2).join(", ") + "." : ""));
+    } else {
+      if (has(ALIEN8, x)) { primary = true; H.push("Di PleXity, '" + x + "' ditulis '" + ALIEN8[x] + "'." + (ALIEN8[x] === "tulis" ? " Contoh: tulis \"Halo\"" : (ALIEN8[x] === "angka" || ALIEN8[x] === "teks" ? " Contoh: " + ALIEN8[x] + "(nilai)" : ""))); }
+      if (first && !has(ALIEN8, x)) { const k = closest8(x, kw.filter((q) => q !== "akhir"), 2); if (k.length) { primary = true; H.push("Mungkin maksudmu kata kunci '" + k[0] + "'. Periksa ejaan di awal baris " + ln + "."); } }
+      const dn = closest8(x, Array.from(defs.keys()), 3);
+      if (dn.length) { primary = true; H.push("Nama mirip yang sudah kamu buat: " + dn.map((d) => "'" + d + "' (baris " + defs.get(d) + ")").join(", ") + ". Huruf besar dan kecil dibedakan."); }
+      if (defs.has(x) && defs.get(x) > ln) { primary = true; H.push("'" + x + "' baru dibuat di baris " + defs.get(x) + ", setelah dipakai di baris " + ln + ". Pindahkan pembuatannya ke atas."); }
+      const inMods = Object.keys(mods).filter((k) => mods[k].includes(x));
+      if (inMods.length) H.push((isCall ? "'" + x + "' adalah fungsi di modul: " : "Kalau maksudmu fungsi modul, '" + x + "' ada di: ") + inMods.slice(0, 4).map((k) => k + "." + x).join(", ") + ". Tulis lengkap dengan nama modulnya.");
+      const mk = methodKinds(x);
+      if (mk.length) { if (isCall) primary = true; H.push("'" + x + "' adalah metode untuk tipe " + mk.join(", ") + ". Pakai bentuk titik, misalnya nilai." + x + "()."); }
+      if (!primary) {
+        const g = closest8(x, globalsN.filter((q) => q !== "bantuan"), 2);
+        if (g.length) H.push("Mungkin maksudmu '" + g[0] + "'.");
+        else if (isCall) H.push("Fungsi '" + x + "' belum dibuat. Buat dulu, misalnya: fungsi " + x + "(a)  lalu isi blok di bawahnya.");
+        else H.push("Buat dulu sebelum dipakai: " + x + " = nilai. Periksa juga ejaannya, karena huruf besar dan kecil dibedakan.");
+      }
+    }
+  } else if ((m = /^tipe (\S+) tidak punya metode '([^']+)'/.exec(body))) {
+    const k = m[1], nm = m[2], own = interp.methods[k] ? Object.keys(interp.methods[k]).concat(Object.keys(interp.methods.any)) : [];
+    const c = closest8(nm, own, 3), mk = methodKinds(nm).filter((q) => q !== k);
+    if (has(ALIEN8, nm)) H.push("Di PleXity, '" + nm + "' ditulis '" + ALIEN8[nm] + "'.");
+    if (c.length) H.push("Metode mirip untuk tipe " + k + ": " + c.join(", ") + ".");
+    if (mk.length) H.push("'" + nm + "' ada untuk tipe " + mk.join(", ") + ", bukan " + k + ". Periksa tipe nilainya dengan tipe(nilai).");
+    if (k === "kamus") H.push("Kalau ini objek dari kelas, pastikan metode '" + nm + "' ada di definisi kelasnya.");
+    H.push("Semua metode tipe " + k + ": jelajah.metode(\"" + k + "\")");
+  } else if ((m = /^modul tidak punya '([^']+)'/.exec(body))) {
+    const f = m[1], mm = new RegExp("([A-Za-z_\\u00C0-\\u024F][\\w\\u00C0-\\u024F]*)\\s*\\.\\s*" + f.replace(/[^\w]/g, "") + "\\b").exec(code), mod = mm && mods[mm[1]] ? mm[1] : null;
+    if (mod) { const c = closest8(f, mods[mod], 3); if (c.length) H.push("Fungsi mirip di modul " + mod + ": " + c.join(", ") + "."); H.push("Isi modul " + mod + ": jelajah.isi(\"" + mod + "\")"); }
+    const inMods = Object.keys(mods).filter((k) => k !== mod && mods[k].includes(f));
+    if (inMods.length) H.push("Fungsi '" + f + "' ada di modul: " + inMods.slice(0, 4).join(", ") + ".");
+    if (!mod) H.push("Cari fungsi dengan jelajah.cari(\"" + f + "\")");
+  } else if ((m = /^(?:fungsi )?'([^']+)' membutuhkan (.+?) argumen, diberikan (\d+)/.exec(body))) {
+    const f = m[1], def = new RegExp("^\\s*(?:statis\\s+|serentak\\s+)?fungsi\\s+" + f.replace(/[^\w]/g, "") + "\\s*\\(([^)]*)\\)", "m").exec(source);
+    if (def) { const dl = source.slice(0, def.index).split("\n").length + (/^\s*\n/.test(def[0]) ? 0 : 0); H.push("Definisi ada di baris " + dl + ": fungsi " + f + "(" + def[1].trim() + "). Beri jumlah argumen yang sama dengan parameternya."); }
+    else H.push("Fungsi '" + f + "' menerima " + m[2] + " argumen, kamu memberi " + m[3] + ". Lihat contoh pemakaiannya di dokumentasi atau jelajah.cari(\"" + f + "\").");
+  } else if (/^teks tidak ditutup/.test(body)) {
+    H.push("Tambahkan tanda kutip penutup di akhir teks pada baris " + ln + ". Teks dibuka dan ditutup dengan kutip yang sama.");
+    H.push("Untuk kutip di dalam teks, bungkus dengan jenis kutip lain: 'dia bilang \"hai\"'.");
+  } else if (/^blok belum ditutup dengan '\}'/.test(body)) {
+    { const st = []; stripCode8(source).split("\n").forEach((l, i) => { for (const ch of l) { if (ch === "{") st.push(i + 1); else if (ch === "}") st.pop(); } }); if (st.length) H.push("Kurung '{' yang belum ditutup ada di baris " + st[st.length - 1] + ": tambahkan '}' di akhir blok itu."); else H.push("Setiap '{' butuh '}' pasangannya."); }
+    H.push("Atau tanpa kurung: beri isi blok indentasi lebih dalam dari baris pembukanya.");
+  } else if (/^blok belum ditutup: menjoroklah/.test(body)) {
+    H.push("Isi blok harus lebih menjorok (misalnya 4 spasi) dari baris pembukanya. Contoh:\n      jika x > 5\n          tulis \"besar\"");
+    H.push("Satu baris juga boleh, tapi harus lengkap: jika x > 5 tulis \"besar\"");
+  } else if ((m = /^(tanda '\)'|daftar|kamus|himpunan|tanda '\]') belum ditutup/.exec(body)) || /belum ditutup dengan/.test(body)) {
+    const c = (ch) => (code.split(ch).length - 1), p = [["(", ")"], ["[", "]"], ["{", "}"]].filter(([a, b]) => c(a) !== c(b));
+    if (ln) H.push(p.length ? "Pasangan kurung di baris " + ln + " tidak seimbang: " + p.map(([a, b]) => c(a) + " '" + a + "' dan " + c(b) + " '" + b + "'").join("; ") + "." : "Periksa pasangan kurung pada baris " + ln + " dan baris sesudahnya.");
+    H.push("Setiap kurung buka harus ditutup dengan jenis yang sama, dan urutannya tidak boleh bersilang.");
+  } else if ((m = /^ekspresi tidak valid pada '=?'?/.exec(body)) && /pada '='/.test(body)) {
+    if (/^(jika|selama|lain jika|ataujika|pastikan|sampai)\b/.test(tr)) H.push("Dalam kondisi, bandingkan dengan '==' (atau 'sama dengan'): satu '=' dipakai untuk mengisi variabel. Contoh: jika x == 5");
+    else H.push("Tanda '=' mengisi variabel di awal baris (nama = nilai). Untuk membandingkan pakai '=='.");
+  } else if (/pada 'akhir file'/.test(body)) {
+    H.push("Ekspresi belum selesai: setelah operator atau kata terakhir harus ada nilai." + (ln ? " Periksa baris " + ln + "." : ""));
+  } else if ((m = /^ekspresi tidak valid pada '([^']*)'/.exec(body))) {
+    H.push("Periksa sekitar '" + m[1] + "' pada baris " + ln + ": dua operator berurutan atau karakter yang tidak dikenal akan menyebabkan galat ini.");
+    if (/^[@$?`\\]$/.test(m[1])) H.push("Karakter '" + m[1] + "' hanya boleh muncul di dalam teks.");
+  } else if (/^tidak bisa membagi dengan nol/.test(body)) {
+    H.push("Cek pembagi sebelum membagi. Contoh: jika b != 0 tulis a / b lain tulis \"b tidak boleh nol\"");
+  } else if ((m = /^indeks (-?\d+) di luar batas \(panjang (\d+)\)/.exec(body))) {
+    const L = +m[2];
+    H.push(L ? "Indeks dimulai dari 0, jadi item terakhir ada di indeks " + (L - 1) + " (atau -1)." : "Daftar ini kosong, jadi tidak ada indeks yang valid.");
+    H.push("Cek panjang dulu: jika " + m[1] + " < daftar.panjang()");
+  } else if (/^'\+' hanya untuk/.test(body)) {
+    H.push("Untuk menggabung teks dengan angka, pakai interpolasi: \"Umur {umur}\" atau ubah dulu: umur.teks()");
+  } else if ((m = /^operator '([^']+)' membutuhkan angka/.exec(body))) {
+    H.push("Operator '" + m[1] + "' hanya untuk angka. Jika nilainya teks berisi angka, ubah dengan angka(nilai).");
+  } else if (/^indeks harus bilangan bulat/.test(body)) {
+    H.push("Indeks daftar harus bilangan bulat, misalnya daftar[1]. Bulatkan dulu dengan bulat(x) jika hasilnya desimal.");
+  } else if ((m = /^'([^']+)' hanya menerima (.+)\./.exec(body))) {
+    H.push("'" + m[1] + "' hanya bisa dipakai untuk: " + m[2] + ". Cek tipe nilainya dengan tipe(nilai).");
+    if (m[1] === "panjang") H.push("Untuk jumlah digit sebuah angka: angka.teks().panjang()");
+  } else if (/^nilai ini bukan fungsi/.test(body)) {
+    const cm = /([A-Za-z_\u00C0-\u024F][\w\u00C0-\u024F]*)\s*\(/.exec(code);
+    if (cm && defs.has(cm[1])) H.push("'" + cm[1] + "' dibuat sebagai variabel di baris " + defs.get(cm[1]) + ". Hanya fungsi yang bisa dipanggil dengan tanda ( ).");
+    H.push("Hapus tanda ( ) jika yang dimaksud adalah variabel, atau pastikan nama fungsinya tidak tertimpa variabel lain.");
+  } else if (/^'untuk \.\.\. dalam' membutuhkan/.test(body)) {
+    H.push("Untuk mengulang sejumlah angka pakai rentang: untuk i dalam 1..5 (batas atas ikut), atau ulang 5 kali.");
+  } else if ((m = /^kunci '([^']*)' tidak ada di kamus/.exec(body))) {
+    H.push("Cek dulu sebelum mengambil: jika \"" + m[1] + "\" dalam kamus. Atau beri nilai cadangan: kamus.ambil(\"" + m[1] + "\", 0)");
+  } else if ((m = /^nilai '([^']*)' tidak dapat diubah menjadi angka/.exec(body))) {
+    H.push("Teks harus hanya berisi angka, misalnya \"12\" atau \"3.5\". Cek dulu dengan teks.numerik() dan buang spasi dengan teks.bersih().");
+  } else if (/^'coba' harus diikuti/.test(body)) {
+    H.push("Setelah blok coba, tambahkan blok tangkap atau akhirnya. Contoh:\n      coba\n          tulis 1 / 0\n      tangkap e\n          tulis \"gagal: {e}\"");
+  } else if (/^rekursi terlalu dalam/.test(body)) {
+    H.push("Fungsi memanggil dirinya tanpa henti. Tambahkan kondisi berhenti (kasus dasar) sebelum pemanggilan ulang, dan pastikan nilainya makin mendekati kondisi itu.");
+  } else if (/^'(kembali|putus|lanjut)' hanya boleh/.test(body)) {
+    H.push("Perintah ini hanya berlaku di tempat tertentu: 'kembali' di dalam fungsi, 'putus' dan 'lanjut' di dalam perulangan.");
+  } else if (/^nama parameter tidak valid/.test(body)) {
+    H.push("Tulis parameter lengkap dengan kurung tutup: fungsi tambah(a, b)");
+  } else if (/^kesalahan internal/.test(body)) {
+    H.push("Ini kemungkinan bug di PleXity, bukan kesalahan programmu. Laporkan beserta kodenya di repo Termalk-X/plexity.");
+  }
+  if (/^(ekspresi tidak valid|daftar parameter|variabel '|.*belum ditutup)/.test(body)) {
+    const fw = (/^\s*([A-Za-z_]+)/.exec(code) || [])[1];
+    if (fw && ["def", "if", "elif", "else", "for", "foreach", "while", "return", "import", "class", "function", "func", "fn", "try", "except", "finally", "throw", "raise"].includes(fw) && !H.some((h) => h.startsWith("Di PleXity, '" + fw))) H.unshift("Sepertinya ini gaya bahasa lain: '" + fw + "' ditulis '" + ALIEN8[fw] + "' di PleXity.");
+    if (/:\s*$/.test(code) || /pada ':'/.test(body)) H.push("PleXity tidak memakai ':' di akhir baris. Cukup menjorokkan isi blok di bawahnya, misalnya:\n      jika x > 3\n          tulis \"besar\"");
+  }
+  if (/^daftar parameter belum ditutup/.test(body)) { const pm = /\(([^)]*)\)?/.exec(code); if (pm && /[\w\u00C0-\u024F]\s+[\w\u00C0-\u024F]/.test(pm[1])) H.unshift("Pisahkan parameter dengan koma: fungsi tambah(a, b)"); }
+  H.kode = ln && H.length ? line.trim() : "";
+  return H;
+}
+
 async function run(source, opts) {
   const interp = new Interpreter(opts);
+  const fail = (e) => {
+    let msg = e.message, help = [];
+    if (!opts || opts.bantuan !== false) {
+      try { help = buildHelp(source, msg, interp); } catch (_) { help = []; }
+      if (help.length) {
+        if (/^(variabel '|tipe \S+ tidak punya metode|modul tidak punya)/.test(msg.replace(/^Baris \d+: /, ""))) msg = msg.replace(/\sMaksudmu '[^']*'\?/, "");
+        msg += (help.kode ? "\n  | " + help.kode : "") + "\n\nSaran:\n" + help.map((h) => "  - " + h).join("\n");
+      }
+    }
+    return { code: 1, error: msg, bantuan: help, galat: e.message };
+  };
   let statements;
   try { statements = parse(source); }
-  catch (e) { if (e instanceof PlexityError) return { code: 1, error: e.message }; throw e; }
+  catch (e) { if (e instanceof PlexityError) return fail(e); throw e; }
   try { await interp.run(statements); return { code: 0 }; }
   catch (e) {
-    if (e instanceof PlexityError) return { code: 1, error: e.message };
+    if (e instanceof PlexityError) return fail(e);
     if (e instanceof ExitSignal) return { code: e.code };
     if (e instanceof StopSignal) return { code: 130, stopped: true };
-    if (e instanceof ReturnSignal) return { code: 1, error: "'kembali' hanya boleh digunakan di dalam fungsi." };
-    if (e instanceof BreakSignal) return { code: 1, error: "'putus' hanya boleh digunakan di dalam perulangan." };
-    if (e instanceof ContinueSignal) return { code: 1, error: "'lanjut' hanya boleh digunakan di dalam perulangan." };
-    if (e instanceof RangeError && /call stack/i.test(e.message)) return { code: 1, error: "rekursi terlalu dalam." };
-    return { code: 1, error: "kesalahan internal: " + ((e && e.message) || e) };
+    if (e instanceof ReturnSignal) return fail(new PlexityError("'kembali' hanya boleh digunakan di dalam fungsi."));
+    if (e instanceof BreakSignal) return fail(new PlexityError("'putus' hanya boleh digunakan di dalam perulangan."));
+    if (e instanceof ContinueSignal) return fail(new PlexityError("'lanjut' hanya boleh digunakan di dalam perulangan."));
+    if (e instanceof RangeError && /call stack/i.test(e.message)) return fail(new PlexityError("rekursi terlalu dalam."));
+    return fail(new PlexityError("kesalahan internal: " + ((e && e.message) || e)));
   }
   finally { interp.flushPending(); }
 }
@@ -4351,7 +4601,7 @@ function helpText() {
   return L.join("\n");
 }
 
-const api = { VERSION, PlexityError, Lexer, Parser, Interpreter, run, check, meta, helpText, toText, KEYWORD_DOCS };
+const api = { VERSION, PlexityError, Lexer, Parser, Interpreter, run, check, meta, helpText, toText, KEYWORD_DOCS, explain(source, message) { return buildHelp(source, message, new Interpreter({ io: {} })); } };
 return api;
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = PlexityCore;
@@ -4364,7 +4614,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = PlexityCor
 
 const META=PlexityCore.meta();
 const KW=new Set(META.keywords),CONST=new Set(META.consts.concat(["ini","induk"])),BUILTIN=new Set(META.builtins);
-const MODS=new Set(["matematika","acak","waktu","tanggal","json","regex","statistik","koleksi","sandi","web","grafik","kura","sistem","kata","susunan","bilangan","uang","warna","satuan","geometri","kalender","matriks","validasi","csv","url","hash","uuid","pengaturan","bit","aljabar","kode","graf","fisika","algoritma","pecahan","kompleks","analisis","tampil","struktur","simulasi","naskah","permainan","jam","peta","rumus","vektor","logika","pola","peluang","deret","numpxy","pandxas","scipxy","itertxools","decxmal","difflxib","functxools","sklxearn","heapxq","textxwrap","sympxy","collxections","secrxets","timxeit","ekstrak","kesehatan","palsu","bagan","rapi"]);
+const MODS=new Set(["matematika","acak","waktu","tanggal","json","regex","statistik","koleksi","sandi","web","grafik","kura","sistem","kata","susunan","bilangan","uang","warna","satuan","geometri","kalender","matriks","validasi","csv","url","hash","uuid","pengaturan","bit","aljabar","kode","graf","fisika","algoritma","pecahan","kompleks","analisis","tampil","struktur","simulasi","naskah","permainan","jam","peta","rumus","vektor","logika","pola","peluang","deret","numpxy","pandxas","scipxy","itertxools","decxmal","difflxib","functxools","sklxearn","heapxq","textxwrap","sympxy","collxections","secrxets","timxeit","ekstrak","kesehatan","palsu","bagan","rapi","ejaan","rapor","penanggalan","kasir","musik","masak","jelajah"]);
 const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>Array.from((r||document).querySelectorAll(s));
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const TOKEN=/(#.*$)|("(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\])*'?)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_\u00C0-\u024F][A-Za-z0-9_\u00C0-\u024F]*)|(=>|[+\-*\/%=<>!]+)|([\s\S])/g;
