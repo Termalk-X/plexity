@@ -6,6 +6,13 @@ var d=document,$=function(s,r){return(r||d).querySelector(s)},$$=function(s,r){r
 var isC=!!($("#bRun")&&$("#editor")&&$("#gutter"));
 var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 var path=location.pathname;
+var standalone=(window.matchMedia&&(matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||matchMedia("(display-mode: minimal-ui)").matches))||navigator.standalone===true;
+/* aplikasi terpasang: tautan dan window.open ke halaman PleXity sendiri dibuka di jendela yang sama (tanpa bilah URL) */
+if(standalone){
+  d.addEventListener("click",function(e){if(e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey)return;var a=e.target.closest&&e.target.closest("a[target]");if(!a||String(a.getAttribute("target")).toLowerCase()!=="_blank")return;var u;try{u=new URL(a.href,location.href)}catch(_){return}if(u.origin!==location.origin)return;e.preventDefault();location.href=u.href},true);
+  var _open=window.open;window.open=function(u,t){try{if(u!=null&&u!==""){var x=new URL(u,location.href);if(x.origin===location.origin&&(!t||String(t).toLowerCase()==="_blank")){location.href=x.href;return null}}}catch(_){}return _open.apply(window,arguments)};
+}
+
 function ready(f){if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",f);else f()}
 function el(t,a,h){var e=d.createElement(t);if(a)for(var k in a)e.setAttribute(k,a[k]);if(h!=null)e.innerHTML=h;return e}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
