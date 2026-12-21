@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dokumentasi PleXity 7 VR4C4</title>
+<title>Dokumentasi PleXity 7.1 VR4C4</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
-<meta name="description" content="Dokumentasi bahasa pemrograman PleXity 7 VR4C4 (.pxy): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
+<meta name="description" content="Dokumentasi bahasa pemrograman PleXity 7.1 VR4C4 (.pxy): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
 <style>
 :root {
   --bg: #f8fafc; --panel: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
@@ -127,7 +127,7 @@ code { overflow-wrap: anywhere; }
 <body>
 <header class="topbar">
   <button class="icon-btn" id="menu-btn" aria-label="Menu">&#9776;</button>
-  <a class="brand" href="#pengantar"><span class="logo"><img src="/logo-emblem.png" alt="" width="30" height="30" style="width:100%;height:100%;display:block"></span> Ple<i class="xx">X</i>ity <small>v7 VR4C4</small></a>
+  <a class="brand" href="#pengantar"><span class="logo"><img src="/logo-emblem.png" alt="" width="30" height="30" style="width:100%;height:100%;display:block"></span> Ple<i class="xx">X</i>ity <small>v7.1 VR4C4</small></a>
   <span class="spacer"></span>
   <input class="search" id="search" type="search" placeholder="Cari kata kunci atau metode ( / )" aria-label="Cari">
   <a class="icon-btn cmp-btn" id="cmp-top" href="/plexity-compiler/" target="_blank" rel="noopener">&#9654; Compiler</a>
@@ -187,6 +187,7 @@ code { overflow-wrap: anywhere; }
 <a href="#fitur66">Baru di 6.6 Ty</a>
 <a href="#fitur67">Baru di 6.7 Ty</a>
 <a href="#fitur68">Baru di 6.8 Ty</a>
+<a href="#fitur71">Baru di 7.1 VR4C4</a>
 <a href="#fitur7">Baru di 7 VR4C4</a>
 <a href="#fitur69">Baru di 6.9 Ty</a>
 <a href="#modul-bawaan">Modul bawaan</a>
@@ -1848,6 +1849,46 @@ benar</pre>
 </tbody></table>
 </section>
 
+<section id="fitur71">
+  <h2>Baru di Ple<i class="xx">X</i>ity 7.1 VR4C4: fungsi bantu baru</h2>
+  <p>Pembaruan bertahap di atas 7 VR4C4. <b>Sintaks tidak berubah</b>, jadi semua program lama dan baru tetap berjalan. Yang bertambah adalah delapan fungsi bantu agar pekerjaan sehari-hari lebih pendek.</p>
+  <div class="tw"><table><thead><tr><th>Fungsi</th><th>Kegunaan</th></tr></thead><tbody>
+<tr class="ref-row"><td><code>kata.judul(t)</code></td><td>Huruf besar di awal tiap kata, sisanya kecil.</td></tr>
+<tr class="ref-row"><td><code>kata.hitung_sub(t, s)</code></td><td>Berapa kali potongan <code>s</code> muncul di <code>t</code> (tanpa tumpang tindih).</td></tr>
+<tr class="ref-row"><td><code>kata.rata_tengah(t, lebar, isi)</code></td><td>Menengahkan teks pada lebar tertentu. <code>isi</code> opsional (satu karakter, bawaan spasi).</td></tr>
+<tr class="ref-row"><td><code>bilangan.genap(n)</code>, <code>bilangan.ganjil(n)</code></td><td>Benar bila bilangan bulat genap atau ganjil.</td></tr>
+<tr class="ref-row"><td><code>bilangan.batasi(x, bawah, atas)</code></td><td>Menjaga nilai tetap di antara dua batas.</td></tr>
+<tr class="ref-row"><td><code>bilangan.persen(bagian, total, desimal)</code></td><td>Persentase, dibulatkan (bawaan 1 desimal, maksimal 10).</td></tr>
+<tr class="ref-row"><td><code>bilangan.bulatkan_ke(x, k)</code></td><td>Membulatkan ke kelipatan terdekat <code>k</code>.</td></tr>
+</tbody></table></div>
+  <div class="example">
+<div class="bar"><span class="grow">plexity</span></div>
+<pre><code class="pxy">tulis kata.judul(&quot;belajar PLEXITY dari nol&quot;)
+tulis kata.hitung_sub(&quot;banana&quot;, &quot;an&quot;)
+tengah = kata.rata_tengah(&quot;hai&quot;, 9, &quot;*&quot;)
+tulis &quot;[{tengah}]&quot;
+
+tulis bilangan.genap(10)
+tulis bilangan.ganjil(10)
+tulis bilangan.batasi(150, 0, 100)
+tulis bilangan.persen(45, 60)
+tulis bilangan.persen(1, 3, 2)
+tulis bilangan.bulatkan_ke(1234, 100)
+tulis bilangan.bulatkan_ke(7.3, 0.5)</code></pre>
+<pre class="out">Belajar Plexity Dari Nol
+2
+[***hai***]
+benar
+salah
+100
+75
+33.33
+1200
+7.5</pre>
+</div>
+  <div class="note">Dua catatan kecil: <code>genap</code> dan <code>ganjil</code> hanya menerima bilangan bulat, dan di dalam teks <code>"{ }"</code> tulis hasil fungsi ke variabel dulu bila argumennya memakai tanda kutip.</div>
+</section>
+
 <section id="fitur7">
   <h2>Baru di Ple<i class="xx">X</i>ity 7 VR4C4: sintaks lebih simpel</h2>
   <p>Versi bulat pertama sejak 6, dan inilah pembaruan sintaksnya. Semua program lama tetap berjalan: 156 contoh lama menghasilkan keluaran yang sama. Yang baru hanyalah cara menulis yang lebih ringkas.</p>
@@ -1874,7 +1915,7 @@ fungsi kuadrat(x) = x * x
 untuk i dalam 1..5
     tulis i</code></pre></td></tr>
 </tbody></table></div>
-  <h3>Delapan penyederhanaan</h3>
+  <h3>Sembilan penyederhanaan</h3>
   <ul>
     <li><b>Blok dengan indentasi.</b> Tulis isi blok lebih menjorok dari barisnya. Tidak perlu <code>{ }</code> maupun <code>akhir</code>, dan blok selesai saat indentasi kembali. Berlaku untuk <code>jika</code>, <code>lain</code>, <code>selama</code>, <code>ulang</code>, <code>untuk</code>, <code>fungsi</code>, <code>kelas</code>, <code>coba</code>, <code>pilih</code>, <code>dengan</code>, dan <code>uji</code>.</li>
     <li><b>Isi satu baris tanpa penutup.</b> <code>jika x &gt; 1 tulis "ya" lain tulis "tidak"</code> dan <code>ulang 3 tulis "hore"</code> tidak butuh <code>akhir</code>.</li>
@@ -1884,6 +1925,7 @@ untuk i dalam 1..5
     <li><b>Pembanding berbahasa biasa.</b> <code>sama dengan</code>, <code>tidak sama dengan</code>, <code>lebih dari</code>, <code>kurang dari</code>, <code>lebih dari atau sama dengan</code>, dan <code>kurang dari atau sama dengan</code>.</li>
     <li><b>Kata penghubung opsional.</b> <code>jika x lebih dari 5 maka ...</code>, <code>ulang 3 kali</code>, dan <code>atau jika</code> sebagai pengganti <code>lain jika</code>.</li>
     <li><b><code>akhir</code> yang tersasar diabaikan,</b> jadi program bergaya lama dan baru boleh dicampur.</li>
+    <li><b>Indentasi otomatis di compiler.</b> Setelah baris pembuka blok (<code>jika</code>, <code>selama</code>, <code>fungsi</code>, <code>kelas</code>, dan sejenisnya), Enter langsung menjorok satu tingkat; Enter di baris kosong mengurangi satu tingkat, dan mengetik <code>lain</code>, <code>tangkap</code>, <code>akhirnya</code>, atau <code>sukses</code> di awal baris otomatis menyejajarkannya dengan pembukanya. Bisa dimatikan di Pengaturan compiler.</li>
   </ul>
   <div class="example">
 <div class="bar"><span class="grow">plexity</span></div>
@@ -2055,6 +2097,9 @@ UGxleGl0eQ== PleXity</pre>
 <tr class="ref-row"><td><code>slug(t)</code></td><td>Teks ramah URL: huruf kecil, tanpa aksen, dipisah tanda hubung.</td></tr>
 <tr class="ref-row"><td><code>balik_kata(t)</code></td><td>Membalik urutan kata.</td></tr>
 <tr class="ref-row"><td><code>jumlah_vokal(t)</code></td><td>Jumlah huruf a, i, u, e, o.</td></tr>
+<tr class="ref-row"><td><code>judul(t)</code></td><td>Huruf besar di awal tiap kata.</td></tr>
+<tr class="ref-row"><td><code>hitung_sub(t, s)</code></td><td>Berapa kali <code>s</code> muncul di <code>t</code>.</td></tr>
+<tr class="ref-row"><td><code>rata_tengah(t, lebar, isi)</code></td><td>Menengahkan teks pada lebar tertentu.</td></tr>
 <tr class="ref-row"><td><code>hitung_huruf(t)</code></td><td>Kamus jumlah kemunculan tiap huruf.</td></tr>
 <tr class="ref-row"><td><code>sensor(t, tampil, ganti)</code></td><td>Menyamarkan teks, menyisakan beberapa huruf awal.</td></tr>
 <tr class="ref-row"><td><code>singkat(t, panjang, akhiran)</code></td><td>Memotong teks dan menambahkan &quot;...&quot;.</td></tr>
@@ -2825,13 +2870,13 @@ Halo Alkha!</pre>
 </section>
 </main>
 
-<footer>Dokumentasi PleXity 7 VR4C4 &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter PleXity.</footer>
+<footer>Dokumentasi PleXity 7.1 VR4C4 &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter PleXity.</footer>
 
 <script>
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "7 VR4C4";
+const VERSION = "7.1 VR4C4";
 const MAX_DEPTH = 5000;
 const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'", "tetap": "Konstanta yang tidak bisa diubah: tetap PI2 = 6.28", "uji": "Blok uji otomatis: uji \"nama\" { pastikan 1 + 1 adalah 2 }"};
 const SOFT_DOCS = {"akhir": "Penutup blok tanpa kurung kurawal: jika x > 5 ... akhir", "hapuskan": "Hapus (del): hapuskan x, hapuskan daftar[0], hapuskan kamus[\"a\"]", "umum": "Variabel global (global): umum total, di dalam fungsi", "luar": "Variabel fungsi pembungkus (nonlocal): luar hitung", "dari": "Ambil sebagian berkas (from): dari \"alat.pxy\" ambil sapa, pamit", "lambda": "Fungsi kecil gaya Python: lambda x, y => x + y", "ataujika": "Sama dengan 'lain jika' (elif): ataujika kondisi { }", "sukses": "Blok try-else: jalan jika 'coba' tidak error: sukses { }", "hasilkan_dari": "Hasilkan semua isi (yield from): hasilkan_dari daftar", "cetak": "Fungsi cetak (print): cetak(\"halo\", 5)", "adalah bukan": "Bukan sama dengan (is not): x adalah bukan kosong"};
@@ -5428,6 +5473,9 @@ class Interpreter {
       slug: (a) => { needN("slug", a, 1); return S2("slug", a[0]).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); },
       balik_kata: (a) => { needN("balik_kata", a, 1); return S2("balik_kata", a[0]).split(/\s+/).reverse().join(" "); },
       jumlah_vokal: (a) => { needN("jumlah_vokal", a, 1); return (S2("jumlah_vokal", a[0]).toLowerCase().match(/[aiueo]/g) || []).length; },
+      judul: (a) => { needN("judul", a, 1); return S2("judul", a[0]).toLowerCase().replace(/(^|\s)(\p{L})/gu, (m, p, c) => p + c.toUpperCase()); },
+      hitung_sub: (a) => { needN("hitung_sub", a, 2); const t = S2("hitung_sub", a[0]), s = S2("hitung_sub", a[1]); if (!s) return 0; let n = 0, i = t.indexOf(s); while (i >= 0) { n++; i = t.indexOf(s, i + s.length); } return n; },
+      rata_tengah: (a) => { needN("rata_tengah", a, 2, 3); const t = S2("rata_tengah", a[0]), w = Z2("rata_tengah", a[1]), f = a.length > 2 ? S2("rata_tengah", a[2]) : " "; if (Array.from(f).length !== 1) throw new PlexityError("'rata_tengah' membutuhkan satu karakter pengisi."); const g = w - Array.from(t).length; if (g <= 0) return t; const l = Math.floor(g / 2); return f.repeat(l) + t + f.repeat(g - l); },
       hitung_huruf: (a) => { needN("hitung_huruf", a, 1); const m = new Map(); for (const c of Array.from(S2("hitung_huruf", a[0]).toLowerCase())) if (/\p{L}/u.test(c)) m.set(c, (m.get(c) || 0) + 1); return m; },
       sensor: (a) => { needN("sensor", a, 1, 3); const t = Array.from(S2("sensor", a[0])), k = a.length > 1 ? Z2("sensor", a[1]) : 2, g = a.length > 2 ? S2("sensor", a[2]) : "*"; return t.map((c, i) => (i < k || /\s/.test(c) ? c : g)).join(""); },
       singkat: (a) => { needN("singkat", a, 2, 3); const t = Array.from(S2("singkat", a[0])), k = Z2("singkat", a[1]); return t.length <= k ? t.join("") : t.slice(0, Math.max(0, k)).join("") + (a.length > 2 ? S2("singkat", a[2]) : "..."); },
@@ -5459,6 +5507,11 @@ class Interpreter {
       dari_biner: (a) => { needN("dari_biner", a, 1); const t = S2("dari_biner", a[0]); if (!/^[01]+$/.test(t)) throw new PlexityError("'dari_biner' membutuhkan teks 0 dan 1."); return parseInt(t, 2); },
       ke_heksa: (a) => { needN("ke_heksa", a, 1); return Z2("ke_heksa", a[0]).toString(16); },
       dari_heksa: (a) => { needN("dari_heksa", a, 1); const t = S2("dari_heksa", a[0]).replace(/^0x/i, ""); if (!/^[0-9a-fA-F]+$/.test(t)) throw new PlexityError("'dari_heksa' membutuhkan teks heksadesimal."); return parseInt(t, 16); },
+      genap: (a) => { needN("genap", a, 1); return Z2("genap", a[0]) % 2 === 0; },
+      ganjil: (a) => { needN("ganjil", a, 1); return Math.abs(Z2("ganjil", a[0]) % 2) === 1; },
+      batasi: (a) => { needN("batasi", a, 3); const x = N2("batasi", a[0]), lo = N2("batasi", a[1]), hi = N2("batasi", a[2]); if (lo > hi) throw new PlexityError("'batasi' membutuhkan batas bawah yang tidak lebih besar dari batas atas."); return Math.min(hi, Math.max(lo, x)); },
+      persen: (a) => { needN("persen", a, 2, 3); const p = N2("persen", a[0]), t = N2("persen", a[1]), d = a.length > 2 ? Z2("persen", a[2]) : 1; if (t === 0) throw new PlexityError("'persen' tidak bisa membagi dengan 0."); if (d < 0 || d > 10) throw new PlexityError("'persen' menerima desimal 0 sampai 10."); const f = Math.pow(10, d); return Math.round(p / t * 100 * f) / f; },
+      bulatkan_ke: (a) => { needN("bulatkan_ke", a, 2); const x = N2("bulatkan_ke", a[0]), k = N2("bulatkan_ke", a[1]); if (k <= 0) throw new PlexityError("'bulatkan_ke' membutuhkan kelipatan lebih dari 0."); return parseFloat((Math.round(x / k) * k).toPrecision(12)); },
       ke_romawi: (a) => { needN("ke_romawi", a, 1); let n3 = Z2("ke_romawi", a[0]); if (n3 < 1 || n3 > 3999) throw new PlexityError("'ke_romawi' menerima 1 sampai 3999."); let o = ""; for (const [v, s] of ROM) while (n3 >= v) { o += s; n3 -= v; } return o; },
       dari_romawi: (a) => { needN("dari_romawi", a, 1); let t = S2("dari_romawi", a[0]).toUpperCase(), r = 0; if (!/^[MDCLXVI]+$/.test(t)) throw new PlexityError("'dari_romawi' membutuhkan angka romawi."); for (const [v, s] of ROM) while (t.startsWith(s)) { r += v; t = t.slice(s.length); } return r; },
       terbilang: (a) => { needN("terbilang", a, 1); const n3 = Z2("terbilang", a[0]); if (Math.abs(n3) >= 1e15) throw new PlexityError("'terbilang' dibatasi di bawah 1 kuadriliun."); return n3 === 0 ? "nol" : (n3 < 0 ? "minus " : "") + terb(Math.abs(n3)); },
