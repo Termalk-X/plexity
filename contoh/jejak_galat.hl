@@ -1,7 +1,0 @@
-pakai sys.
-
-~~ Error SG201 di dalam rumus: perhatikan jejak pemanggilan
-rumus kuadrat(a_n) :: a_n * a_n.
-rumus kali(a_n) :: kuadrat(a_n).
-
-sys.stdout(kali(1 + 1)).

@@ -1,6 +1,0 @@
-pakai sys.
-
-~~ Input lewat sys.stdin() (isi kolom Input di menu)
-sys.stdout("Siapa namamu?").
-sys.var("t_nama", sys.stdin()).
-sys.stdout("Halo, " ++ t_nama ++ "!").
