@@ -101,7 +101,7 @@ pre.code{margin:0;padding:12px 14px;background:#0b1324;color:#e2e8f0;border-radi
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "6.9 Ty";
+const VERSION = "7 VR4C4";
 const MAX_DEPTH = 5000;
 const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'", "tetap": "Konstanta yang tidak bisa diubah: tetap PI2 = 6.28", "uji": "Blok uji otomatis: uji \"nama\" { pastikan 1 + 1 adalah 2 }"};
 const SOFT_DOCS = {"akhir": "Penutup blok tanpa kurung kurawal: jika x > 5 ... akhir", "hapuskan": "Hapus (del): hapuskan x, hapuskan daftar[0], hapuskan kamus[\"a\"]", "umum": "Variabel global (global): umum total, di dalam fungsi", "luar": "Variabel fungsi pembungkus (nonlocal): luar hitung", "dari": "Ambil sebagian berkas (from): dari \"alat.pxy\" ambil sapa, pamit", "lambda": "Fungsi kecil gaya Python: lambda x, y => x + y", "ataujika": "Sama dengan 'lain jika' (elif): ataujika kondisi { }", "sukses": "Blok try-else: jalan jika 'coba' tidak error: sukses { }", "hasilkan_dari": "Hasilkan semua isi (yield from): hasilkan_dari daftar", "cetak": "Fungsi cetak (print): cetak(\"halo\", 5)", "adalah bukan": "Bukan sama dengan (is not): x adalah bukan kosong"};
@@ -130,19 +130,20 @@ const isAlnum = (c) => /[\p{L}\p{N}]/u.test(c);
 const isDigit = (c) => c >= "0" && c <= "9";
 
 class Lexer {
-  constructor(src, line) { this.src = src; this.i = 0; this.line = line || 1; this.col = 1; }
+  constructor(src, line) { this.src = src; this.i = 0; this.line = line || 1; this.col = 1; this.atBol = true; this.lineStart = 0; this.curInd = 0; this.firstTok = false; }
   advance() {
     const ch = this.src[this.i++];
     if (ch === "\n") { this.line++; this.col = 1; } else { this.col++; }
     return ch;
   }
-  tok(type, value, line, col) { return { type, value, line, col }; }
+  tok(type, value, line, col) { const bol = this.firstTok; this.firstTok = false; return { type, value, line, col, ind: this.curInd, bol }; }
   tokens() {
     const out = [], src = this.src, n = src.length;
     while (this.i < n) {
       const c = src[this.i];
+      if (this.atBol && c !== " " && c !== "\t" && c !== "\r" && c !== "\n") { let w = 0; for (let k = this.lineStart; k < this.i; k++) w += src[k] === "\t" ? 4 : 1; this.curInd = w; this.atBol = false; this.firstTok = true; }
       if (c === " " || c === "\t" || c === "\r") { this.advance(); }
-      else if (c === "\n" || c === ";") { out.push(this.tok("NEWLINE", "\n", this.line, this.col)); this.advance(); }
+      else if (c === "\n" || c === ";") { out.push(this.tok("NEWLINE", "\n", this.line, this.col)); this.advance(); if (c === "\n") { this.atBol = true; this.lineStart = this.i; } }
       else if (c === "#") { while (this.i < n && src[this.i] !== "\n") this.advance(); }
       else if (isDigit(c)) { out.push(this.number()); }
       else if (isLetter(c) || c === "_") { out.push(this.identifier()); }
@@ -167,6 +168,7 @@ class Lexer {
       else if ((c === "<" || c === ">") && src[this.i + 1] === c) {
         const line = this.line, col = this.col; this.advance(); this.advance(); out.push(this.tok("OP", c + c, line, col));
       }
+      else if (c === "." && src[this.i + 1] === ".") { const line = this.line, col = this.col; this.advance(); this.advance(); out.push(this.tok("OP", "..", line, col)); }
       else if ("(){}[],.:".includes(c)) { out.push(this.tok("OP", c, this.line, this.col)); this.advance(); }
       else if (c === "=") {
         const line = this.line, col = this.col;
@@ -236,6 +238,13 @@ class Lexer {
 }
 
 // ---------------- Parser ----------------
+function tailReturn(stmts) {
+  const last = stmts[stmts.length - 1];
+  if (!last) return;
+  if (last.type === "ExprStmt") stmts[stmts.length - 1] = { type: "Return", value: last.expr, line: last.line };
+  else if (last.type === "If") { tailReturn(last.thenBranch); if (last.elseBranch) tailReturn(last.elseBranch); }
+  else if (last.type === "Switch") { for (const c of last.cases) tailReturn(c[1]); if (last.def) tailReturn(last.def); }
+}
 function hasYield(n) {
   if (!n || typeof n !== "object") return false;
   if (Array.isArray(n)) return n.some(hasYield);
@@ -245,7 +254,7 @@ function hasYield(n) {
   return false;
 }
 class Parser {
-  constructor(tokens) { this.tokens = tokens; this.pos = 0; }
+  constructor(tokens) { this.tokens = tokens; this.pos = 0; this.hdrInd = 0; this.endKind = "brace"; }
   get current() { return this.tokens[this.pos]; }
   peek(o) { return this.tokens[Math.min(this.pos + (o === undefined ? 1 : o), this.tokens.length - 1)]; }
   advance() { const t = this.current; if (t.type !== "EOF") this.pos++; return t; }
@@ -265,10 +274,11 @@ class Parser {
     if (this.current.type !== "IDENT") throw new PlexityError(what + " tidak valid.", this.current.line);
     return this.advance().value;
   }
+  strayEnds() { for (;;) { this.skipSep(); if (this.softEnd()) this.advance(); else return; } }
   parse() {
     const out = [];
-    this.skipSep();
-    while (this.current.type !== "EOF") { out.push(this.statement()); this.skipSep(); }
+    this.strayEnds();
+    while (this.current.type !== "EOF") { out.push(this.statement()); this.strayEnds(); }
     return out;
   }
   braceBlock() {
@@ -276,19 +286,45 @@ class Parser {
     this.expectOp("{", "blok harus dibuka dengan '{'.");
     const body = [];
     this.skipSep();
-    while (this.current.type !== "EOF" && !this.isOp("}")) { body.push(this.statement()); this.skipSep(); }
+    this.strayEnds();
+    while (this.current.type !== "EOF" && !this.isOp("}")) { body.push(this.statement()); this.strayEnds(); }
     this.expectOp("}", "blok belum ditutup dengan '}'.");
     this.endKind = "brace";
     return body;
   }
   softEnd() { const t = this.current; if (!(t.type === "IDENT" && t.value === "akhir")) return false; const n = this.peek(); return n.type === "NEWLINE" || n.type === "EOF" || (n.type === "OP" && (n.value === "}" || n.value === ";")); }
+  alignedAfter(kind, hi) { return (kind !== "indent" && kind !== "same") || !this.current.bol || (this.current.ind | 0) === hi; }
   block() {
+    const hi = this.hdrInd | 0, hadNl = this.current.type === "NEWLINE";
     this.skipSep();
-    if (this.isOp("{")) return this.braceBlock();
-    const body = [], line = this.current.line;
+    if (this.isOp("{") && (!hadNl || !this.current.bol || (this.current.ind | 0) <= hi)) return this.braceBlock();
+    const t0 = this.current, line = t0.line;
+    if (t0.type !== "EOF" && !this.isOp("}")) {
+      if (hadNl && t0.bol && (t0.ind | 0) > hi) {
+        const body = [];
+        for (;;) {
+          this.skipSep();
+          const t = this.current;
+          if (t.type === "EOF" || this.isOp("}") || (t.bol && (t.ind | 0) <= hi)) break;
+          if (this.softEnd()) { this.advance(); continue; }
+          body.push(this.statement());
+        }
+        if (this.softEnd() && (this.current.ind | 0) === hi) { this.advance(); this.endKind = "akhir"; } else this.endKind = "indent";
+        return body;
+      }
+      if (!hadNl || !t0.bol) {
+        const body = [];
+        if (this.softEnd()) { this.advance(); this.endKind = "akhir"; return body; }
+        body.push(this.statement());
+        while (this.current.type === "NEWLINE" && this.peek().type !== "NEWLINE" && this.peek().type !== "EOF" && this.peek().line === this.current.line) { this.advance(); if (this.softEnd()) break; body.push(this.statement()); }
+        if (this.softEnd() && this.tokens[this.pos - 1] && this.current.line === this.tokens[this.pos - 1].line) { this.advance(); this.endKind = "akhir"; } else this.endKind = "same";
+        return body;
+      }
+    }
+    const body = [];
     for (;;) {
       this.skipSep();
-      if (this.current.type === "EOF" || this.isOp("}")) throw new PlexityError("blok belum ditutup: tambahkan 'akhir' (atau pakai { }).", line);
+      if (this.current.type === "EOF" || this.isOp("}")) throw new PlexityError("blok belum ditutup: menjoroklah isi blok, atau tambahkan 'akhir' (atau pakai { }).", line);
       if (this.softEnd()) { this.advance(); this.endKind = "akhir"; return body; }
       if (this.isKw("lain", "tangkap", "akhirnya")) { this.endKind = "lain"; return body; }
       body.push(this.statement());
@@ -303,6 +339,7 @@ class Parser {
   }
   statement() {
     const tok = this.current;
+    this.hdrInd = tok.ind | 0;
     if (tok.type === "OP" && tok.value === "@") return this.decoratedStmt();
     if (tok.type === "KEYWORD") {
       switch (tok.value) {
@@ -451,25 +488,32 @@ class Parser {
   }
   ifStmt() { return this.ifTail(this.advance().line); }
   ifTail(line) {
+    const hi = this.hdrInd | 0;
     const condition = this.expression();
+    if (this.current.type === "IDENT" && this.current.value === "maka") this.advance();
+    this.hdrInd = hi;
     const thenBranch = this.block();
     const thenEnd = this.endKind;
     this.skipSep();
     let elseBranch = null;
     if (thenEnd === "akhir") { /* blok ditutup 'akhir': tidak ada cabang lain */ }
-    else if (this.isKw("lain")) {
-      this.advance(); this.skipSep();
-      if (this.isKw("jika")) elseBranch = [this.ifTail(this.advance().line)];
-      else elseBranch = this.block();
-    } else if (this.softAhead("ataujika")) {
-      elseBranch = [this.ifTail(this.advance().line)];
+    else if (this.isKw("lain") && this.alignedAfter(thenEnd, hi)) {
+      const lt = this.advance();
+      if (this.isKw("jika")) { const jl = this.advance().line; this.hdrInd = lt.ind | 0; elseBranch = [this.ifTail(jl)]; }
+      else { this.hdrInd = lt.ind | 0; elseBranch = this.block(); }
+    } else if (this.isKw("atau") && this.peek().type === "KEYWORD" && this.peek().value === "jika" && this.alignedAfter(thenEnd, hi)) {
+      const lt = this.advance(); const jl = this.advance().line; this.hdrInd = lt.ind | 0;
+      elseBranch = [this.ifTail(jl)];
+    } else if (this.softAhead("ataujika") && this.alignedAfter(thenEnd, hi)) {
+      const lt = this.advance(); this.hdrInd = lt.ind | 0;
+      elseBranch = [this.ifTail(lt.line)];
     }
     return { type: "If", condition, thenBranch, elseBranch, line };
   }
-  whileStmt() { return this.withElse(this._whileStmt()); }
-  withElse(node) { if (this.endKind === "akhir") return node; this.skipSep(); if (this.isKw("lain")) { this.advance(); node.elseBody = this.block(); } return node; }
+  whileStmt() { const hi = this.hdrInd | 0; return this.withElse(this._whileStmt(), hi); }
+  withElse(node, hi) { if (this.endKind === "akhir") return node; const kind = this.endKind; this.skipSep(); if (this.isKw("lain") && this.alignedAfter(kind, hi)) { const lt = this.advance(); this.hdrInd = lt.ind | 0; node.elseBody = this.block(); } return node; }
   _whileStmt() { const line = this.advance().line; const condition = this.expression(); return { type: "While", condition, body: this.block(), line }; }
-  repeatStmt() { return this.withElse(this._repeatStmt()); }
+  repeatStmt() { const hi = this.hdrInd | 0; return this.withElse(this._repeatStmt(), hi); }
   _repeatStmt() {
     const line = this.advance().line;
     if (this.current.type === "IDENT" && this.peek().type === "OP" && this.peek().value === "=") {
@@ -482,9 +526,10 @@ class Parser {
       return { type: "For", name, start, end, step, body: this.block(), line };
     }
     const count = this.expression();
+    if (this.current.type === "IDENT" && this.current.value === "kali" && (this.peek().type === "NEWLINE" || this.peek().type === "EOF" || this.peek().type === "KEYWORD" || (this.peek().type === "OP" && this.peek().value === "{"))) this.advance();
     return { type: "Repeat", count, body: this.block(), line };
   }
-  foreachStmt() { return this.withElse(this._foreachStmt()); }
+  foreachStmt() { const hi = this.hdrInd | 0; return this.withElse(this._foreachStmt(), hi); }
   _foreachStmt() {
     const line = this.advance().line;
     const names = [this.expectIdent("nama variabel setelah 'untuk'")];
@@ -495,6 +540,7 @@ class Parser {
     return { type: "ForEach", names, iterable, body: this.block(), line };
   }
   functionStmt() {
+    const hi = this.hdrInd | 0;
     const line = this.advance().line;
     const name = this.isOp("(") ? "<fungsi>" : this.expectIdent("nama fungsi");
     this.expectOp("(", "diharapkan '(' setelah nama fungsi.");
@@ -521,7 +567,10 @@ class Parser {
       }
     }
     this.expectOp(")", "daftar parameter belum ditutup dengan ')'.");
+    if (this.isOp("=")) { this.advance(); const ex = this.expression(); this.endKind = "same"; const rb = [{ type: "Return", value: ex, line }]; return { type: "Function", name, params, body: rb, line, isGen: false }; }
+    this.hdrInd = hi;
     const fbody = this.block();
+    if (!hasYield(fbody)) tailReturn(fbody);
     return { type: "Function", name, params, body: fbody, line, isGen: hasYield(fbody) };
   }
   returnStmt() {
@@ -530,28 +579,54 @@ class Parser {
     return { type: "Return", value: this.expression(), line };
   }
   tryStmt() {
+    const hi = this.hdrInd | 0;
     const line = this.advance().line;
+    this.hdrInd = hi;
     const body = this.block();
+    let kind = this.endKind;
     this.skipSep();
-    if (!this.isKw("tangkap")) {
-      if (this.isKw("akhirnya")) { this.advance(); return { type: "Try", body, name: null, handler: null, final: this.block(), line }; }
+    if (!(this.isKw("tangkap") && this.alignedAfter(kind, hi))) {
+      if (this.isKw("akhirnya") && this.alignedAfter(kind, hi)) { const ft = this.advance(); this.hdrInd = ft.ind | 0; return { type: "Try", body, name: null, handler: null, final: this.block(), line }; }
       throw new PlexityError("'coba' harus diikuti blok 'tangkap' atau 'akhirnya'.", this.current.line);
     }
-    this.advance();
+    const tt = this.advance();
     let name = null;
     if (this.current.type === "IDENT") name = this.advance().value;
+    this.hdrInd = tt.ind | 0;
     const handler = this.block();
+    kind = this.endKind;
     this.skipSep();
     let elseBody = null;
-    if (this.current.type === "IDENT" && this.current.value === "sukses" && this.peek().type === "OP" && this.peek().value === "{") { this.advance(); elseBody = this.block(); this.skipSep(); }
+    if (this.current.type === "IDENT" && this.current.value === "sukses" && ((this.peek().type === "OP" && this.peek().value === "{") || ((this.peek().type === "NEWLINE" || this.peek().type === "EOF") && this.alignedAfter(kind, hi) && kind !== "akhir"))) { const st = this.advance(); this.hdrInd = st.ind | 0; elseBody = this.block(); kind = this.endKind; this.skipSep(); }
     let fin = null;
-    if (this.endKind !== "akhir" && this.isKw("akhirnya")) { this.advance(); fin = this.block(); }
+    if (this.endKind !== "akhir" && this.isKw("akhirnya") && this.alignedAfter(kind, hi)) { const ft = this.advance(); this.hdrInd = ft.ind | 0; fin = this.block(); }
     return { type: "Try", body, name, handler, final: fin, elseBody, line };
   }
   switchStmt() {
+    const hi = this.hdrInd | 0;
     const line = this.advance().line;
     const subject = this.expression();
     this.skipSep();
+    if (!this.isOp("{")) {
+      if (!(this.current.bol && (this.current.ind | 0) > hi)) throw new PlexityError("'pilih' harus diikuti '{' atau baris 'kasus' yang menjorok.", this.current.line);
+      const cases = []; let def = null;
+      for (;;) {
+        this.skipSep();
+        const t = this.current;
+        if (t.type === "EOF" || this.isOp("}") || (t.bol && (t.ind | 0) <= hi)) break;
+        if (this.softEnd()) { this.advance(); continue; }
+        if (this.isKw("kasus")) {
+          const kt = this.advance();
+          const caseExpr = () => { const lo = this.expression(); if (this.isKw("sampai")) { const l = this.advance().line; return { type: "RangeCase", lo, hi: this.expression(), line: l }; } return lo; };
+          const exprs = [caseExpr()];
+          while (this.isOp(",")) { this.advance(); exprs.push(caseExpr()); }
+          this.hdrInd = kt.ind | 0; cases.push([exprs, this.block()]);
+        } else if (this.isKw("bawaan")) { const bt = this.advance(); this.hdrInd = bt.ind | 0; def = this.block(); }
+        else throw new PlexityError("di dalam 'pilih' hanya boleh ada 'kasus' atau 'bawaan'.", this.current.line);
+      }
+      if (this.softEnd() && (this.current.ind | 0) === hi) { this.advance(); this.endKind = "akhir"; } else this.endKind = "indent";
+      return { type: "Switch", subject, cases, def, line };
+    }
     this.expectOp("{", "'pilih' harus diikuti '{'.");
     const cases = [];
     let def = null;
@@ -603,24 +678,35 @@ class Parser {
     return left;
   }
   classStmt() {
+    const hi = this.hdrInd | 0;
     const line = this.advance().line;
     const name = this.expectIdent("nama kelas");
     let parent = null;
     if (this.isKw("turunan")) { this.advance(); parent = this.expectIdent("nama kelas induk"); }
+    const hadNl = this.current.type === "NEWLINE";
     this.skipSep();
-    let braceless = true;
-    if (this.isOp("{")) { this.advance(); braceless = false; }
+    let mode = "classic";
+    if (this.isOp("{")) { this.advance(); mode = "brace"; }
+    else if (hadNl && this.current.bol && (this.current.ind | 0) > hi) mode = "indent";
     const methods = [], statics = [];
     this.skipSep();
-    while (braceless ? !this.softEnd() : !this.isOp("}")) {
-      if (this.current.type === "EOF" || (braceless && this.isOp("}"))) throw new PlexityError("kelas belum ditutup: tambahkan 'akhir' (atau pakai { }).", line);
+    const member = () => {
+      this.hdrInd = this.current.ind | 0;
       if (this.current.type === "IDENT" && this.current.value === "statis" && this.peek().type === "KEYWORD" && this.peek().value === "fungsi") { this.advance(); statics.push(this.functionStmt()); }
       else if (!this.isKw("fungsi")) throw new PlexityError("di dalam 'kelas' hanya boleh ada 'fungsi' atau 'statis fungsi'.", this.current.line);
       else methods.push(this.functionStmt());
-      this.skipSep();
+    };
+    if (mode === "indent") {
+      for (;;) { this.skipSep(); const t = this.current; if (t.type === "EOF" || this.isOp("}") || (t.bol && (t.ind | 0) <= hi)) break; if (this.softEnd()) { this.advance(); continue; } member(); }
+      if (this.softEnd() && (this.current.ind | 0) === hi) { this.advance(); this.endKind = "akhir"; } else this.endKind = "indent";
+    } else {
+      while (mode === "classic" ? !this.softEnd() : !this.isOp("}")) {
+        if (this.current.type === "EOF" || (mode === "classic" && this.isOp("}"))) throw new PlexityError("kelas belum ditutup: menjoroklah isi kelas, atau tambahkan 'akhir' (atau pakai { }).", line);
+        member(); this.skipSep();
+      }
+      if (mode === "classic") this.advance(); else this.expectOp("}", "kelas belum ditutup dengan '}'.");
+      this.endKind = mode === "classic" ? "akhir" : "brace";
     }
-    if (braceless) this.advance(); else this.expectOp("}", "kelas belum ditutup dengan '}'.");
-    this.endKind = braceless ? "akhir" : "brace";
     return { type: "Class", name, parent, methods, statics, line };
   }
   dictComp(key, val, line) {
@@ -699,12 +785,32 @@ class Parser {
   bitxor() { let l = this.bitand(); while (this.isOp("^")) { const op = this.advance(); l = this.bin(l, op, this.bitand()); } return l; }
   bitand() { let l = this.shift(); while (this.isOp("&")) { const op = this.advance(); l = this.bin(l, op, this.shift()); } return l; }
   shift() { let l = this.term(); while (this.isOp("<<", ">>")) { const op = this.advance(); l = this.bin(l, op, this.term()); } return l; }
+  rangeExpr() {
+    const left = this.bitor();
+    if (this.isOp("..")) {
+      const line = this.advance().line, end = this.bitor();
+      let step = null;
+      if (this.isKw("langkah")) { this.advance(); step = this.bitor(); }
+      return { type: "Range", start: left, end, step, line };
+    }
+    return left;
+  }
+  natCmp() {
+    const t = this.current, n1 = this.peek(1), n2 = this.peek(2), n3 = this.peek(3), n4 = this.peek(4);
+    const id = (x, v) => (x.type === "IDENT" || x.type === "KEYWORD") && x.value === v, kw = id;
+    if (id(t, "sama") && kw(n1, "dengan")) return { op: "==", len: 2 };
+    if (kw(t, "tidak") && id(n1, "sama") && kw(n2, "dengan")) return { op: "!=", len: 3 };
+    if (id(t, "lebih") && kw(n1, "dari")) return kw(n2, "atau") && id(n3, "sama") && kw(n4, "dengan") ? { op: ">=", len: 5 } : { op: ">", len: 2 };
+    if (id(t, "kurang") && kw(n1, "dari")) return kw(n2, "atau") && id(n3, "sama") && kw(n4, "dengan") ? { op: "<=", len: 5 } : { op: "<", len: 2 };
+    return null;
+  }
   comparison() {
-    let left = this.bitor(), chain = null;
-    while (this.isOp("<", "<=", ">", ">=") || this.isKw("dalam") || ((this.isKw("tidak") || this.isKw("bukan")) && this.peek().type === "KEYWORD" && this.peek().value === "dalam")) {
-      let neg = false;
-      if (this.isKw("tidak", "bukan")) { this.advance(); neg = true; }
-      const op = this.advance(), right = this.bitor(), cmp0 = this.bin(left, op, right);
+    let left = this.rangeExpr(), chain = null, nat = null;
+    while (this.isOp("<", "<=", ">", ">=") || this.isKw("dalam") || ((this.isKw("tidak") || this.isKw("bukan")) && this.peek().type === "KEYWORD" && this.peek().value === "dalam") || (nat = this.natCmp())) {
+      let neg = false, op;
+      if (nat) { const f = this.current; for (let q = 0; q < nat.len; q++) this.advance(); op = { type: "OP", value: nat.op, line: f.line, col: f.col }; nat = null; }
+      else { if (this.isKw("tidak", "bukan")) { this.advance(); neg = true; } op = this.advance(); }
+      const right = this.rangeExpr(), cmp0 = this.bin(left, op, right);
       const cmp = neg ? { type: "Unary", op: "tidak", operand: cmp0, line: op.line } : cmp0;
       chain = chain ? { type: "Binary", left: chain, op: "dan", right: cmp, line: op.line } : cmp;
       left = right;
@@ -2923,6 +3029,16 @@ class Interpreter {
       this.checkKey(k, e.line);
       out.set(k, await this.evaluate(e.val, local));
     }
+    return out;
+  }
+  async ev_Range(e, env) {
+    const a = await this.evaluate(e.start, env), b = await this.evaluate(e.end, env), s0 = e.step ? await this.evaluate(e.step, env) : null;
+    for (const v of [a, b]) if (typeof v !== "number" || !Number.isFinite(v)) throw new PlexityError("rentang 'a..b' membutuhkan angka di kedua ujung.", e.line);
+    if (s0 !== null && (typeof s0 !== "number" || !Number.isFinite(s0) || s0 === 0)) throw new PlexityError("langkah rentang harus angka bukan nol.", e.line);
+    const step = s0 !== null ? Math.abs(s0) : 1, up = b >= a, out = [];
+    const n = Math.floor(Math.abs(b - a) / step + 1e-9) + 1;
+    if (n > 5000000) throw new PlexityError("rentang terlalu besar (maksimal 5.000.000 angka).", e.line);
+    for (let i = 0; i < n; i++) out.push(up ? a + i * step : a - i * step);
     return out;
   }
   async ev_Cond(e, env) { return truthy(await this.evaluate(e.cond, env)) ? this.evaluate(e.then, env) : this.evaluate(e.other, env); }
