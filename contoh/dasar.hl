@@ -1,0 +1,13 @@
+pakai sys.
+
+~~ HeLang 1.4: konstanta dengan sys.const dibaca lewat @nama (tanpa batas)
+sys.const("a_dua", 1 + 1).
+sys.const("a_tujuh", (@a_dua * @a_dua * @a_dua) - 1).
+
+sys.stdout("Halo, dunia!").
+sys.stdout(@a_tujuh).
+sys.stdout(@a_tujuh * @a_tujuh).
+
+~~ variabel biasa tetap linear
+sys.var("a_x", @a_dua + 1).
+sys.stdout(a_x * ^a_x).

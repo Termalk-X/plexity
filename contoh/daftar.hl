@@ -1,0 +1,16 @@
+pakai sys.
+
+~~ HeLang 1.3: daftar linear
+rumus dua() :: 1 + 1.
+rumus tiga() :: dua() + 1.
+rumus lima() :: dua() + tiga().
+
+rumus jumlah(d_x) ::
+  jika kosong(^d_x) maka buang(d_x, 0)
+  lain jumlah(ekor(d_x)) + kepala(^d_x).
+
+rumus d_isi() :: [lima(), dua(), tiga(), 1].
+
+sys.stdout(teks(d_isi())).
+sys.stdout("jumlah = " ++ teks(jumlah(d_isi()))).
+sys.stdout(teks(balik(gabung(d_isi(), [0, 1])))).

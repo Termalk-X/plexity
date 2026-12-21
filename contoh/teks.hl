@@ -1,0 +1,15 @@
+pakai sys.
+
+~~ HeLang 1.4: fungsi teks
+sys.const("a_dua", 1 + 1).
+
+sys.var("t_kal", "belajar helang itu rumit").
+sys.var("d_kata", pisah(t_kal, " ")).
+sys.stdout(teks(^d_kata)).
+sys.stdout(teks(ukuran(^d_kata)) ++ " kata").
+sys.stdout(besar(rangkai(balik(d_kata), "-"))).
+
+sys.var("t_x", "HeLang").
+sys.stdout(kecil(^t_x)).
+sys.stdout(potong(t_x, 0, @a_dua)).
+sys.stdout(teks(cari("helang", "lan"))).

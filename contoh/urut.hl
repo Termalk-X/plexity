@@ -1,0 +1,18 @@
+pakai sys.
+
+~~ Insertion sort dengan daftar linear dan 2 nyawa.
+rumus dua() :: 1 + 1.
+rumus tiga() :: dua() + 1.
+rumus lima() :: dua() + tiga().
+
+rumus sisip(a_v, d_x) ::
+  jika kosong(^d_x) maka sambung(a_v, d_x)
+  lain misal sys.var("a_h", kepala(^d_x)) dalam
+       jika ^a_v <= ^a_h maka buang(a_h, sambung(a_v, d_x))
+       lain sambung(a_h, sisip(a_v, ekor(d_x))).
+
+rumus urut(d_x) ::
+  jika kosong(^d_x) maka d_x
+  lain misal sys.var("a_h", kepala(^d_x)) dalam sisip(a_h, urut(ekor(d_x))).
+
+sys.stdout(teks(urut([lima(), 1, tiga(), 0, dua(), lima() + 1]))).
