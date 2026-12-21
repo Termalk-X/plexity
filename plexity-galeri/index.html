@@ -83,7 +83,7 @@ pre.code{margin:0;padding:12px 14px;background:#0b1324;color:#e2e8f0;border-radi
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "7.2 VR4C4";
+const VERSION = "7.5 VR4C4";
 const MAX_DEPTH = 5000;
 const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'", "tetap": "Konstanta yang tidak bisa diubah: tetap PI2 = 6.28", "uji": "Blok uji otomatis: uji \"nama\" { pastikan 1 + 1 adalah 2 }"};
 const SOFT_DOCS = {"akhir": "Penutup blok tanpa kurung kurawal: jika x > 5 ... akhir", "hapuskan": "Hapus (del): hapuskan x, hapuskan daftar[0], hapuskan kamus[\"a\"]", "umum": "Variabel global (global): umum total, di dalam fungsi", "luar": "Variabel fungsi pembungkus (nonlocal): luar hitung", "dari": "Ambil sebagian berkas (from): dari \"alat.pxy\" ambil sapa, pamit", "lambda": "Fungsi kecil gaya Python: lambda x, y => x + y", "ataujika": "Sama dengan 'lain jika' (elif): ataujika kondisi { }", "sukses": "Blok try-else: jalan jika 'coba' tidak error: sukses { }", "hasilkan_dari": "Hasilkan semua isi (yield from): hasilkan_dari daftar", "cetak": "Fungsi cetak (print): cetak(\"halo\", 5)", "adalah bukan": "Bukan sama dengan (is not): x adalah bukan kosong"};
@@ -1621,6 +1621,58 @@ class Interpreter {
     const wordsOf = (t) => (t.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}'-]*/gu) || []);
     const topWords = (ws, n) => { const m = new Map(); for (const w of ws) m.set(w, (m.get(w) || 0) + 1); return Array.from(m).sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1)).slice(0, n).map(([w, c]) => [w, c]); };
     const posInt = (nm, v, lo, hi) => { Z2(nm, v); if (v < lo || v > hi) throw new PlexityError("'" + nm + "' membutuhkan angka " + lo + " sampai " + hi + "."); return v; };
+    mod("ekstrak", {
+      angka: (a) => { needN("angka", a, 1); return (S2("angka", a[0]).match(/-?\d+(?:\.\d+)?/g) || []).map(Number); },
+      email: (a) => { needN("email", a, 1); return S2("email", a[0]).match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g) || []; },
+      url: (a) => { needN("url", a, 1); return (S2("url", a[0]).match(/https?:\/\/[^\s<>"')]+/g) || []).map((u) => u.replace(/[.,;:!?]+$/, "")); },
+      tagar: (a) => { needN("tagar", a, 1); return S2("tagar", a[0]).match(/#[\p{L}\p{N}_]+/gu) || []; },
+      sebutan: (a) => { needN("sebutan", a, 1); return S2("sebutan", a[0]).match(/(?<![\w.])@[\p{L}\p{N}_]+/gu) || []; },
+      tanggal: (a) => { needN("tanggal", a, 1); return S2("tanggal", a[0]).match(/\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\/\d{1,2}\/\d{4}\b/g) || []; },
+      telepon: (a) => { needN("telepon", a, 1); return (S2("telepon", a[0]).match(/(?:\+62|62|0)8\d{8,11}\b/g) || []); },
+    });
+    const bmiOf = (nm, w, h) => { if (w <= 0 || h <= 0) throw new PlexityError("'" + nm + "' membutuhkan berat dan tinggi lebih dari 0."); return w / Math.pow(h / 100, 2); };
+    mod("kesehatan", {
+      bmi: (a) => { needN("bmi", a, 2); return Math.round(bmiOf("bmi", N2("bmi", a[0]), N2("bmi", a[1])) * 10) / 10; },
+      kategori_bmi: (a) => { needN("kategori_bmi", a, 1); const b = N2("kategori_bmi", a[0]); if (b <= 0) throw new PlexityError("'kategori_bmi' membutuhkan BMI lebih dari 0."); return b < 18.5 ? "berat kurang" : b < 25 ? "normal" : b < 30 ? "berat lebih" : "obesitas"; },
+      bmr: (a) => { needN("bmr", a, 4); const w = N2("bmr", a[0]), h = N2("bmr", a[1]), u = N2("bmr", a[2]), jk = S2("bmr", a[3]).toLowerCase(); if (w <= 0 || h <= 0 || u <= 0) throw new PlexityError("'bmr' membutuhkan berat, tinggi, dan umur lebih dari 0."); if (jk !== "pria" && jk !== "wanita") throw new PlexityError("'bmr' menerima jenis kelamin \"pria\" atau \"wanita\"."); return Math.round(10 * w + 6.25 * h - 5 * u + (jk === "pria" ? 5 : -161)); },
+      kalori_harian: (a) => { needN("kalori_harian", a, 2); const b = N2("kalori_harian", a[0]), k = S2("kalori_harian", a[1]).toLowerCase(), f = { rendah: 1.2, ringan: 1.375, sedang: 1.55, tinggi: 1.725, "sangat tinggi": 1.9 }[k]; if (!f) throw new PlexityError("'kalori_harian' mengenal aktivitas: rendah, ringan, sedang, tinggi, sangat tinggi."); return Math.round(b * f); },
+      detak_maks: (a) => { needN("detak_maks", a, 1); const u = N2("detak_maks", a[0]); if (u <= 0 || u > 120) throw new PlexityError("'detak_maks' menerima umur 1 sampai 120."); return Math.round(220 - u); },
+      air_harian: (a) => { needN("air_harian", a, 1); const w = N2("air_harian", a[0]); if (w <= 0) throw new PlexityError("'air_harian' membutuhkan berat lebih dari 0."); return Math.round(w * 30); },
+    });
+    const PAL_D = ["Budi", "Siti", "Agus", "Dewi", "Rina", "Andi", "Wulan", "Bayu", "Citra", "Dimas", "Eka", "Fajar", "Gita", "Hendra", "Intan", "Joko", "Kartika", "Lestari", "Mira", "Nanda"];
+    const PAL_B = ["Santoso", "Wijaya", "Pratama", "Lestari", "Hidayat", "Saputra", "Kusuma", "Nugroho", "Putri", "Rahman", "Setiawan", "Wibowo"];
+    const PAL_K = ["Jakarta", "Bandung", "Surabaya", "Medan", "Yogyakarta", "Makassar", "Semarang", "Denpasar", "Palembang", "Malang"];
+    const PAL_W = "dan yang di ke dari untuk dengan pada ini itu belajar membuat program bahasa sederhana kode mudah cepat teman kita bisa hari baru bermain data contoh menulis membaca".split(" ");
+    const pick1 = (l) => l[Math.floor(Math.random() * l.length)];
+    const palNama = () => pick1(PAL_D) + " " + pick1(PAL_B);
+    const palEmail = (n) => n.toLowerCase().replace(/[^a-z]+/g, ".") + (10 + Math.floor(Math.random() * 90)) + "@example.com";
+    const palHp = () => "0812" + String(Math.floor(Math.random() * 1e7)).padStart(7, "0");
+    mod("palsu", {
+      nama: (a) => { needN("nama", a, 0); return palNama(); },
+      email: (a) => { needN("email", a, 0, 1); return palEmail(a.length ? S2("email", a[0]) : palNama()); },
+      telepon: (a) => { needN("telepon", a, 0); return palHp(); },
+      kalimat: (a) => { needN("kalimat", a, 0, 1); const n = a.length ? Z2("kalimat", a[0]) : 8; if (n < 1 || n > 200) throw new PlexityError("'kalimat' menerima 1 sampai 200 kata."); const w = Array.from({ length: n }, () => pick1(PAL_W)); return w[0].charAt(0).toUpperCase() + w[0].slice(1) + (n > 1 ? " " + w.slice(1).join(" ") : "") + "."; },
+      tanggal: (a) => { needN("tanggal", a, 0, 2); const y1 = a.length > 0 ? Z2("tanggal", a[0]) : 1990, y2 = a.length > 1 ? Z2("tanggal", a[1]) : 2005; if (y1 > y2 || y1 < 1 || y2 > 9999) throw new PlexityError("'tanggal' membutuhkan rentang tahun yang valid."); const y = y1 + Math.floor(Math.random() * (y2 - y1 + 1)), m = 1 + Math.floor(Math.random() * 12), dim = new Date(Date.UTC(y, m, 0)).getUTCDate(), d = 1 + Math.floor(Math.random() * dim); return String(y).padStart(4, "0") + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0"); },
+      pengguna: (a) => { needN("pengguna", a, 0); const n = palNama(), m = new Map(); m.set("nama", n); m.set("email", palEmail(n)); m.set("telepon", palHp()); m.set("umur", 17 + Math.floor(Math.random() * 40)); m.set("kota", pick1(PAL_K)); return m; },
+    });
+    mod("bagan", {
+      sparkline: (a) => { needN("sparkline", a, 1); const v = a[0]; if (!Array.isArray(v) || !v.length) throw new PlexityError("'sparkline' membutuhkan daftar angka yang tidak kosong."); const n = v.map((x) => N2("sparkline", x)), lo = Math.min(...n), hi = Math.max(...n), G8 = "\u2581\u2582\u2583\u2584\u2585\u2586\u2587\u2588"; return n.map((x) => (hi === lo ? G8[3] : G8[Math.round((x - lo) / (hi - lo) * 7)])).join(""); },
+      bar: (a) => { needN("bar", a, 2, 3); const x = N2("bar", a[0]), mx = N2("bar", a[1]), w = a.length > 2 ? Z2("bar", a[2]) : 20; if (mx <= 0) throw new PlexityError("'bar' membutuhkan nilai maksimum lebih dari 0."); if (w < 1 || w > 200) throw new PlexityError("'bar' menerima lebar 1 sampai 200."); const f = Math.max(0, Math.min(w, Math.round(x / mx * w))); return "\u2588".repeat(f) + "\u2591".repeat(w - f); },
+      batang: (a) => { needN("batang", a, 1, 2); const src = a[0], w = a.length > 1 ? Z2("batang", a[1]) : 20; if (w < 1 || w > 200) throw new PlexityError("'batang' menerima lebar 1 sampai 200."); const rows = src instanceof Map ? Array.from(src.entries()) : (Array.isArray(src) ? src : null); if (!rows || !rows.length) throw new PlexityError("'batang' membutuhkan kamus atau daftar pasangan [label, nilai] yang tidak kosong."); const items = rows.map((p) => { if (!Array.isArray(p) || p.length !== 2) throw new PlexityError("'batang' membutuhkan pasangan [label, nilai]."); return [toText(p[0]), N2("batang", p[1])]; }); const mx = Math.max(...items.map((p) => p[1]), 0), lw = Math.max(...items.map((p) => Array.from(p[0]).length)); return items.map((p) => { const f = mx > 0 ? Math.max(0, Math.round(p[1] / mx * w)) : 0; return p[0] + " ".repeat(lw - Array.from(p[0]).length) + " | " + "\u2588".repeat(f) + " " + p[1]; }).join("\n"); },
+      histogram: (a) => { needN("histogram", a, 1, 2); const v = a[0], k = a.length > 1 ? Z2("histogram", a[1]) : 5; if (!Array.isArray(v) || !v.length) throw new PlexityError("'histogram' membutuhkan daftar angka yang tidak kosong."); if (k < 1 || k > 50) throw new PlexityError("'histogram' menerima 1 sampai 50 kotak."); const n = v.map((x) => N2("histogram", x)), lo = Math.min(...n), hi = Math.max(...n), step = (hi - lo) / k || 1, cnt = new Array(k).fill(0); for (const x of n) cnt[Math.min(k - 1, Math.floor((x - lo) / step))]++; const fm = (x) => String(Math.round(x * 100) / 100); const lab = cnt.map((_, i) => fm(lo + i * step) + " - " + fm(i === k - 1 ? hi : lo + (i + 1) * step)), lw = Math.max(...lab.map((s) => s.length)); return cnt.map((c, i) => lab[i] + " ".repeat(lw - lab[i].length) + " | " + "\u2588".repeat(c) + " " + c).join("\n"); },
+    });
+    const BLN75 = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"], HRI75 = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    const parseTgl75 = (nm, t) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t); if (!m) throw new PlexityError("'" + nm + "' membutuhkan tanggal berbentuk 2026-12-21."); const y = +m[1], mo = +m[2], d = +m[3], dt = new Date(Date.UTC(y, mo - 1, d)); if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) throw new PlexityError("'" + nm + "' menerima tanggal yang tidak ada di kalender."); return { y, mo, d, w: dt.getUTCDay() }; };
+    const idNum75 = (x, d) => { const s = Math.abs(x).toFixed(d).split("."); return (x < 0 && Number(Math.abs(x).toFixed(d)) !== 0 ? "-" : "") + s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".") + (s[1] ? "," + s[1] : ""); };
+    mod("rapi", {
+      tanggal: (a) => { needN("tanggal", a, 1); const p = parseTgl75("tanggal", S2("tanggal", a[0])); return p.d + " " + BLN75[p.mo - 1] + " " + p.y; },
+      hari_tanggal: (a) => { needN("hari_tanggal", a, 1); const p = parseTgl75("hari_tanggal", S2("hari_tanggal", a[0])); return HRI75[p.w] + ", " + p.d + " " + BLN75[p.mo - 1] + " " + p.y; },
+      durasi: (a) => { needN("durasi", a, 1); const s = Z2("durasi", a[0]); if (s < 0) throw new PlexityError("'durasi' membutuhkan detik tidak negatif."); const u = [["hari", 86400], ["jam", 3600], ["menit", 60], ["detik", 1]]; let r = s; const o = []; for (const [n, k] of u) { const q = Math.floor(r / k); r -= q * k; if (q) o.push(q + " " + n); } return o.length ? o.join(" ") : "0 detik"; },
+      daftar: (a) => { needN("daftar", a, 1); const v = a[0]; if (!Array.isArray(v)) throw new PlexityError("'daftar' membutuhkan daftar."); const t = v.map((x) => toText(x)); return t.length < 3 ? t.join(" dan ") : t.slice(0, -1).join(", ") + ", dan " + t[t.length - 1]; },
+      angka: (a) => { needN("angka", a, 1, 2); const x = N2("angka", a[0]), d = a.length > 1 ? Z2("angka", a[1]) : 0; if (d < 0 || d > 10) throw new PlexityError("'angka' menerima desimal 0 sampai 10."); return idNum75(x, d); },
+      persen: (a) => { needN("persen", a, 1, 2); const x = N2("persen", a[0]), d = a.length > 1 ? Z2("persen", a[1]) : 0; if (d < 0 || d > 10) throw new PlexityError("'persen' menerima desimal 0 sampai 10."); return idNum75(x * 100, d) + "%"; },
+      urutan: (a) => { needN("urutan", a, 1); const n = Z2("urutan", a[0]); if (n < 1) throw new PlexityError("'urutan' membutuhkan bilangan bulat positif."); return "ke-" + n; },
+    });
     mod("naskah", {
       kalimat: (a) => { needN("kalimat", a, 1); return S2("kalimat", a[0]).split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean); },
       frekuensi_kata: (a) => { needN("frekuensi_kata", a, 1, 2); const n = a.length === 2 ? posInt("frekuensi_kata", a[1], 1, 1000) : 10; return topWords(wordsOf(S2("frekuensi_kata", a[0])), n); },
@@ -3015,6 +3067,42 @@ class Interpreter {
       H72.urutkan = (t, a) => { I.need("urutkan", a, 0); return [...t].sort(cmpv72); };
       H72.jumlah = (t, a) => { I.need("jumlah", a, 0); let s = 0; for (const v of t) s += NMB72("jumlah", v); return s; };
     }
+    // ----- metode baru 7.3 -----
+    const numList73 = (nm, t) => { if (!t.length) throw new PlexityError("'" + nm + "' tidak bisa untuk daftar kosong."); return t.map((x) => NMB72(nm, x)); };
+    const mean73 = (v) => v.reduce((s, x) => s + x, 0) / v.length;
+    const strList73 = (nm, v) => { if (!Array.isArray(v)) throw new PlexityError("'" + nm + "' membutuhkan daftar teks."); return v.map((x) => I.strArg(nm, x)); };
+    D72.rentang_nilai = (t, a) => { I.need("rentang_nilai", a, 0); const v = numList73("rentang_nilai", t); return v.reduce((p, x) => Math.max(p, x)) - v.reduce((p, x) => Math.min(p, x)); };
+    D72.varians = (t, a) => { I.need("varians", a, 0); const v = numList73("varians", t), m = mean73(v); return v.reduce((s, x) => s + (x - m) * (x - m), 0) / v.length; };
+    D72.simpangan = (t, a) => { I.need("simpangan", a, 0); return Math.sqrt(D72.varians(t, [])); };
+    D72.normalisasi = (t, a) => { I.need("normalisasi", a, 0); const v = numList73("normalisasi", t), lo = v.reduce((p, x) => Math.min(p, x)), hi = v.reduce((p, x) => Math.max(p, x)); return hi === lo ? v.map(() => 0) : v.map((x) => (x - lo) / (hi - lo)); };
+    D72.rata_bergerak = (t, a) => { I.need("rata_bergerak", a, 1); const n = I.intArg("rata_bergerak", a[0]); if (n < 1) throw new PlexityError("'rata_bergerak' membutuhkan jendela minimal 1."); const v = t.map((x) => NMB72("rata_bergerak", x)), r = []; for (let i = 0; i + n <= v.length; i++) r.push(mean73(v.slice(i, i + n))); return r; };
+    D72.ambil_tiap = (t, a) => { I.need("ambil_tiap", a, 1); const n = I.intArg("ambil_tiap", a[0]); if (n < 1) throw new PlexityError("'ambil_tiap' membutuhkan bilangan bulat positif."); return t.filter((_, i) => i % n === 0); };
+    D72.sama_dengan = (t, a) => { I.need("sama_dengan", a, 1); return eq(t, a[0]); };
+    T72.geser_huruf = (t, a) => { I.need("geser_huruf", a, 1); const sh = ((I.intArg("geser_huruf", a[0]) % 26) + 26) % 26; return t.replace(/[a-z]/gi, (c) => { const b = c <= "Z" ? 65 : 97; return String.fromCharCode((c.charCodeAt(0) - b + sh) % 26 + b); }); };
+    T72.huruf_pertama = (t, a) => { I.need("huruf_pertama", a, 0); const c = cp(t); return c.length ? c[0] : ""; };
+    T72.huruf_terakhir = (t, a) => { I.need("huruf_terakhir", a, 0); const c = cp(t); return c.length ? c[c.length - 1] : ""; };
+    T72.berisi_salah_satu = (t, a) => { I.need("berisi_salah_satu", a, 1); return strList73("berisi_salah_satu", a[0]).some((x) => t.includes(x)); };
+    T72.berisi_semua = (t, a) => { I.need("berisi_semua", a, 1); return strList73("berisi_semua", a[0]).every((x) => t.includes(x)); };
+    T72.mulai_salah_satu = (t, a) => { I.need("mulai_salah_satu", a, 1); return strList73("mulai_salah_satu", a[0]).some((x) => t.startsWith(x)); };
+    T72.akhir_salah_satu = (t, a) => { I.need("akhir_salah_satu", a, 1); return strList73("akhir_salah_satu", a[0]).some((x) => t.endsWith(x)); };
+    T72.potong_tiap = (t, a) => { I.need("potong_tiap", a, 1); const n = I.intArg("potong_tiap", a[0]); if (n < 1) throw new PlexityError("'potong_tiap' membutuhkan bilangan bulat positif."); const c = cp(t), r = []; for (let i = 0; i < c.length; i += n) r.push(c.slice(i, i + n).join("")); return r; };
+    A72.ke_oktal = (t, a) => { I.need("ke_oktal", a, 0); if (!Number.isInteger(t)) throw new PlexityError("'ke_oktal' membutuhkan bilangan bulat."); return (t < 0 ? "-" : "") + Math.abs(t).toString(8); };
+    A72.akar_ke = (t, a) => { I.need("akar_ke", a, 1); const n = I.intArg("akar_ke", a[0]); if (n < 1) throw new PlexityError("'akar_ke' membutuhkan bilangan bulat positif."); if (t < 0 && n % 2 === 0) throw new PlexityError("'akar_ke' tidak bisa akar genap dari bilangan negatif."); const r = t < 0 ? -Math.pow(-t, 1 / n) : Math.pow(t, 1 / n), rr = Math.round(r); return Math.abs(Math.pow(rr, n) - t) < 1e-9 ? rr : r; };
+    A72.logaritma = (t, a) => { I.need("logaritma", a, 0, 1); const b = a.length ? I.numArg("logaritma", a[0]) : 10; if (t <= 0 || b <= 0 || b === 1) throw new PlexityError("'logaritma' membutuhkan angka dan basis positif, basis bukan 1."); const r = Math.log(t) / Math.log(b), rr = Math.round(r); return Math.abs(r - rr) < 1e-12 ? rr : r; };
+    A72.ke_radian = (t, a) => { I.need("ke_radian", a, 0); return t * Math.PI / 180; };
+    A72.ke_derajat = (t, a) => { I.need("ke_derajat", a, 0); return t * 180 / Math.PI; };
+    A72.jarak_ke = (t, a) => { I.need("jarak_ke", a, 1); return Math.abs(t - I.numArg("jarak_ke", a[0])); };
+    K72.ambil_semua = (t, a) => { I.need("ambil_semua", a, 1); if (!Array.isArray(a[0])) throw new PlexityError("'ambil_semua' membutuhkan daftar kunci."); return a[0].map((k) => (t.has(k) ? t.get(k) : null)); };
+    K72.punya_semua = (t, a) => { I.need("punya_semua", a, 1); if (!Array.isArray(a[0])) throw new PlexityError("'punya_semua' membutuhkan daftar kunci."); return a[0].every((k) => t.has(k)); };
+    K72.punya_salah_satu = (t, a) => { I.need("punya_salah_satu", a, 1); if (!Array.isArray(a[0])) throw new PlexityError("'punya_salah_satu' membutuhkan daftar kunci."); return a[0].some((k) => t.has(k)); };
+    K72.rata_nilai = (t, a) => { I.need("rata_nilai", a, 0); if (!t.size) throw new PlexityError("'rata_nilai' tidak bisa untuk kamus kosong."); let s = 0; for (const v of t.values()) s += NMB72("rata_nilai", v); return s / t.size; };
+    K72.gabung_jumlah = (t, a) => { I.need("gabung_jumlah", a, 1); const o = a[0]; if (!(o instanceof Map)) throw new PlexityError("'gabung_jumlah' membutuhkan kamus."); const m = new Map(t); for (const [k, v] of o) m.set(k, (m.has(k) ? NMB72("gabung_jumlah", m.get(k)) : 0) + NMB72("gabung_jumlah", v)); return m; };
+    if (H72) {
+      const need1h = (nm, t) => { if (!t.size) throw new PlexityError("'" + nm + "' tidak bisa untuk himpunan kosong."); };
+      H72.maks = (t, a) => { I.need("maks", a, 0); need1h("maks", t); return [...t].reduce((p, x) => (cmpv72(x, p) > 0 ? x : p)); };
+      H72.min = (t, a) => { I.need("min", a, 0); need1h("min", t); return [...t].reduce((p, x) => (cmpv72(x, p) < 0 ? x : p)); };
+      H72.rata = (t, a) => { I.need("rata", a, 0); need1h("rata", t); let s = 0; for (const v of t) s += NMB72("rata", v); return s / t.size; };
+    }
     const flat = (v) => v.reduce((r, x) => r.concat(Array.isArray(x) ? flat(x) : [x]), []);
     M.daftar.ratakan = (t, a) => { I.need("ratakan", a, 0); return flat(t); };
     M.daftar.bagi = (t, a) => {
@@ -4258,7 +4346,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = PlexityCor
 
 const META=PlexityCore.meta();
 const KW=new Set(META.keywords),CONST=new Set(META.consts.concat(["ini","induk"])),BUILTIN=new Set(META.builtins);
-const MODS=new Set(["matematika","acak","waktu","tanggal","json","regex","statistik","koleksi","sandi","web","grafik","kura","sistem","kata","susunan","bilangan","uang","warna","satuan","geometri","kalender","matriks","validasi","csv","url","hash","uuid","pengaturan","bit","aljabar","kode","graf","fisika","algoritma","pecahan","kompleks","analisis","tampil","struktur","simulasi","naskah","permainan","jam","peta","rumus","vektor","logika","pola","peluang","deret","numpxy","pandxas","scipxy","itertxools","decxmal","difflxib","functxools","sklxearn","heapxq","textxwrap","sympxy","collxections","secrxets","timxeit"]);
+const MODS=new Set(["matematika","acak","waktu","tanggal","json","regex","statistik","koleksi","sandi","web","grafik","kura","sistem","kata","susunan","bilangan","uang","warna","satuan","geometri","kalender","matriks","validasi","csv","url","hash","uuid","pengaturan","bit","aljabar","kode","graf","fisika","algoritma","pecahan","kompleks","analisis","tampil","struktur","simulasi","naskah","permainan","jam","peta","rumus","vektor","logika","pola","peluang","deret","numpxy","pandxas","scipxy","itertxools","decxmal","difflxib","functxools","sklxearn","heapxq","textxwrap","sympxy","collxections","secrxets","timxeit","ekstrak","kesehatan","palsu","bagan","rapi"]);
 const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>Array.from((r||document).querySelectorAll(s));
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const TOKEN=/(#.*$)|("(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\])*'?)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_\u00C0-\u024F][A-Za-z0-9_\u00C0-\u024F]*)|(=>|[+\-*\/%=<>!]+)|([\s\S])/g;

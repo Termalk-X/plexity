@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dokumentasi PleXity 7.2 VR4C4</title>
+<title>Dokumentasi PleXity 7.5 VR4C4</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
-<meta name="description" content="Dokumentasi bahasa pemrograman PleXity 7.2 VR4C4 (.pxy): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
+<meta name="description" content="Dokumentasi bahasa pemrograman PleXity 7.5 VR4C4 (.pxy): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
 <style>
 :root {
   --bg: #f8fafc; --panel: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
@@ -127,7 +127,7 @@ code { overflow-wrap: anywhere; }
 <body>
 <header class="topbar">
   <button class="icon-btn" id="menu-btn" aria-label="Menu">&#9776;</button>
-  <a class="brand" href="#pengantar"><span class="logo"><img src="/logo-emblem.png" alt="" width="30" height="30" style="width:100%;height:100%;display:block"></span> Ple<i class="xx">X</i>ity <small>v7.2 VR4C4</small></a>
+  <a class="brand" href="#pengantar"><span class="logo"><img src="/logo-emblem.png" alt="" width="30" height="30" style="width:100%;height:100%;display:block"></span> Ple<i class="xx">X</i>ity <small>v7.5 VR4C4</small></a>
   <span class="spacer"></span>
   <input class="search" id="search" type="search" placeholder="Cari kata kunci atau metode ( / )" aria-label="Cari">
   <a class="icon-btn cmp-btn" id="cmp-top" href="/plexity-compiler/" target="_blank" rel="noopener">&#9654; Compiler</a>
@@ -191,6 +191,9 @@ code { overflow-wrap: anywhere; }
 <a href="#fitur7">Baru di 7 VR4C4</a>
 <a href="#fitur71">Baru di 7.1 VR4C4</a>
 <a href="#fitur72">Baru di 7.2 VR4C4</a>
+<a href="#fitur73">Baru di 7.3 VR4C4</a>
+<a href="#fitur74">Baru di 7.4 VR4C4</a>
+<a href="#fitur75">Baru di 7.5 VR4C4</a>
 <a href="#modul-bawaan">Modul bawaan</a>
 <h4>Referensi</h4>
 <a href="#kata-kunci">Kata kunci</a>
@@ -2097,6 +2100,205 @@ andi
   <div class="note"><b>Perbaikan:</b> urutan daftar "Baru di" di menu samping sekarang menaik (6.9, 7, 7.1, 7.2). Sebelumnya 7.1 dan 7 muncul sebelum 6.9. Metode yang butuh fungsi memakai lambda <code>x =&gt; ...</code> seperti <code>petakan</code> dan <code>saring</code>.</div>
 </section>
 
+<section id="fitur73">
+  <h2>Baru di Ple<i class="xx">X</i>ity 7.3 VR4C4: statistik, teks, dan editor</h2>
+  <p>Pembaruan bertahap. <b>Sintaks tidak berubah</b>, jadi semua program lama tetap berjalan. Ada <b>29 metode baru</b> dan dua perbaikan editor compiler.</p>
+  <h3>Metode baru</h3>
+  <ul>
+    <li><b>Daftar (7):</b> <code>rentang_nilai</code>, <code>varians</code>, <code>simpangan</code>, <code>normalisasi</code>, <code>rata_bergerak</code>, <code>ambil_tiap</code>, <code>sama_dengan</code>.</li>
+    <li><b>Teks (8):</b> <code>geser_huruf</code>, <code>huruf_pertama</code>, <code>huruf_terakhir</code>, <code>berisi_salah_satu</code>, <code>berisi_semua</code>, <code>mulai_salah_satu</code>, <code>akhir_salah_satu</code>, <code>potong_tiap</code>.</li>
+    <li><b>Angka (6):</b> <code>ke_oktal</code>, <code>akar_ke</code>, <code>logaritma</code>, <code>ke_radian</code>, <code>ke_derajat</code>, <code>jarak_ke</code>.</li>
+    <li><b>Kamus (5):</b> <code>ambil_semua</code>, <code>punya_semua</code>, <code>punya_salah_satu</code>, <code>rata_nilai</code>, <code>gabung_jumlah</code>.</li>
+    <li><b>Himpunan (3):</b> <code>maks</code>, <code>min</code>, <code>rata</code>.</li>
+  </ul>
+  <h3>Perbaikan</h3>
+  <ul>
+    <li><b>Indentasi otomatis:</b> mengetik <code>kasus</code> atau <code>bawaan</code> di awal baris sekarang otomatis disejajarkan dengan <code>kasus</code> sebelumnya, seperti <code>lain</code> dan <code>tangkap</code>. Indentasi dengan tab juga didukung.</li>
+    <li><b>Dokumentasi:</b> tabel modul <code>bilangan</code> kini memuat <code>genap</code>, <code>ganjil</code>, <code>batasi</code>, <code>persen</code>, dan <code>bulatkan_ke</code> dari 7.1.</li>
+  </ul>
+  <div class="example">
+<div class="bar"><span class="grow">plexity</span></div>
+<pre><code class="pxy">data = [4, 8, 6, 5, 3, 9]
+tulis data.rentang_nilai()
+tulis data.varians()
+tulis data.rata_bergerak(3)
+tulis data.normalisasi()
+tulis data.ambil_tiap(2)
+tulis [1, 2, 3].sama_dengan([1, 2, 3])
+
+tulis &quot;Halo&quot;.geser_huruf(3)
+tulis &quot;kucing&quot;.huruf_pertama()
+tulis &quot;belajar plexity&quot;.berisi_semua([&quot;belajar&quot;, &quot;plexity&quot;])
+tulis &quot;file.pxy&quot;.akhir_salah_satu([&quot;.pxy&quot;, &quot;.txt&quot;])
+tulis &quot;abcdefg&quot;.potong_tiap(3)
+
+tulis 64.akar_ke(3)
+tulis 1000.logaritma()
+tulis 8.logaritma(2)
+tulis 180.ke_radian()
+tulis 9.jarak_ke(14)
+tulis 511.ke_oktal()
+
+stok = {apel: 5, jeruk: 3}
+tulis stok.gabung_jumlah({apel: 2, pir: 4})
+tulis stok.ambil_semua([&quot;apel&quot;, &quot;mangga&quot;])
+tulis stok.punya_semua([&quot;apel&quot;, &quot;jeruk&quot;])
+tulis stok.rata_nilai()
+tulis himpunan([3, 9, 5]).maks()</code></pre>
+<pre class="out">6
+4.4722222222
+[6, 6.3333333333, 4.6666666667, 5.6666666667]
+[0.1666666667, 0.8333333333, 0.5, 0.3333333333, 0, 1]
+[4, 6, 3]
+benar
+Kdor
+k
+benar
+benar
+[abc, def, g]
+4
+3
+3
+3.1415926536
+5
+777
+{apel: 7, jeruk: 3, pir: 4}
+[5, kosong]
+benar
+4
+9</pre>
+</div>
+  <div class="note"><b>Koreksi:</b> di 7.2 kukatakan metode himpunan belum muncul di pelengkap kode. Ternyata pelengkap sudah memuat semua metode, termasuk himpunan, jadi tidak ada yang perlu diubah.</div>
+</section>
+
+<section id="fitur74">
+  <h2>Baru di Ple<i class="xx">X</i>ity 7.4 VR4C4: tiga modul baru</h2>
+  <p>Pembaruan bertahap. <b>Sintaks tidak berubah</b>, jadi semua program lama tetap berjalan. Modul <code>ekstrak</code>, <code>kesehatan</code>, dan <code>palsu</code> langsung tersedia tanpa <code>ambil</code>, dan namanya muncul di pelengkap kode.</p>
+  <h3>ekstrak: ambil data dari teks</h3>
+<div class="tw"><table><thead><tr><th>Fungsi</th><th>Kegunaan</th></tr></thead><tbody>
+<tr class="ref-row"><td><code>ekstrak.angka(t)</code></td><td>Semua angka (termasuk negatif dan desimal) sebagai daftar angka.</td></tr>
+<tr class="ref-row"><td><code>ekstrak.email(t)</code></td><td>Daftar alamat email.</td></tr>
+<tr class="ref-row"><td><code>ekstrak.url(t)</code></td><td>Daftar tautan http dan https.</td></tr>
+<tr class="ref-row"><td><code>ekstrak.tagar(t)</code></td><td>Daftar #tagar.</td></tr>
+<tr class="ref-row"><td><code>ekstrak.sebutan(t)</code></td><td>Daftar @sebutan (alamat email tidak ikut).</td></tr>
+<tr class="ref-row"><td><code>ekstrak.tanggal(t)</code></td><td>Tanggal berbentuk 2026-12-21 atau 21/12/2026.</td></tr>
+<tr class="ref-row"><td><code>ekstrak.telepon(t)</code></td><td>Nomor ponsel Indonesia (08..., 628..., +628...).</td></tr>
+</tbody></table></div>
+  <h3>kesehatan: rumus umum</h3>
+<div class="tw"><table><thead><tr><th>Fungsi</th><th>Kegunaan</th></tr></thead><tbody>
+<tr class="ref-row"><td><code>kesehatan.bmi(berat_kg, tinggi_cm)</code></td><td>Indeks massa tubuh, satu desimal.</td></tr>
+<tr class="ref-row"><td><code>kesehatan.kategori_bmi(bmi)</code></td><td>&quot;berat kurang&quot;, &quot;normal&quot;, &quot;berat lebih&quot;, atau &quot;obesitas&quot; (batas 18,5, 25, dan 30).</td></tr>
+<tr class="ref-row"><td><code>kesehatan.bmr(berat, tinggi, umur, jk)</code></td><td>Perkiraan kalori istirahat (rumus Mifflin-St Jeor). jk: &quot;pria&quot; atau &quot;wanita&quot;.</td></tr>
+<tr class="ref-row"><td><code>kesehatan.kalori_harian(bmr, aktivitas)</code></td><td>BMR dikali faktor aktivitas: rendah, ringan, sedang, tinggi, sangat tinggi.</td></tr>
+<tr class="ref-row"><td><code>kesehatan.detak_maks(umur)</code></td><td>Perkiraan detak jantung maksimum (220 dikurangi umur).</td></tr>
+<tr class="ref-row"><td><code>kesehatan.air_harian(berat)</code></td><td>Perkiraan kebutuhan air dalam ml (30 ml per kg).</td></tr>
+</tbody></table></div>
+  <h3>palsu: data contoh acak</h3>
+<div class="tw"><table><thead><tr><th>Fungsi</th><th>Kegunaan</th></tr></thead><tbody>
+<tr class="ref-row"><td><code>palsu.nama()</code></td><td>Nama acak.</td></tr>
+<tr class="ref-row"><td><code>palsu.email(nama)</code></td><td>Email acak berakhiran example.com. Nama opsional.</td></tr>
+<tr class="ref-row"><td><code>palsu.telepon()</code></td><td>Nomor ponsel acak (diawali 0812).</td></tr>
+<tr class="ref-row"><td><code>palsu.kalimat(n)</code></td><td>Kalimat acak berisi n kata (bawaan 8).</td></tr>
+<tr class="ref-row"><td><code>palsu.tanggal(dari, ke)</code></td><td>Tanggal acak yang valid antara dua tahun (bawaan 1990 sampai 2005).</td></tr>
+<tr class="ref-row"><td><code>palsu.pengguna()</code></td><td>Kamus berisi nama, email, telepon, umur, dan kota.</td></tr>
+</tbody></table></div>
+  <div class="example">
+<div class="bar"><span class="grow">plexity</span></div>
+<pre><code class="pxy">teks_chat = &quot;Hubungi budi@example.com atau 081234567890 #belajar @alkha pada 2026-12-21&quot;
+tulis ekstrak.email(teks_chat)
+tulis ekstrak.telepon(teks_chat)
+tulis ekstrak.tagar(teks_chat)
+tulis ekstrak.sebutan(teks_chat)
+tulis ekstrak.tanggal(teks_chat)
+tulis ekstrak.angka(&quot;suhu -3.5 dan 20 derajat&quot;)
+
+b = kesehatan.bmi(65, 170)
+tulis b
+tulis kesehatan.kategori_bmi(b)
+tulis kesehatan.bmr(65, 170, 25, &quot;pria&quot;)
+tulis kesehatan.kalori_harian(1600, &quot;sedang&quot;)
+tulis kesehatan.detak_maks(20)
+tulis kesehatan.air_harian(65)
+
+user = palsu.pengguna()
+tulis user.kunci()
+tulis palsu.kalimat(5).panjang() &gt; 5
+tulis palsu.tanggal(2000, 2000).mulai(&quot;2000-&quot;)</code></pre>
+<pre class="out">[budi@example.com]
+[081234567890]
+[#belajar]
+[@alkha]
+[2026-12-21]
+[-3.5, 20]
+22.5
+normal
+1593
+2480
+200
+1950
+[nama, email, telepon, umur, kota]
+benar
+benar</pre>
+</div>
+  <div class="note">Rumus di <code>kesehatan</code> hanya perkiraan umum untuk belajar pemrograman, bukan saran medis. Data <code>palsu</code> dibuat acak dan hanya untuk contoh atau uji, jadi hasilnya berbeda tiap dijalankan.</div>
+</section>
+
+<section id="fitur75">
+  <h2>Baru di Ple<i class="xx">X</i>ity 7.5 VR4C4: bagan teks dan format rapi</h2>
+  <p>Pembaruan bertahap. <b>Sintaks tidak berubah</b>, jadi semua program lama tetap berjalan. Dua modul baru, <code>bagan</code> dan <code>rapi</code>, langsung tersedia tanpa <code>ambil</code> dan muncul di pelengkap kode.</p>
+  <h3>bagan: grafik dari teks</h3>
+<div class="tw"><table><thead><tr><th>Fungsi</th><th>Kegunaan</th></tr></thead><tbody>
+<tr class="ref-row"><td><code>bagan.sparkline(daftar)</code></td><td>Grafik mini satu baris dari daftar angka.</td></tr>
+<tr class="ref-row"><td><code>bagan.bar(nilai, maks, lebar)</code></td><td>Batang progres sepanjang lebar (bawaan 20).</td></tr>
+<tr class="ref-row"><td><code>bagan.batang(kamus, lebar)</code></td><td>Diagram batang banyak baris dari kamus atau daftar pasangan [label, nilai].</td></tr>
+<tr class="ref-row"><td><code>bagan.histogram(daftar, kotak)</code></td><td>Histogram teks dengan jumlah kotak tertentu (bawaan 5).</td></tr>
+</tbody></table></div>
+  <h3>rapi: format bahasa Indonesia</h3>
+<div class="tw"><table><thead><tr><th>Fungsi</th><th>Kegunaan</th></tr></thead><tbody>
+<tr class="ref-row"><td><code>rapi.tanggal(&quot;2026-12-21&quot;)</code></td><td>21 Desember 2026.</td></tr>
+<tr class="ref-row"><td><code>rapi.hari_tanggal(&quot;2026-12-21&quot;)</code></td><td>Senin, 21 Desember 2026.</td></tr>
+<tr class="ref-row"><td><code>rapi.durasi(detik)</code></td><td>Detik menjadi &quot;1 jam 5 menit 3 detik&quot;.</td></tr>
+<tr class="ref-row"><td><code>rapi.daftar(daftar)</code></td><td>&quot;a, b, dan c&quot; atau &quot;a dan b&quot;.</td></tr>
+<tr class="ref-row"><td><code>rapi.angka(n, desimal)</code></td><td>Pemisah ribuan titik, desimal koma: 1.234.567,89.</td></tr>
+<tr class="ref-row"><td><code>rapi.persen(pecahan, desimal)</code></td><td>0,756 menjadi 75,6%.</td></tr>
+<tr class="ref-row"><td><code>rapi.urutan(n)</code></td><td>3 menjadi ke-3.</td></tr>
+</tbody></table></div>
+  <div class="example">
+<div class="bar"><span class="grow">plexity</span></div>
+<pre><code class="pxy">tulis bagan.sparkline([1, 3, 2, 5, 8, 4])
+tulis bagan.bar(30, 40, 10)
+nilai = {Budi: 80, Sari: 95, Andi: 60}
+tulis bagan.batang(nilai, 20)
+tulis bagan.histogram([1, 2, 2, 3, 3, 3, 4, 4, 5, 9], 3)
+
+tulis rapi.tanggal(&quot;2026-12-21&quot;)
+tulis rapi.hari_tanggal(&quot;2026-12-21&quot;)
+tulis rapi.durasi(3903)
+tulis rapi.daftar([&quot;apel&quot;, &quot;jeruk&quot;, &quot;pir&quot;])
+tulis rapi.daftar([&quot;apel&quot;, &quot;jeruk&quot;])
+tulis rapi.angka(1234567.891, 2)
+tulis rapi.persen(0.756, 1)
+tulis rapi.urutan(3)</code></pre>
+<pre class="out">▁▃▂▅█▄
+████████░░
+Budi | █████████████████ 80
+Sari | ████████████████████ 95
+Andi | █████████████ 60
+1 - 3.67    | ██████ 6
+3.67 - 6.33 | ███ 3
+6.33 - 9    | █ 1
+21 Desember 2026
+Senin, 21 Desember 2026
+1 jam 5 menit 3 detik
+apel, jeruk, dan pir
+apel dan jeruk
+1.234.567,89
+75,6%
+ke-3</pre>
+</div>
+  <div class="note"><code>rapi.persen</code> menerima pecahan (0,756), bukan 75,6. Tanggal harus berbentuk <code>tahun-bulan-hari</code> dan yang tidak ada di kalender, seperti 2026-02-30, ditolak dengan pesan galat. Grafik <code>bagan</code> memakai huruf blok sehingga paling rapi dengan fon monospasi.</div>
+</section>
+
 <section id="modul-bawaan">
   <h2>Modul bawaan</h2>
   <p>Modul langsung tersedia tanpa <code>ambil</code>. Panggil isinya dengan titik, misalnya <code>matematika.akar(16)</code>.</p>
@@ -2237,6 +2439,10 @@ UGxleGl0eQ== PleXity</pre>
 <tr class="ref-row"><td><code>kombinasi(n, k)</code></td><td>Banyak cara memilih k dari n.</td></tr>
 <tr class="ref-row"><td><code>ke_biner(n), dari_biner(t)</code></td><td>Konversi biner.</td></tr>
 <tr class="ref-row"><td><code>ke_heksa(n), dari_heksa(t)</code></td><td>Konversi heksadesimal.</td></tr>
+<tr class="ref-row"><td><code>genap(n), ganjil(n)</code></td><td>Benar jika bilangan bulat genap atau ganjil.</td></tr>
+<tr class="ref-row"><td><code>batasi(x, bawah, atas)</code></td><td>Menjaga nilai di antara dua batas.</td></tr>
+<tr class="ref-row"><td><code>persen(bagian, total, desimal)</code></td><td>Persentase, dibulatkan (bawaan 1 desimal).</td></tr>
+<tr class="ref-row"><td><code>bulatkan_ke(x, k)</code></td><td>Membulatkan ke kelipatan terdekat k.</td></tr>
 <tr class="ref-row"><td><code>ke_romawi(n), dari_romawi(t)</code></td><td>Angka romawi (1 sampai 3999).</td></tr>
 <tr class="ref-row"><td><code>terbilang(n)</code></td><td>Ejaan bilangan dalam bahasa Indonesia.</td></tr>
 <tr class="ref-row"><td><code>digit(n), jumlah_digit(n)</code></td><td>Digit sebagai daftar dan jumlahnya.</td></tr>
@@ -2816,6 +3022,13 @@ UGxleGl0eQ== PleXity</pre>
 <tr class="ref-row"><td><code>terurut()</code></td><td>Benar jika sudah urut naik.</td></tr>
 <tr class="ref-row"><td><code>ulang(n)</code></td><td>Daftar diulang n kali.</td></tr>
 <tr class="ref-row"><td><code>urutkan_oleh(fungsi)</code></td><td>Mengurutkan berdasarkan hasil fungsi.</td></tr>
+<tr class="ref-row"><td><code>ambil_tiap(n)</code></td><td>Item pada posisi 0, n, 2n, dan seterusnya.</td></tr>
+<tr class="ref-row"><td><code>normalisasi()</code></td><td>Skala nilai ke 0 sampai 1.</td></tr>
+<tr class="ref-row"><td><code>rata_bergerak(n)</code></td><td>Rata-rata tiap jendela n item.</td></tr>
+<tr class="ref-row"><td><code>rentang_nilai()</code></td><td>Nilai terbesar dikurangi terkecil.</td></tr>
+<tr class="ref-row"><td><code>sama_dengan(lain)</code></td><td>Benar jika isinya sama persis.</td></tr>
+<tr class="ref-row"><td><code>simpangan()</code></td><td>Simpangan baku populasi.</td></tr>
+<tr class="ref-row"><td><code>varians()</code></td><td>Varians populasi.</td></tr>
 </tbody></table></div>
 <h3>Metode teks</h3>
 <div class="tw"><table><thead><tr><th>Metode</th><th>Fungsi</th></tr></thead><tbody>
@@ -2865,6 +3078,14 @@ UGxleGl0eQ== PleXity</pre>
 <tr class="ref-row"><td><code>sisip(posisi, x)</code></td><td>Menyisipkan x pada posisi.</td></tr>
 <tr class="ref-row"><td><code>tukar_besar_kecil()</code></td><td>Membalik besar kecil huruf.</td></tr>
 <tr class="ref-row"><td><code>urutkan_huruf()</code></td><td>Mengurutkan huruf.</td></tr>
+<tr class="ref-row"><td><code>akhir_salah_satu(daftar)</code></td><td>Benar jika berakhir dengan salah satu teks di daftar.</td></tr>
+<tr class="ref-row"><td><code>berisi_salah_satu(daftar)</code></td><td>Benar jika memuat salah satu teks di daftar.</td></tr>
+<tr class="ref-row"><td><code>berisi_semua(daftar)</code></td><td>Benar jika memuat semua teks di daftar.</td></tr>
+<tr class="ref-row"><td><code>geser_huruf(n)</code></td><td>Sandi Caesar: menggeser huruf a-z sejauh n.</td></tr>
+<tr class="ref-row"><td><code>huruf_pertama()</code></td><td>Huruf pertama.</td></tr>
+<tr class="ref-row"><td><code>huruf_terakhir()</code></td><td>Huruf terakhir.</td></tr>
+<tr class="ref-row"><td><code>mulai_salah_satu(daftar)</code></td><td>Benar jika diawali salah satu teks di daftar.</td></tr>
+<tr class="ref-row"><td><code>potong_tiap(n)</code></td><td>Daftar potongan sepanjang n huruf.</td></tr>
 </tbody></table></div>
 <h3>Metode angka</h3>
 <div class="tw"><table><thead><tr><th>Metode</th><th>Fungsi</th></tr></thead><tbody>
@@ -2898,6 +3119,12 @@ UGxleGl0eQ== PleXity</pre>
 <tr class="ref-row"><td><code>rupiah()</code></td><td>Teks seperti Rp 1.500.000.</td></tr>
 <tr class="ref-row"><td><code>sempurna()</code></td><td>Benar jika bilangan sempurna.</td></tr>
 <tr class="ref-row"><td><code>tanda()</code></td><td>-1, 0, atau 1.</td></tr>
+<tr class="ref-row"><td><code>akar_ke(n)</code></td><td>Akar pangkat n.</td></tr>
+<tr class="ref-row"><td><code>jarak_ke(x)</code></td><td>Selisih mutlak dengan x.</td></tr>
+<tr class="ref-row"><td><code>ke_derajat()</code></td><td>Radian menjadi derajat.</td></tr>
+<tr class="ref-row"><td><code>ke_oktal()</code></td><td>Teks oktal.</td></tr>
+<tr class="ref-row"><td><code>ke_radian()</code></td><td>Derajat menjadi radian.</td></tr>
+<tr class="ref-row"><td><code>logaritma(basis)</code></td><td>Logaritma, basis bawaan 10.</td></tr>
 </tbody></table></div>
 <h3>Metode kamus</h3>
 <div class="tw"><table><thead><tr><th>Metode</th><th>Fungsi</th></tr></thead><tbody>
@@ -2928,6 +3155,11 @@ UGxleGl0eQ== PleXity</pre>
 <tr class="ref-row"><td><code>nilai_unik()</code></td><td>Daftar nilai tanpa duplikat.</td></tr>
 <tr class="ref-row"><td><code>ubah_kunci(fungsi)</code></td><td>Kamus baru dengan kunci diubah fungsi.</td></tr>
 <tr class="ref-row"><td><code>urutkan_nilai(terbalik)</code></td><td>Kamus terurut menurut nilai; benar untuk turun.</td></tr>
+<tr class="ref-row"><td><code>ambil_semua(daftar)</code></td><td>Daftar nilai untuk tiap kunci (kosong bila tidak ada).</td></tr>
+<tr class="ref-row"><td><code>gabung_jumlah(lain)</code></td><td>Kamus baru; nilai kunci yang sama dijumlahkan.</td></tr>
+<tr class="ref-row"><td><code>punya_salah_satu(daftar)</code></td><td>Benar jika salah satu kunci ada.</td></tr>
+<tr class="ref-row"><td><code>punya_semua(daftar)</code></td><td>Benar jika semua kunci ada.</td></tr>
+<tr class="ref-row"><td><code>rata_nilai()</code></td><td>Rata-rata semua nilai.</td></tr>
 </tbody></table></div>
 <h3>Metode semua tipe</h3>
 <div class="tw"><table><thead><tr><th>Metode</th><th>Fungsi</th></tr></thead><tbody>
@@ -3052,13 +3284,13 @@ Halo Alkha!</pre>
 </section>
 </main>
 
-<footer>Dokumentasi PleXity 7.2 VR4C4 &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter PleXity.</footer>
+<footer>Dokumentasi PleXity 7.5 VR4C4 &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter PleXity.</footer>
 
 <script>
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "7.2 VR4C4";
+const VERSION = "7.5 VR4C4";
 const MAX_DEPTH = 5000;
 const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'", "tetap": "Konstanta yang tidak bisa diubah: tetap PI2 = 6.28", "uji": "Blok uji otomatis: uji \"nama\" { pastikan 1 + 1 adalah 2 }"};
 const SOFT_DOCS = {"akhir": "Penutup blok tanpa kurung kurawal: jika x > 5 ... akhir", "hapuskan": "Hapus (del): hapuskan x, hapuskan daftar[0], hapuskan kamus[\"a\"]", "umum": "Variabel global (global): umum total, di dalam fungsi", "luar": "Variabel fungsi pembungkus (nonlocal): luar hitung", "dari": "Ambil sebagian berkas (from): dari \"alat.pxy\" ambil sapa, pamit", "lambda": "Fungsi kecil gaya Python: lambda x, y => x + y", "ataujika": "Sama dengan 'lain jika' (elif): ataujika kondisi { }", "sukses": "Blok try-else: jalan jika 'coba' tidak error: sukses { }", "hasilkan_dari": "Hasilkan semua isi (yield from): hasilkan_dari daftar", "cetak": "Fungsi cetak (print): cetak(\"halo\", 5)", "adalah bukan": "Bukan sama dengan (is not): x adalah bukan kosong"};
@@ -4596,6 +4828,58 @@ class Interpreter {
     const wordsOf = (t) => (t.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}'-]*/gu) || []);
     const topWords = (ws, n) => { const m = new Map(); for (const w of ws) m.set(w, (m.get(w) || 0) + 1); return Array.from(m).sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1)).slice(0, n).map(([w, c]) => [w, c]); };
     const posInt = (nm, v, lo, hi) => { Z2(nm, v); if (v < lo || v > hi) throw new PlexityError("'" + nm + "' membutuhkan angka " + lo + " sampai " + hi + "."); return v; };
+    mod("ekstrak", {
+      angka: (a) => { needN("angka", a, 1); return (S2("angka", a[0]).match(/-?\d+(?:\.\d+)?/g) || []).map(Number); },
+      email: (a) => { needN("email", a, 1); return S2("email", a[0]).match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g) || []; },
+      url: (a) => { needN("url", a, 1); return (S2("url", a[0]).match(/https?:\/\/[^\s<>"')]+/g) || []).map((u) => u.replace(/[.,;:!?]+$/, "")); },
+      tagar: (a) => { needN("tagar", a, 1); return S2("tagar", a[0]).match(/#[\p{L}\p{N}_]+/gu) || []; },
+      sebutan: (a) => { needN("sebutan", a, 1); return S2("sebutan", a[0]).match(/(?<![\w.])@[\p{L}\p{N}_]+/gu) || []; },
+      tanggal: (a) => { needN("tanggal", a, 1); return S2("tanggal", a[0]).match(/\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\/\d{1,2}\/\d{4}\b/g) || []; },
+      telepon: (a) => { needN("telepon", a, 1); return (S2("telepon", a[0]).match(/(?:\+62|62|0)8\d{8,11}\b/g) || []); },
+    });
+    const bmiOf = (nm, w, h) => { if (w <= 0 || h <= 0) throw new PlexityError("'" + nm + "' membutuhkan berat dan tinggi lebih dari 0."); return w / Math.pow(h / 100, 2); };
+    mod("kesehatan", {
+      bmi: (a) => { needN("bmi", a, 2); return Math.round(bmiOf("bmi", N2("bmi", a[0]), N2("bmi", a[1])) * 10) / 10; },
+      kategori_bmi: (a) => { needN("kategori_bmi", a, 1); const b = N2("kategori_bmi", a[0]); if (b <= 0) throw new PlexityError("'kategori_bmi' membutuhkan BMI lebih dari 0."); return b < 18.5 ? "berat kurang" : b < 25 ? "normal" : b < 30 ? "berat lebih" : "obesitas"; },
+      bmr: (a) => { needN("bmr", a, 4); const w = N2("bmr", a[0]), h = N2("bmr", a[1]), u = N2("bmr", a[2]), jk = S2("bmr", a[3]).toLowerCase(); if (w <= 0 || h <= 0 || u <= 0) throw new PlexityError("'bmr' membutuhkan berat, tinggi, dan umur lebih dari 0."); if (jk !== "pria" && jk !== "wanita") throw new PlexityError("'bmr' menerima jenis kelamin \"pria\" atau \"wanita\"."); return Math.round(10 * w + 6.25 * h - 5 * u + (jk === "pria" ? 5 : -161)); },
+      kalori_harian: (a) => { needN("kalori_harian", a, 2); const b = N2("kalori_harian", a[0]), k = S2("kalori_harian", a[1]).toLowerCase(), f = { rendah: 1.2, ringan: 1.375, sedang: 1.55, tinggi: 1.725, "sangat tinggi": 1.9 }[k]; if (!f) throw new PlexityError("'kalori_harian' mengenal aktivitas: rendah, ringan, sedang, tinggi, sangat tinggi."); return Math.round(b * f); },
+      detak_maks: (a) => { needN("detak_maks", a, 1); const u = N2("detak_maks", a[0]); if (u <= 0 || u > 120) throw new PlexityError("'detak_maks' menerima umur 1 sampai 120."); return Math.round(220 - u); },
+      air_harian: (a) => { needN("air_harian", a, 1); const w = N2("air_harian", a[0]); if (w <= 0) throw new PlexityError("'air_harian' membutuhkan berat lebih dari 0."); return Math.round(w * 30); },
+    });
+    const PAL_D = ["Budi", "Siti", "Agus", "Dewi", "Rina", "Andi", "Wulan", "Bayu", "Citra", "Dimas", "Eka", "Fajar", "Gita", "Hendra", "Intan", "Joko", "Kartika", "Lestari", "Mira", "Nanda"];
+    const PAL_B = ["Santoso", "Wijaya", "Pratama", "Lestari", "Hidayat", "Saputra", "Kusuma", "Nugroho", "Putri", "Rahman", "Setiawan", "Wibowo"];
+    const PAL_K = ["Jakarta", "Bandung", "Surabaya", "Medan", "Yogyakarta", "Makassar", "Semarang", "Denpasar", "Palembang", "Malang"];
+    const PAL_W = "dan yang di ke dari untuk dengan pada ini itu belajar membuat program bahasa sederhana kode mudah cepat teman kita bisa hari baru bermain data contoh menulis membaca".split(" ");
+    const pick1 = (l) => l[Math.floor(Math.random() * l.length)];
+    const palNama = () => pick1(PAL_D) + " " + pick1(PAL_B);
+    const palEmail = (n) => n.toLowerCase().replace(/[^a-z]+/g, ".") + (10 + Math.floor(Math.random() * 90)) + "@example.com";
+    const palHp = () => "0812" + String(Math.floor(Math.random() * 1e7)).padStart(7, "0");
+    mod("palsu", {
+      nama: (a) => { needN("nama", a, 0); return palNama(); },
+      email: (a) => { needN("email", a, 0, 1); return palEmail(a.length ? S2("email", a[0]) : palNama()); },
+      telepon: (a) => { needN("telepon", a, 0); return palHp(); },
+      kalimat: (a) => { needN("kalimat", a, 0, 1); const n = a.length ? Z2("kalimat", a[0]) : 8; if (n < 1 || n > 200) throw new PlexityError("'kalimat' menerima 1 sampai 200 kata."); const w = Array.from({ length: n }, () => pick1(PAL_W)); return w[0].charAt(0).toUpperCase() + w[0].slice(1) + (n > 1 ? " " + w.slice(1).join(" ") : "") + "."; },
+      tanggal: (a) => { needN("tanggal", a, 0, 2); const y1 = a.length > 0 ? Z2("tanggal", a[0]) : 1990, y2 = a.length > 1 ? Z2("tanggal", a[1]) : 2005; if (y1 > y2 || y1 < 1 || y2 > 9999) throw new PlexityError("'tanggal' membutuhkan rentang tahun yang valid."); const y = y1 + Math.floor(Math.random() * (y2 - y1 + 1)), m = 1 + Math.floor(Math.random() * 12), dim = new Date(Date.UTC(y, m, 0)).getUTCDate(), d = 1 + Math.floor(Math.random() * dim); return String(y).padStart(4, "0") + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0"); },
+      pengguna: (a) => { needN("pengguna", a, 0); const n = palNama(), m = new Map(); m.set("nama", n); m.set("email", palEmail(n)); m.set("telepon", palHp()); m.set("umur", 17 + Math.floor(Math.random() * 40)); m.set("kota", pick1(PAL_K)); return m; },
+    });
+    mod("bagan", {
+      sparkline: (a) => { needN("sparkline", a, 1); const v = a[0]; if (!Array.isArray(v) || !v.length) throw new PlexityError("'sparkline' membutuhkan daftar angka yang tidak kosong."); const n = v.map((x) => N2("sparkline", x)), lo = Math.min(...n), hi = Math.max(...n), G8 = "\u2581\u2582\u2583\u2584\u2585\u2586\u2587\u2588"; return n.map((x) => (hi === lo ? G8[3] : G8[Math.round((x - lo) / (hi - lo) * 7)])).join(""); },
+      bar: (a) => { needN("bar", a, 2, 3); const x = N2("bar", a[0]), mx = N2("bar", a[1]), w = a.length > 2 ? Z2("bar", a[2]) : 20; if (mx <= 0) throw new PlexityError("'bar' membutuhkan nilai maksimum lebih dari 0."); if (w < 1 || w > 200) throw new PlexityError("'bar' menerima lebar 1 sampai 200."); const f = Math.max(0, Math.min(w, Math.round(x / mx * w))); return "\u2588".repeat(f) + "\u2591".repeat(w - f); },
+      batang: (a) => { needN("batang", a, 1, 2); const src = a[0], w = a.length > 1 ? Z2("batang", a[1]) : 20; if (w < 1 || w > 200) throw new PlexityError("'batang' menerima lebar 1 sampai 200."); const rows = src instanceof Map ? Array.from(src.entries()) : (Array.isArray(src) ? src : null); if (!rows || !rows.length) throw new PlexityError("'batang' membutuhkan kamus atau daftar pasangan [label, nilai] yang tidak kosong."); const items = rows.map((p) => { if (!Array.isArray(p) || p.length !== 2) throw new PlexityError("'batang' membutuhkan pasangan [label, nilai]."); return [toText(p[0]), N2("batang", p[1])]; }); const mx = Math.max(...items.map((p) => p[1]), 0), lw = Math.max(...items.map((p) => Array.from(p[0]).length)); return items.map((p) => { const f = mx > 0 ? Math.max(0, Math.round(p[1] / mx * w)) : 0; return p[0] + " ".repeat(lw - Array.from(p[0]).length) + " | " + "\u2588".repeat(f) + " " + p[1]; }).join("\n"); },
+      histogram: (a) => { needN("histogram", a, 1, 2); const v = a[0], k = a.length > 1 ? Z2("histogram", a[1]) : 5; if (!Array.isArray(v) || !v.length) throw new PlexityError("'histogram' membutuhkan daftar angka yang tidak kosong."); if (k < 1 || k > 50) throw new PlexityError("'histogram' menerima 1 sampai 50 kotak."); const n = v.map((x) => N2("histogram", x)), lo = Math.min(...n), hi = Math.max(...n), step = (hi - lo) / k || 1, cnt = new Array(k).fill(0); for (const x of n) cnt[Math.min(k - 1, Math.floor((x - lo) / step))]++; const fm = (x) => String(Math.round(x * 100) / 100); const lab = cnt.map((_, i) => fm(lo + i * step) + " - " + fm(i === k - 1 ? hi : lo + (i + 1) * step)), lw = Math.max(...lab.map((s) => s.length)); return cnt.map((c, i) => lab[i] + " ".repeat(lw - lab[i].length) + " | " + "\u2588".repeat(c) + " " + c).join("\n"); },
+    });
+    const BLN75 = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"], HRI75 = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    const parseTgl75 = (nm, t) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t); if (!m) throw new PlexityError("'" + nm + "' membutuhkan tanggal berbentuk 2026-12-21."); const y = +m[1], mo = +m[2], d = +m[3], dt = new Date(Date.UTC(y, mo - 1, d)); if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) throw new PlexityError("'" + nm + "' menerima tanggal yang tidak ada di kalender."); return { y, mo, d, w: dt.getUTCDay() }; };
+    const idNum75 = (x, d) => { const s = Math.abs(x).toFixed(d).split("."); return (x < 0 && Number(Math.abs(x).toFixed(d)) !== 0 ? "-" : "") + s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".") + (s[1] ? "," + s[1] : ""); };
+    mod("rapi", {
+      tanggal: (a) => { needN("tanggal", a, 1); const p = parseTgl75("tanggal", S2("tanggal", a[0])); return p.d + " " + BLN75[p.mo - 1] + " " + p.y; },
+      hari_tanggal: (a) => { needN("hari_tanggal", a, 1); const p = parseTgl75("hari_tanggal", S2("hari_tanggal", a[0])); return HRI75[p.w] + ", " + p.d + " " + BLN75[p.mo - 1] + " " + p.y; },
+      durasi: (a) => { needN("durasi", a, 1); const s = Z2("durasi", a[0]); if (s < 0) throw new PlexityError("'durasi' membutuhkan detik tidak negatif."); const u = [["hari", 86400], ["jam", 3600], ["menit", 60], ["detik", 1]]; let r = s; const o = []; for (const [n, k] of u) { const q = Math.floor(r / k); r -= q * k; if (q) o.push(q + " " + n); } return o.length ? o.join(" ") : "0 detik"; },
+      daftar: (a) => { needN("daftar", a, 1); const v = a[0]; if (!Array.isArray(v)) throw new PlexityError("'daftar' membutuhkan daftar."); const t = v.map((x) => toText(x)); return t.length < 3 ? t.join(" dan ") : t.slice(0, -1).join(", ") + ", dan " + t[t.length - 1]; },
+      angka: (a) => { needN("angka", a, 1, 2); const x = N2("angka", a[0]), d = a.length > 1 ? Z2("angka", a[1]) : 0; if (d < 0 || d > 10) throw new PlexityError("'angka' menerima desimal 0 sampai 10."); return idNum75(x, d); },
+      persen: (a) => { needN("persen", a, 1, 2); const x = N2("persen", a[0]), d = a.length > 1 ? Z2("persen", a[1]) : 0; if (d < 0 || d > 10) throw new PlexityError("'persen' menerima desimal 0 sampai 10."); return idNum75(x * 100, d) + "%"; },
+      urutan: (a) => { needN("urutan", a, 1); const n = Z2("urutan", a[0]); if (n < 1) throw new PlexityError("'urutan' membutuhkan bilangan bulat positif."); return "ke-" + n; },
+    });
     mod("naskah", {
       kalimat: (a) => { needN("kalimat", a, 1); return S2("kalimat", a[0]).split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean); },
       frekuensi_kata: (a) => { needN("frekuensi_kata", a, 1, 2); const n = a.length === 2 ? posInt("frekuensi_kata", a[1], 1, 1000) : 10; return topWords(wordsOf(S2("frekuensi_kata", a[0])), n); },
@@ -5989,6 +6273,42 @@ class Interpreter {
       H72.kosong = (t, a) => { I.need("kosong", a, 0); return t.size === 0; };
       H72.urutkan = (t, a) => { I.need("urutkan", a, 0); return [...t].sort(cmpv72); };
       H72.jumlah = (t, a) => { I.need("jumlah", a, 0); let s = 0; for (const v of t) s += NMB72("jumlah", v); return s; };
+    }
+    // ----- metode baru 7.3 -----
+    const numList73 = (nm, t) => { if (!t.length) throw new PlexityError("'" + nm + "' tidak bisa untuk daftar kosong."); return t.map((x) => NMB72(nm, x)); };
+    const mean73 = (v) => v.reduce((s, x) => s + x, 0) / v.length;
+    const strList73 = (nm, v) => { if (!Array.isArray(v)) throw new PlexityError("'" + nm + "' membutuhkan daftar teks."); return v.map((x) => I.strArg(nm, x)); };
+    D72.rentang_nilai = (t, a) => { I.need("rentang_nilai", a, 0); const v = numList73("rentang_nilai", t); return v.reduce((p, x) => Math.max(p, x)) - v.reduce((p, x) => Math.min(p, x)); };
+    D72.varians = (t, a) => { I.need("varians", a, 0); const v = numList73("varians", t), m = mean73(v); return v.reduce((s, x) => s + (x - m) * (x - m), 0) / v.length; };
+    D72.simpangan = (t, a) => { I.need("simpangan", a, 0); return Math.sqrt(D72.varians(t, [])); };
+    D72.normalisasi = (t, a) => { I.need("normalisasi", a, 0); const v = numList73("normalisasi", t), lo = v.reduce((p, x) => Math.min(p, x)), hi = v.reduce((p, x) => Math.max(p, x)); return hi === lo ? v.map(() => 0) : v.map((x) => (x - lo) / (hi - lo)); };
+    D72.rata_bergerak = (t, a) => { I.need("rata_bergerak", a, 1); const n = I.intArg("rata_bergerak", a[0]); if (n < 1) throw new PlexityError("'rata_bergerak' membutuhkan jendela minimal 1."); const v = t.map((x) => NMB72("rata_bergerak", x)), r = []; for (let i = 0; i + n <= v.length; i++) r.push(mean73(v.slice(i, i + n))); return r; };
+    D72.ambil_tiap = (t, a) => { I.need("ambil_tiap", a, 1); const n = I.intArg("ambil_tiap", a[0]); if (n < 1) throw new PlexityError("'ambil_tiap' membutuhkan bilangan bulat positif."); return t.filter((_, i) => i % n === 0); };
+    D72.sama_dengan = (t, a) => { I.need("sama_dengan", a, 1); return eq(t, a[0]); };
+    T72.geser_huruf = (t, a) => { I.need("geser_huruf", a, 1); const sh = ((I.intArg("geser_huruf", a[0]) % 26) + 26) % 26; return t.replace(/[a-z]/gi, (c) => { const b = c <= "Z" ? 65 : 97; return String.fromCharCode((c.charCodeAt(0) - b + sh) % 26 + b); }); };
+    T72.huruf_pertama = (t, a) => { I.need("huruf_pertama", a, 0); const c = cp(t); return c.length ? c[0] : ""; };
+    T72.huruf_terakhir = (t, a) => { I.need("huruf_terakhir", a, 0); const c = cp(t); return c.length ? c[c.length - 1] : ""; };
+    T72.berisi_salah_satu = (t, a) => { I.need("berisi_salah_satu", a, 1); return strList73("berisi_salah_satu", a[0]).some((x) => t.includes(x)); };
+    T72.berisi_semua = (t, a) => { I.need("berisi_semua", a, 1); return strList73("berisi_semua", a[0]).every((x) => t.includes(x)); };
+    T72.mulai_salah_satu = (t, a) => { I.need("mulai_salah_satu", a, 1); return strList73("mulai_salah_satu", a[0]).some((x) => t.startsWith(x)); };
+    T72.akhir_salah_satu = (t, a) => { I.need("akhir_salah_satu", a, 1); return strList73("akhir_salah_satu", a[0]).some((x) => t.endsWith(x)); };
+    T72.potong_tiap = (t, a) => { I.need("potong_tiap", a, 1); const n = I.intArg("potong_tiap", a[0]); if (n < 1) throw new PlexityError("'potong_tiap' membutuhkan bilangan bulat positif."); const c = cp(t), r = []; for (let i = 0; i < c.length; i += n) r.push(c.slice(i, i + n).join("")); return r; };
+    A72.ke_oktal = (t, a) => { I.need("ke_oktal", a, 0); if (!Number.isInteger(t)) throw new PlexityError("'ke_oktal' membutuhkan bilangan bulat."); return (t < 0 ? "-" : "") + Math.abs(t).toString(8); };
+    A72.akar_ke = (t, a) => { I.need("akar_ke", a, 1); const n = I.intArg("akar_ke", a[0]); if (n < 1) throw new PlexityError("'akar_ke' membutuhkan bilangan bulat positif."); if (t < 0 && n % 2 === 0) throw new PlexityError("'akar_ke' tidak bisa akar genap dari bilangan negatif."); const r = t < 0 ? -Math.pow(-t, 1 / n) : Math.pow(t, 1 / n), rr = Math.round(r); return Math.abs(Math.pow(rr, n) - t) < 1e-9 ? rr : r; };
+    A72.logaritma = (t, a) => { I.need("logaritma", a, 0, 1); const b = a.length ? I.numArg("logaritma", a[0]) : 10; if (t <= 0 || b <= 0 || b === 1) throw new PlexityError("'logaritma' membutuhkan angka dan basis positif, basis bukan 1."); const r = Math.log(t) / Math.log(b), rr = Math.round(r); return Math.abs(r - rr) < 1e-12 ? rr : r; };
+    A72.ke_radian = (t, a) => { I.need("ke_radian", a, 0); return t * Math.PI / 180; };
+    A72.ke_derajat = (t, a) => { I.need("ke_derajat", a, 0); return t * 180 / Math.PI; };
+    A72.jarak_ke = (t, a) => { I.need("jarak_ke", a, 1); return Math.abs(t - I.numArg("jarak_ke", a[0])); };
+    K72.ambil_semua = (t, a) => { I.need("ambil_semua", a, 1); if (!Array.isArray(a[0])) throw new PlexityError("'ambil_semua' membutuhkan daftar kunci."); return a[0].map((k) => (t.has(k) ? t.get(k) : null)); };
+    K72.punya_semua = (t, a) => { I.need("punya_semua", a, 1); if (!Array.isArray(a[0])) throw new PlexityError("'punya_semua' membutuhkan daftar kunci."); return a[0].every((k) => t.has(k)); };
+    K72.punya_salah_satu = (t, a) => { I.need("punya_salah_satu", a, 1); if (!Array.isArray(a[0])) throw new PlexityError("'punya_salah_satu' membutuhkan daftar kunci."); return a[0].some((k) => t.has(k)); };
+    K72.rata_nilai = (t, a) => { I.need("rata_nilai", a, 0); if (!t.size) throw new PlexityError("'rata_nilai' tidak bisa untuk kamus kosong."); let s = 0; for (const v of t.values()) s += NMB72("rata_nilai", v); return s / t.size; };
+    K72.gabung_jumlah = (t, a) => { I.need("gabung_jumlah", a, 1); const o = a[0]; if (!(o instanceof Map)) throw new PlexityError("'gabung_jumlah' membutuhkan kamus."); const m = new Map(t); for (const [k, v] of o) m.set(k, (m.has(k) ? NMB72("gabung_jumlah", m.get(k)) : 0) + NMB72("gabung_jumlah", v)); return m; };
+    if (H72) {
+      const need1h = (nm, t) => { if (!t.size) throw new PlexityError("'" + nm + "' tidak bisa untuk himpunan kosong."); };
+      H72.maks = (t, a) => { I.need("maks", a, 0); need1h("maks", t); return [...t].reduce((p, x) => (cmpv72(x, p) > 0 ? x : p)); };
+      H72.min = (t, a) => { I.need("min", a, 0); need1h("min", t); return [...t].reduce((p, x) => (cmpv72(x, p) < 0 ? x : p)); };
+      H72.rata = (t, a) => { I.need("rata", a, 0); need1h("rata", t); let s = 0; for (const v of t) s += NMB72("rata", v); return s / t.size; };
     }
     const flat = (v) => v.reduce((r, x) => r.concat(Array.isArray(x) ? flat(x) : [x]), []);
     M.daftar.ratakan = (t, a) => { I.need("ratakan", a, 0); return flat(t); };
