@@ -1,0 +1,13 @@
+name = "tempmail"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+# Ganti id dengan id KV namespace TEMPMAIL (wrangler kv namespace create TEMPMAIL)
+[[kv_namespaces]]
+binding = "KOTAK"
+id = "GANTI_DENGAN_ID_KV"
+
+[vars]
+DOMAIN = "contoh.dev"
+IZIN_ASAL = "https://plexity.podu.dev"
+UMUR_DETIK = "3600"

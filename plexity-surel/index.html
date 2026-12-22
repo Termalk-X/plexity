@@ -76,7 +76,12 @@ pre.code{margin:0;padding:12px 14px;background:#0b1324;color:#e2e8f0;border-radi
   <h1>Temp Mail</h1>
   <p class="lead">Alamat surel sementara untuk mendaftar di situs tanpa memakai surel utama. Surel masuk muncul di sini.</p>
   <div class="note2">Ditenagai API gratis dari <a href="https://mail.tm" target="_blank" rel="noopener">mail.tm</a>. Peramanmu menghubungi mail.tm langsung; PleXity tidak menyimpan atau meneruskan surelmu. Jangan dipakai untuk akun penting atau pemulihan akun, karena alamat sementara bisa hilang kapan saja.</div>
-  <div class="err2"><b>Penting:</b> pengecekan header dari Termux menunjukkan <code>api.mail.tm</code> tidak mengirim izin CORS untuk <code>plexity.podu.dev</code>. Akibatnya halaman ini tidak bisa membaca API mail.tm langsung dari peramban, dan tombol di bawah akan menampilkan galat. Yang berfungsi adalah <b>Temp Mail lokal</b>: <code>node plexity-node/plexity.js temp-mail/temp-mail.pxy</code>, lalu buka <code>http://127.0.0.1:8081/</code>.</div>
+  <div class="err2" id="infoCors"><b>Penting:</b> pengecekan header dari Termux menunjukkan <code>api.mail.tm</code> tidak mengirim izin CORS untuk <code>plexity.podu.dev</code>. Akibatnya halaman ini tidak bisa membaca API mail.tm langsung dari peramban, dan tombol di bawah akan menampilkan galat. Yang berfungsi adalah <b>Temp Mail lokal</b>: <code>node plexity-node/plexity.js temp-mail/temp-mail.pxy</code>, lalu buka <code>http://127.0.0.1:8081/</code>.</div>
+    <details id="pengaturan" class="note2" style="margin-top:12px"><summary style="cursor:pointer"><b>Domain sendiri (Cloudflare Worker)</b></summary>
+    <p style="margin:8px 0">Dengan domain sendiri di Cloudflare Email Routing, halaman ini membaca surel lewat Worker milikmu (tidak butuh mail.tm, dan tidak ada masalah CORS). Panduan: <code>temp-mail/cloudflare/README.md</code> di paket.</p>
+    <div class="row"><input id="wurl" type="url" placeholder="https://tempmail.namakamu.workers.dev" style="flex:1;min-width:220px;padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text)"><button id="wSimpan" class="btn sm pri">Simpan</button><button id="wHapus" class="btn sm">Pakai mail.tm</button></div>
+    <div id="wInfo" style="font-size:14px"></div>
+  </details>
   <div id="pesanGalat" class="err2 hidden"></div>
   <section id="belum">
     <div class="row"><input id="awalan" type="text" maxlength="31" placeholder="Awalan alamat (boleh kosong = acak)" style="flex:1;min-width:200px;padding:10px 14px;border-radius:12px;border:1px solid var(--border);background:var(--panel);color:var(--text)"><button id="bBuat" class="btn pri">Buat alamat baru</button></div>
@@ -111,6 +116,9 @@ $("#nav").innerHTML=navHtml("surel");
 var API="https://api.mail.tm",q=new URLSearchParams(location.search).get("api");
 if(q&&/^https?:\/\/[^\s]+$/.test(q))API=q.replace(/\/+$/,"");
 if(API!=="https://api.mail.tm"){var nb=document.createElement("div");nb.className="err2";nb.textContent="Mode uji: halaman ini memakai API "+API+", bukan mail.tm. Jangan dipakai untuk pendaftaran sungguhan.";document.querySelector(".note2").after(nb);}
+var WK="plexity-surel-worker",W=null;
+try{W=new URLSearchParams(location.search).get("worker")||localStorage.getItem(WK)||null;}catch(e){W=null;}
+if(W){W=W.replace(/\/+$/,"");if(!/^https?:\/\/[^\s]+$/.test(W))W=null;}
 var KEY="plexity-surel-v1",akun=null,pesan=[],buka=null,timer=null,terakhirReq=0,sibuk=false;
 try{akun=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){akun=null;}
 function simpan(){try{if(akun)localStorage.setItem(KEY,JSON.stringify(akun));else localStorage.removeItem(KEY);}catch(e){}}
@@ -138,11 +146,27 @@ async function req(metode,jalur,body,token){
   return js;
 }
 function acak(n,al){var b=new Uint8Array(n);crypto.getRandomValues(b);var s="";for(var i=0;i<n;i++)s+=al[b[i]%al.length];return s;}
+
+async function wreq(jalur,body){
+  var r;try{r=await fetch(W+jalur,{method:body!==undefined?"POST":"GET",headers:body!==undefined?{"Content-Type":"application/json"}:{},body:body!==undefined?JSON.stringify(body):undefined});}
+  catch(e){throw new Error("Tidak bisa menghubungi Worker di "+W+". Periksa alamatnya, sambungan internet, dan variabel IZIN_ASAL (harus memuat "+location.origin+" atau dikosongkan).");}
+  var j=null;try{j=await r.json();}catch(e){}
+  if(!r.ok)throw new Error("Worker membalas status "+r.status+(j&&j.galat?": "+j.galat:"")+".");
+  return j;
+}
+async function buatW(aw){
+  var inf=await wreq("/api/info");if(!inf||!inf.domain)throw new Error("Worker tidak mengembalikan domain. Periksa variabel DOMAIN di Worker.");
+  var alamat=(aw||acak(10,"abcdefghijklmnopqrstuvwxyz0123456789"))+"@"+inf.domain;
+  akun={id:alamat,alamat:alamat,jenis:"worker",api:W};simpan();pesan=[];buka=null;tampil();segar(true);
+}
+async function inboxW(){var r=await wreq("/api/inbox?address="+encodeURIComponent(akun.alamat));return(r.pesan||[]).map(function(m){return{id:m.id,subject:m.subjek,from:{name:m.dari_nama,address:m.dari},intro:m.intro,createdAt:m.waktu,seen:m.dibaca};});}
+async function pesanW(id){var m=await wreq("/api/message?address="+encodeURIComponent(akun.alamat)+"&id="+encodeURIComponent(id));return{id:m.id,subject:m.subjek,from:{name:m.dari_nama,address:m.dari},createdAt:m.waktu,text:m.teks,html:m.html?[m.html]:[],attachments:(m.lampiran||[]).map(function(n){return{filename:n};})};}
 async function buat(){
   galat("");var aw=$("#awalan").value.trim().toLowerCase();
   if(aw&&!/^[a-z0-9][a-z0-9._-]{1,30}$/.test(aw)){galat("Awalan hanya boleh huruf kecil, angka, titik, garis bawah, atau strip (2 sampai 31 karakter).");return;}
   $("#bBuat").disabled=true;
   try{
+    if(W){await buatW(aw);return;}
     var d=await req("GET","/domains");var dom=lst(d).filter(function(x){return x.isActive!==false&&!x.isPrivate;})[0];
     if(!dom)throw new Error("Tidak ada domain surel yang tersedia saat ini."+(d&&typeof d==="object"&&!Array.isArray(d)?" (kunci jawaban layanan: "+Object.keys(d).join(", ")+")":""));
     var sandi=acak(18,"abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"),ak=null,alamat="";
@@ -175,7 +199,7 @@ function gambarDaftar(){
 async function segar(diam){
   if(!akun||sibuk)return;sibuk=true;
   try{
-    var r=await req("GET","/messages?page=1",null,akun.token);pesan=lst(r);
+    pesan=akun.jenis==="worker"?await inboxW():lst(await req("GET","/messages?page=1",null,akun.token));
     $("#status").textContent="Diperbarui "+new Date().toLocaleTimeString("id-ID")+" · "+pesan.length+" surel";
     gambarDaftar();if(!diam)galat("");
   }catch(e){if(e.kode===401){akun=null;simpan();tampil();}galat(e.message);}
@@ -187,8 +211,8 @@ function tautanDari(t){var r=t.match(/https?:\/\/[^\s<>"')\]]+/g)||[],u={},o=[];
 function salin(t,pesanOk){if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast(pesanOk||"Disalin");},function(){toast("Gagal menyalin");});else toast("Penyalinan tidak didukung");}
 async function bacaPesan(id){
   try{
-    var m=await req("GET","/messages/"+encodeURIComponent(id),null,akun.token);buka=id;
-    req("PATCH","/messages/"+encodeURIComponent(id),null,akun.token).catch(function(){});
+    var m=akun.jenis==="worker"?await pesanW(id):await req("GET","/messages/"+encodeURIComponent(id),null,akun.token);buka=id;
+    if(akun.jenis!=="worker")req("PATCH","/messages/"+encodeURIComponent(id),null,akun.token).catch(function(){});
     var dt=$("#detail");dt.innerHTML="";dt.classList.remove("hidden");
     var box=document.createElement("div");box.className="card";
     var h=document.createElement("h2");h.style.margin="0 0 4px";h.textContent=m.subject||"(tanpa subjek)";box.appendChild(h);
@@ -202,7 +226,7 @@ async function bacaPesan(id){
     function modeHtml(){bHtml.className="btn sm blue";bTeks.className="btn sm";isi.innerHTML="";var h2=(m.html||[]).join("\n");if(!h2){modeTeks();return;}var f=document.createElement("iframe");f.className="html";f.setAttribute("sandbox","");f.setAttribute("referrerpolicy","no-referrer");f.srcdoc=h2;isi.appendChild(f);var n=document.createElement("p");n.style.cssText="color:var(--muted);font-size:13px";n.textContent="Skrip, formulir, dan tautan di tampilan ini dimatikan demi keamanan.";isi.appendChild(n);}
     bTeks.onclick=modeTeks;bHtml.onclick=modeHtml;modeTeks();
     if(m.attachments&&m.attachments.length){var at=document.createElement("p");at.style.cssText="color:var(--muted);font-size:14px";at.textContent="Lampiran ("+m.attachments.length+"): "+m.attachments.map(function(x){return x.filename;}).join(", ")+". Lampiran tidak bisa diunduh dari halaman ini.";box.appendChild(at);}
-    var tb=document.createElement("div");tb.className="row";var bd=document.createElement("button");bd.className="btn sm";bd.textContent="Hapus surel ini";bd.onclick=async function(){try{await req("DELETE","/messages/"+encodeURIComponent(id),null,akun.token);dt.classList.add("hidden");buka=null;segar();}catch(e){galat(e.message);}};var bc=document.createElement("button");bc.className="btn sm";bc.textContent="Tutup";bc.onclick=function(){dt.classList.add("hidden");buka=null;};tb.appendChild(bd);tb.appendChild(bc);box.appendChild(tb);
+    var tb=document.createElement("div");tb.className="row";var bd=document.createElement("button");bd.className="btn sm";bd.textContent="Hapus surel ini";bd.onclick=async function(){try{if(akun.jenis==="worker")await wreq("/api/delete",{address:akun.alamat,id:id});else await req("DELETE","/messages/"+encodeURIComponent(id),null,akun.token);dt.classList.add("hidden");buka=null;segar();}catch(e){galat(e.message);}};var bc=document.createElement("button");bc.className="btn sm";bc.textContent="Tutup";bc.onclick=function(){dt.classList.add("hidden");buka=null;};tb.appendChild(bd);tb.appendChild(bc);box.appendChild(tb);
     dt.appendChild(box);dt.scrollIntoView({behavior:"smooth",block:"start"});segar(true);
   }catch(e){galat(e.message);}
 }
@@ -211,10 +235,13 @@ $("#bSalin").onclick=function(){if(akun)salin(akun.alamat,"Alamat disalin");};
 $("#bSegar").onclick=function(){segar(false);};$("#oto").onchange=aturTimer;
 $("#bHapus").onclick=async function(){
   if(!akun)return;if(!confirm("Hapus alamat ini beserta semua surelnya?"))return;
-  try{await req("DELETE","/accounts/"+encodeURIComponent(akun.id),null,akun.token);}catch(e){if(e.kode!==401&&e.kode!==404){galat(e.message);return;}}
+  try{if(akun.jenis==="worker")await wreq("/api/clear",{address:akun.alamat});else await req("DELETE","/accounts/"+encodeURIComponent(akun.id),null,akun.token);}catch(e){if(e.kode!==401&&e.kode!==404){galat(e.message);return;}}
   akun=null;pesan=[];simpan();$("#detail").classList.add("hidden");tampil();
 };
-if(akun&&akun.api&&akun.api!==API){akun=null;simpan();}
+if(akun&&((W&&akun.jenis!=="worker")||(!W&&akun.jenis==="worker")||(!W&&akun.api&&akun.api!==API)||(W&&akun.api!==W))){akun=null;simpan();}
+if(W){var ic=$("#infoCors");if(ic)ic.classList.add("hidden");$("#wurl").value=W;$("#wInfo").textContent="Mode domain sendiri aktif: "+W;$("#pengaturan").open=false;}
+$("#wSimpan").onclick=function(){var v=$("#wurl").value.trim().replace(/\/+$/,"");if(!/^https:\/\/[^\s]+$/.test(v)){galat("Alamat Worker harus diawali https://");return;}try{localStorage.setItem(WK,v);}catch(e){}akun=null;simpan();location.href=location.pathname;};
+$("#wHapus").onclick=function(){try{localStorage.removeItem(WK);}catch(e){}akun=null;simpan();location.href=location.pathname;};
 tampil();if(akun)segar(true);
 })();
 </script>

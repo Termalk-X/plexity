@@ -3,8 +3,13 @@
 # Jalankan dari folder plexity:
 #   node plexity-node/plexity.js temp-mail/temp-mail.pxy
 # Tautkan mail.tm (https://mail.tm) saat menampilkannya ke orang lain. Hanya untuk dipakai di perangkatmu sendiri.
+# Argumen opsional: alamat api tiruan/lain, atau worker:https://tempmail.namakamu.workers.dev untuk domain sendiri
 jika panjang(argumen) > 0 {
-    surel.atur({api: argumen[0]})
+    jika argumen[0].mulai("worker:") {
+        surel.atur({worker: argumen[0].ganti("worker:", "")})
+    } lain {
+        surel.atur({api: argumen[0]})
+    }
 }
 status = {akun: kosong}
 
