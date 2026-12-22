@@ -1494,7 +1494,8 @@ class Interpreter {
         return fromJs(await httpMinta92("kirim", url, op));
       },
     });
-    const lstSurel = (r) => Array.isArray(r) ? r : ((r && r["hydra:member"]) || []);
+    const lstSurel = (r) => { if (Array.isArray(r)) return r; if (!r || typeof r !== "object") return []; for (const k of ["hydra:member", "member", "hydra:Member", "items", "data"]) if (Array.isArray(r[k])) return r[k]; for (const k of Object.keys(r)) if (Array.isArray(r[k])) return r[k]; return []; };
+    const infoKunci = (r) => (r && typeof r === "object" && !Array.isArray(r)) ? " (kunci jawaban layanan: " + Object.keys(r).join(", ") + ")" : "";
     const SUREL = { api: "https://api.mail.tm", jeda: 130, terakhir: 0 };
     const surelReq = async (name, metode, jalur, akun, json) => {
       const w = SUREL.jeda - (Date.now() - SUREL.terakhir); if (w > 0) await sleep(w); SUREL.terakhir = Date.now();
@@ -1502,7 +1503,7 @@ class Interpreter {
       const r = await httpMinta92(name, SUREL.api + jalur, { metode, header: h, json, batas_waktu: 20 });
       if (r.status === 429) throw new PlexityError("terlalu banyak permintaan ke layanan surel (batas 8 per detik). Coba lagi sebentar.");
       if (r.status === 401) throw new PlexityError("token akun surel tidak valid atau sudah kedaluwarsa. Masuk lagi dengan surel.masuk.");
-      if (!r.ok) { const pesan = r.json && (r.json["hydra:description"] || r.json.message || r.json.detail); throw Object.assign(new PlexityError("layanan surel membalas status " + r.status + (pesan ? ": " + pesan : "") + "."), { status92: r.status }); }
+      if (!r.ok) { const pesan = r.json && (r.json["hydra:description"] || r.json.description || r.json.message || r.json.detail || r.json["hydra:title"] || r.json.title); throw Object.assign(new PlexityError("layanan surel membalas status " + r.status + (pesan ? ": " + pesan : "") + "."), { status92: r.status }); }
       return r.json;
     };
     const akunArg = (name, x) => { if (!(x instanceof Map) || typeof x.get("token") !== "string" || typeof x.get("id") !== "string") throw new PlexityError("'" + name + "' membutuhkan akun dari surel.buat atau surel.masuk."); return { id: x.get("id"), token: x.get("token"), alamat: x.get("alamat") }; };
@@ -1511,12 +1512,12 @@ class Interpreter {
     mod("surel", {
       atur: (a) => { I.need("atur", a, 1); const op = toJs(a[0]); if (!op || typeof op !== "object" || Array.isArray(op)) throw new PlexityError("'atur' membutuhkan kamus {api: \"https://api.mail.tm\"}."); for (const k of Object.keys(op)) if (!["api", "jeda"].includes(k)) throw new PlexityError("opsi '" + k + "' tidak dikenal untuk surel.atur. Pilihan: api, jeda."); if (op.api !== undefined) { const u = String(op.api).replace(/\/+$/, ""); if (!/^https?:\/\//i.test(u)) throw new PlexityError("alamat api harus diawali http:// atau https://."); SUREL.api = u; } if (op.jeda !== undefined) SUREL.jeda = Math.max(0, Math.min(5000, Number(op.jeda) || 0)); return SUREL.api; },
       domain_semua: async () => { const r = await surelReq("domain_semua", "GET", "/domains"); return lstSurel(r).filter((d) => d.isActive !== false && !d.isPrivate).map((d) => d.domain); },
-      domain: async () => { const r = await surelReq("domain", "GET", "/domains"); const d = lstSurel(r).find((x) => x.isActive !== false && !x.isPrivate); if (!d) throw new PlexityError("tidak ada domain surel yang tersedia saat ini."); return d.domain; },
+      domain: async () => { const r = await surelReq("domain", "GET", "/domains"); const d = lstSurel(r).find((x) => x.isActive !== false && !x.isPrivate); if (!d) throw new PlexityError("tidak ada domain surel yang tersedia saat ini." + infoKunci(r)); return d.domain; },
       buat: async (a) => {
         I.need("buat", a, 0, 2); const awal = a.length > 0 && a[0] !== null ? I.strArg("buat", a[0]).toLowerCase() : "";
         if (awal && !/^[a-z0-9][a-z0-9._-]{1,30}$/.test(awal)) throw new PlexityError("awalan alamat hanya boleh huruf kecil, angka, titik, garis bawah, atau strip (2 sampai 31 karakter).");
         let dom = a.length > 1 && a[1] !== null ? I.strArg("buat", a[1]) : null;
-        if (!dom) { const r = await surelReq("buat", "GET", "/domains"); const d = lstSurel(r).find((x) => x.isActive !== false && !x.isPrivate); if (!d) throw new PlexityError("tidak ada domain surel yang tersedia saat ini."); dom = d.domain; }
+        if (!dom) { const r = await surelReq("buat", "GET", "/domains"); const d = lstSurel(r).find((x) => x.isActive !== false && !x.isPrivate); if (!d) throw new PlexityError("tidak ada domain surel yang tersedia saat ini." + infoKunci(r)); dom = d.domain; }
         const sandi = acakSurel(18, "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789");
         for (let coba = 0; coba < 4; coba++) {
           const alamat = (awal && coba === 0 ? awal : (awal ? awal + "." : "") + acakSurel(awal ? 4 : 10, "abcdefghijklmnopqrstuvwxyz0123456789")) + "@" + dom;

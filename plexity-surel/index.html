@@ -116,7 +116,7 @@ try{akun=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){akun=null;}
 function simpan(){try{if(akun)localStorage.setItem(KEY,JSON.stringify(akun));else localStorage.removeItem(KEY);}catch(e){}}
 function toast(t){var e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove("on");},1600);}
 function galat(t){var e=$("#pesanGalat");if(!t){e.classList.add("hidden");return;}e.textContent=t;e.classList.remove("hidden");}
-function lst(r){return Array.isArray(r)?r:((r&&r["hydra:member"])||[]);}
+function lst(r){if(Array.isArray(r))return r;if(!r||typeof r!=="object")return[];var ks=["hydra:member","member","hydra:Member","items","data"];for(var i=0;i<ks.length;i++)if(Array.isArray(r[ks[i]]))return r[ks[i]];for(var k in r)if(Array.isArray(r[k]))return r[k];return[];}
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
 async function diagnosa(){
   if(navigator.onLine===false)return "Perangkat sedang offline. Sambungkan ke internet lalu coba lagi.";
@@ -134,7 +134,7 @@ async function req(metode,jalur,body,token){
   var teks=await r.text(),js=null;try{js=teks?JSON.parse(teks):null;}catch(e){}
   if(r.status===429)throw new Error("Terlalu banyak permintaan (batas 8 per detik). Coba lagi sebentar.");
   if(r.status===401){var er=new Error("Sesi alamat ini sudah tidak berlaku. Buat alamat baru.");er.kode=401;throw er;}
-  if(!r.ok){var m=js&&(js["hydra:description"]||js.message||js.detail);var e2=new Error("Layanan surel membalas status "+r.status+(m?": "+m:"")+".");e2.kode=r.status;throw e2;}
+  if(!r.ok){var m=js&&(js["hydra:description"]||js.description||js.message||js.detail||js.title);var e2=new Error("Layanan surel membalas status "+r.status+(m?": "+m:"")+".");e2.kode=r.status;throw e2;}
   return js;
 }
 function acak(n,al){var b=new Uint8Array(n);crypto.getRandomValues(b);var s="";for(var i=0;i<n;i++)s+=al[b[i]%al.length];return s;}
@@ -144,7 +144,7 @@ async function buat(){
   $("#bBuat").disabled=true;
   try{
     var d=await req("GET","/domains");var dom=lst(d).filter(function(x){return x.isActive!==false&&!x.isPrivate;})[0];
-    if(!dom)throw new Error("Tidak ada domain surel yang tersedia saat ini.");
+    if(!dom)throw new Error("Tidak ada domain surel yang tersedia saat ini."+(d&&typeof d==="object"&&!Array.isArray(d)?" (kunci jawaban layanan: "+Object.keys(d).join(", ")+")":""));
     var sandi=acak(18,"abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"),ak=null,alamat="";
     for(var c=0;c<4&&!ak;c++){
       alamat=(aw&&c===0?aw:(aw?aw+".":"")+acak(aw?4:10,"abcdefghijklmnopqrstuvwxyz0123456789"))+"@"+dom.domain;
