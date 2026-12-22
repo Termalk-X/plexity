@@ -1,0 +1,31 @@
+#!/usr/bin/env node
+"use strict";
+/* Pelari PleXity untuk Node.js (tanpa dependensi). Pemakaian: node plexity.js berkas.pxy [argumen] */
+const fs = require("fs"), path = require("path"), http = require("http"), crypto = require("crypto"), readline = require("readline");
+const Core = require("./plexity-core.js");
+const USAGE = "PleXity " + Core.VERSION + " untuk Node.js\n\nPemakaian:\n  node plexity.js berkas.pxy [argumen...]   jalankan program\n  node plexity.js --cek berkas.pxy          periksa sintaks saja\n  node plexity.js --versi                    tampilkan versi\n\nProgram yang memakai peladen.jalankan terus berjalan sampai kamu menekan Ctrl+C.";
+const args = process.argv.slice(2);
+if (!args.length || args[0] === "--bantuan" || args[0] === "-h") { console.log(USAGE); process.exit(args.length ? 0 : 1); }
+if (args[0] === "--versi" || args[0] === "-v") { console.log("PleXity " + Core.VERSION); process.exit(0); }
+let cek = false; if (args[0] === "--cek") { cek = true; args.shift(); }
+if (!args.length) { console.error("Sebutkan berkas .pxy yang ingin dijalankan."); process.exit(1); }
+const file = path.resolve(args[0]);
+let code;
+try { code = fs.readFileSync(file, "utf8"); } catch (e) { console.error("Tidak bisa membaca berkas: " + args[0]); process.exit(1); }
+if (cek) { const err = Core.check(code); if (err) { console.error("PleXity Error: " + err); process.exit(1); } console.log("Sintaks valid."); process.exit(0); }
+const base = path.dirname(file);
+const io = {
+  print: (s) => process.stdout.write(String(s) + "\n"),
+  input: (p) => new Promise((res) => { const r = readline.createInterface({ input: process.stdin, output: process.stdout }); r.question(p ? String(p) : "", (ans) => { r.close(); res(ans); }); }),
+  stopped: () => false,
+  resolve: (b, p) => path.resolve(b || base, p),
+  dirname: (p) => path.dirname(p),
+  readFile: (p) => fs.promises.readFile(p, "utf8"),
+  writeFile: (p, t) => fs.promises.writeFile(p, t),
+  appendFile: (p, t) => fs.promises.appendFile(p, t),
+  exists: async (p) => fs.existsSync(p),
+};
+Core.run(code, { io, baseDir: base, argv: args.slice(1), host: { node: { http, fs, path, crypto }, galat: (m) => console.error("PleXity Error: " + m) } }).then((res) => {
+  if (res.error) { console.error("PleXity Error: " + res.error); process.exitCode = 1; }
+  else if (res.code) process.exitCode = res.code;
+}, (e) => { console.error("Galat internal: " + (e && e.stack || e)); process.exitCode = 1; });
