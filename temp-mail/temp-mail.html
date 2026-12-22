@@ -18,7 +18,7 @@ iframe{width:100%;min-height:320px;border:1px solid var(--border);border-radius:
 .card{border:1px solid var(--border);background:var(--panel);border-radius:14px;padding:14px;margin-top:14px}.hidden{display:none}
 </style></head><body><div class="wrap">
 <h1>Temp Mail lokal</h1>
-<p style="color:var(--muted)">Berjalan di perangkatmu lewat PleXity. Peladen lokal menghubungi <a href="https://mail.tm" target="_blank" rel="noopener">mail.tm</a>; halaman ini hanya bicara ke peladen lokal.</p>
+<p style="color:var(--muted)">Berjalan di perangkatmu lewat PleXity. Peladen lokal menghubungi <a href="https://mail.tm" target="_blank" rel="noopener">mail.tm</a> (atau <a href="https://mail.gw" target="_blank" rel="noopener">mail.gw</a> bila mail.tm tidak punya domain untukmu); halaman ini hanya bicara ke peladen lokal.</p>
 <div class="note">Jangan dipakai untuk akun penting. Alamat sementara bisa hilang kapan saja. Peladen ini hanya menerima sambungan dari perangkat ini (127.0.0.1).</div>
 <div id="galat" class="err hidden"></div>
 <div id="belum"><div class="row"><input id="awalan" maxlength="31" placeholder="Awalan (boleh kosong = acak)" style="flex:1;min-width:200px;padding:10px 14px;border-radius:12px;border:1px solid var(--border);background:var(--panel)"><button id="bBuat" class="btn pri">Buat alamat baru</button></div></div>
@@ -35,7 +35,7 @@ function galat(t){var e=$("#galat");if(!t){e.classList.add("hidden");return;}e.t
 async function api(jalur,body){var r=await fetch(jalur,{method:body!==undefined?"POST":"GET",headers:body!==undefined?{"Content-Type":"application/json"}:{},body:body!==undefined?JSON.stringify(body):undefined});var j=null;try{j=await r.json();}catch(e){}if(!r.ok)throw new Error((j&&j.galat)||("Status "+r.status));return j;}
 function salin(t){if(navigator.clipboard)navigator.clipboard.writeText(t);}
 function waktu(s){try{return new Date(s).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});}catch(e){return s;}}
-function tampil(){$("#belum").classList.toggle("hidden",!!akun);$("#sudah").classList.toggle("hidden",!akun);if(!akun){clearInterval(timer);return;}$("#alamat").textContent=akun.alamat;gambar();atur();}
+function tampil(){$("#belum").classList.toggle("hidden",!!akun);$("#sudah").classList.toggle("hidden",!akun);if(!akun){clearInterval(timer);return;}$("#alamat").textContent=akun.alamat;$("#status").textContent=akun.penyedia?("Penyedia: "+akun.penyedia):"";gambar();atur();}
 function gambar(){var el=$("#daftar");el.innerHTML="";if(!pesan.length){var p=document.createElement("p");p.style.color="var(--muted)";p.textContent="Belum ada surel. Kirim surel ke alamat di atas, lalu tunggu.";el.appendChild(p);return;}
  pesan.forEach(function(m){var b=document.createElement("button");b.className="msg"+(m.dibaca?"":" new");var h=document.createElement("div");var t=document.createElement("b");t.textContent=m.subjek||"(tanpa subjek)";var s=document.createElement("small");s.textContent=" "+(m.dari_nama||m.dari)+" \u00b7 "+waktu(m.waktu);h.appendChild(t);h.appendChild(s);var i=document.createElement("div");i.style.cssText="color:var(--muted);font-size:14px";i.textContent=m.intro||"";b.appendChild(h);b.appendChild(i);b.onclick=function(){baca(m.id);};el.appendChild(b);});}
 async function segar(diam){if(!akun||sibuk)return;sibuk=true;try{pesan=await api("/api/kotak");$("#status").textContent="Diperbarui "+new Date().toLocaleTimeString("id-ID")+" \u00b7 "+pesan.length+" surel";gambar();if(!diam)galat("");}catch(e){galat(e.message);}finally{sibuk=false;}}

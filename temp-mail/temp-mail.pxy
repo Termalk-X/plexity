@@ -14,7 +14,7 @@ fungsi galat(e) {
 
 fungsi publik() {
     jika status["akun"] == kosong { kembali kosong }
-    kembali {alamat: status["akun"]["alamat"]}
+    kembali {alamat: status["akun"]["alamat"], penyedia: status["akun"]["api"]}
 }
 
 fungsi butuh_akun() {
