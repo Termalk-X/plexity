@@ -16,3 +16,10 @@ Program yang memakai `peladen.jalankan` terus berjalan sampai kamu menekan Ctrl+
 
 - `plexity.js`: pelari baris perintah.
 - `plexity-core.js`: inti bahasa PleXity (dibuat otomatis dari kode yang sama dengan compiler).
+- `relay.js`: relay terowongan (`node plexity.js --relay --domain contoh.dev`), dipakai bersama `peladen.terowongan`.
+
+## HTTPS dan domain acak
+
+    peladen.jalankan_aman(s, 8443, {domain: "localhost", acak: benar})
+
+Tanpa sertifikat, dibuatkan sertifikat buatan sendiri di folder `.plexity-sertifikat`.

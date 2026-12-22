@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 "use strict";
 /* Pelari PleXity untuk Node.js (tanpa dependensi). Pemakaian: node plexity.js berkas.pxy [argumen] */
-const fs = require("fs"), path = require("path"), http = require("http"), crypto = require("crypto"), readline = require("readline");
+const fs = require("fs"), path = require("path"), http = require("http"), https = require("https"), crypto = require("crypto"), readline = require("readline");
 const Core = require("./plexity-core.js");
-const USAGE = "PleXity " + Core.VERSION + " untuk Node.js\n\nPemakaian:\n  node plexity.js berkas.pxy [argumen...]   jalankan program\n  node plexity.js --cek berkas.pxy          periksa sintaks saja\n  node plexity.js --versi                    tampilkan versi\n\nProgram yang memakai peladen.jalankan terus berjalan sampai kamu menekan Ctrl+C.";
+const USAGE = "PleXity " + Core.VERSION + " untuk Node.js\n\nPemakaian:\n  node plexity.js berkas.pxy [argumen...]   jalankan program\n  node plexity.js --relay --domain contoh.dev [--port 8080] [--sertifikat c.pem --kunci k.pem]\n                                             jalankan relay terowongan (domain acak untuk peladen.terowongan)\n  node plexity.js --cek berkas.pxy          periksa sintaks saja\n  node plexity.js --versi                    tampilkan versi\n\nProgram yang memakai peladen.jalankan terus berjalan sampai kamu menekan Ctrl+C.";
 const args = process.argv.slice(2);
 if (!args.length || args[0] === "--bantuan" || args[0] === "-h") { console.log(USAGE); process.exit(args.length ? 0 : 1); }
 if (args[0] === "--versi" || args[0] === "-v") { console.log("PleXity " + Core.VERSION); process.exit(0); }
+if (args[0] === "--relay") { require("./relay.js")(args.slice(1), { http, https, fs, path, crypto }); return; }
 let cek = false; if (args[0] === "--cek") { cek = true; args.shift(); }
 if (!args.length) { console.error("Sebutkan berkas .pxy yang ingin dijalankan."); process.exit(1); }
 const file = path.resolve(args[0]);
@@ -25,7 +26,7 @@ const io = {
   appendFile: (p, t) => fs.promises.appendFile(p, t),
   exists: async (p) => fs.existsSync(p),
 };
-Core.run(code, { io, baseDir: base, argv: args.slice(1), host: { node: { http, fs, path, crypto }, galat: (m) => console.error("PleXity Error: " + m) } }).then((res) => {
+Core.run(code, { io, baseDir: base, argv: args.slice(1), host: { node: { http, https, fs, path, crypto }, galat: (m) => console.error("PleXity Error: " + m) } }).then((res) => {
   if (res.error) { console.error("PleXity Error: " + res.error); process.exitCode = 1; }
   else if (res.code) process.exitCode = res.code;
 }, (e) => { console.error("Galat internal: " + (e && e.stack || e)); process.exitCode = 1; });
