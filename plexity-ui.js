@@ -8,7 +8,7 @@ var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").mat
 var path=location.pathname;
 
 /* ===== pengaturan (6.9 Ty) ===== */
-var KEY="plexity-ui-settings",VER="8.5 FG5";
+var KEY="plexity-ui-settings",VER="8.6 FG5";
 var DEF={accent:"ungu",zoom:100,density:"nyaman",radius:"normal",bg:true,contrast:false,links:false,focus:false,motion:"otomatis",reveal:true,progress:true,fab:true,confetti:true,sound:false,haptic:false,csz:"auto",cfont:"bawaan",clh:"normal",ln:true,wrapcode:false,rt:true,clear:false,autorun:0,open:"otomatis",wide:false,anchors:true,stick:true};
 var S=(function(){var o={};try{o=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){}var r={};for(var k in DEF)r[k]=(k in o&&typeof o[k]===typeof DEF[k])?o[k]:DEF[k];return r})();
 function persist(){var o={};for(var k in DEF)if(S[k]!==DEF[k])o[k]=S[k];try{if(Object.keys(o).length)localStorage.setItem(KEY,JSON.stringify(o));else localStorage.removeItem(KEY)}catch(e){}}

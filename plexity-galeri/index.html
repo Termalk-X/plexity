@@ -83,7 +83,7 @@ pre.code{margin:0;padding:12px 14px;background:#0b1324;color:#e2e8f0;border-radi
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "8.5 FG5";
+const VERSION = "8.6 FG5";
 const MAX_DEPTH = 5000;
 const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'", "tetap": "Konstanta yang tidak bisa diubah: tetap PI2 = 6.28", "uji": "Blok uji otomatis: uji \"nama\" { pastikan 1 + 1 adalah 2 }"};
 const SOFT_DOCS = {"akhir": "Penutup blok tanpa kurung kurawal: jika x > 5 ... akhir", "hapuskan": "Hapus (del): hapuskan x, hapuskan daftar[0], hapuskan kamus[\"a\"]", "umum": "Variabel global (global): umum total, di dalam fungsi", "luar": "Variabel fungsi pembungkus (nonlocal): luar hitung", "dari": "Ambil sebagian berkas (from): dari \"alat.pxy\" ambil sapa, pamit", "lambda": "Fungsi kecil gaya Python: lambda x, y => x + y", "ataujika": "Sama dengan 'lain jika' (elif): ataujika kondisi { }", "sukses": "Blok try-else: jalan jika 'coba' tidak error: sukses { }", "hasilkan_dari": "Hasilkan semua isi (yield from): hasilkan_dari daftar", "cetak": "Fungsi cetak (print): cetak(\"halo\", 5)", "adalah bukan": "Bukan sama dengan (is not): x adalah bukan kosong"};
@@ -4425,7 +4425,7 @@ function buildHelp(source, msg, interp) {
   });
   const kinds = Object.keys(interp.methods).filter((k) => k !== "any");
   const methodKinds = (nm) => kinds.concat(["any"]).filter((k) => interp.methods[k] && has(interp.methods[k], nm));
-  let m, fix = null;
+  let m, fix = null, kodeLine = null;
   const mkfix = (nl, lb) => { if (nl && nl !== line) fix = { baru: nl, label: lb }; };
   if ((m = /^variabel '([^']+)' belum dibuat/.exec(body))) {
     const x = m[1], first = tr.startsWith(x), esc = x.replace(/[^\w\u00C0-\u024F]/g, ""), isCall = new RegExp("(^|[^\\w.])" + esc + "\\s*\\(").test(code);
@@ -4470,9 +4470,16 @@ function buildHelp(source, msg, interp) {
     const f = m[1], def = new RegExp("^\\s*(?:statis\\s+|serentak\\s+)?fungsi\\s+" + f.replace(/[^\w]/g, "") + "\\s*\\(([^)]*)\\)", "m").exec(source);
     if (def) { const dl = source.slice(0, def.index).split("\n").length + (/^\s*\n/.test(def[0]) ? 0 : 0); H.push("Definisi ada di baris " + dl + ": fungsi " + f + "(" + def[1].trim() + "). Beri jumlah argumen yang sama dengan parameternya."); }
     else { H.push("Fungsi '" + f + "' menerima " + m[2] + " argumen, kamu memberi " + m[3] + "."); const um = new RegExp("([A-Za-z_\\u00C0-\\u024F][\\w\\u00C0-\\u024F]*)\\s*\\.\\s*" + f.replace(/[^\w]/g, "") + "\\s*\\(").exec(code), us = findSig8(f, um && SIG8[um[1]] ? um[1] : null) || findMeth8(f); H.push(us ? "Pemakaian: " + us : "Cari contoh pemakaiannya dengan jelajah.cari(\"" + f + "\")."); }
+  } else if ((m = /^fungsi '([^']+)' kekurangan argumen '([^']+)'/.exec(body))) {
+    const f = m[1], def = new RegExp("^\\s*(?:statis\\s+|serentak\\s+)?fungsi\\s+" + f.replace(/[^\w]/g, "") + "\\s*\\(([^)]*)\\)", "m").exec(source);
+    if (def) H.push("Definisi ada di baris " + (source.slice(0, def.index).split("\n").length + (/^\s*\n/.test(def[0]) ? 0 : 0)) + ": fungsi " + f + "(" + def[1].trim() + "). Beri nilai untuk parameter '" + m[2] + "' saat memanggil.");
+    else H.push("Fungsi '" + f + "' membutuhkan argumen '" + m[2] + "'. Beri nilainya saat memanggil.");
+    H.push("Atau beri nilai bawaan di definisi supaya boleh dilewatkan: fungsi " + f + "(..., " + m[2] + " = 0)");
   } else if (/^teks tidak ditutup/.test(body)) {
-    { const oq = openQuote8(line); if (oq) mkfix(line.replace(/\s+$/, "") + oq, "tambahkan " + oq + " di akhir baris " + ln); }
-    H.push("Tambahkan tanda kutip penutup di akhir teks pada baris " + ln + ". Teks dibuka dan ditutup dengan kutip yang sama.");
+    { const li = lines.findIndex((l) => openQuote8(l)), cl = li >= 0 ? li + 1 : ln, cline = lines[cl - 1] || "", oq = openQuote8(cline);
+      if (oq) { fix = { baru: cline.replace(/\s+$/, "") + oq, label: "tambahkan " + oq + " di akhir baris " + cl, baris: cl, lama: cline }; kodeLine = cline.trim(); }
+      if (cl !== ln && oq) H.push("Galat baru terdeteksi di baris " + ln + ", tetapi teks yang belum ditutup kemungkinan berawal di baris " + cl + ": " + cline.trim()); }
+    H.push("Tambahkan tanda kutip penutup di akhir teks. Teks dibuka dan ditutup dengan kutip yang sama.");
     H.push("Untuk kutip di dalam teks, bungkus dengan jenis kutip lain: 'dia bilang \"hai\"'.");
   } else if (/^blok belum ditutup dengan '\}'/.test(body)) {
     { const st = []; stripCode8(source).split("\n").forEach((l, i) => { for (const ch of l) { if (ch === "{") st.push(i + 1); else if (ch === "}") st.pop(); } }); if (st.length) H.push("Kurung '{' yang belum ditutup ada di baris " + st[st.length - 1] + ": tambahkan '}' di akhir blok itu."); else H.push("Setiap '{' butuh '}' pasangannya."); }
@@ -4539,8 +4546,8 @@ function buildHelp(source, msg, interp) {
     if (/:\s*$/.test(code) || /pada ':'/.test(body)) H.push("PleXity tidak memakai ':' di akhir baris. Cukup menjorokkan isi blok di bawahnya, misalnya:\n      jika x > 3\n          tulis \"besar\"");
   }
   if (/^daftar parameter belum ditutup/.test(body)) { const pm = /\(([^)]*)\)?/.exec(code); if (pm && /[\w\u00C0-\u024F]\s+[\w\u00C0-\u024F]/.test(pm[1])) H.unshift("Pisahkan parameter dengan koma: fungsi tambah(a, b)"); }
-  H.kode = ln && H.length ? line.trim() : "";
-  H.fix = fix && ln ? { baris: ln, lama: line, baru: fix.baru, label: fix.label + " (baris " + ln + ")" } : null;
+  H.kode = ln && H.length ? (kodeLine !== null ? kodeLine : line.trim()) : "";
+  H.fix = fix && ln ? { baris: fix.baris || ln, lama: fix.lama !== undefined ? fix.lama : line, baru: fix.baru, label: fix.label + (/\bbaris \d+/.test(fix.label) ? "" : " (baris " + ln + ")") } : null;
   return H;
 }
 
