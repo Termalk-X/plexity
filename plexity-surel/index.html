@@ -76,6 +76,7 @@ pre.code{margin:0;padding:12px 14px;background:#0b1324;color:#e2e8f0;border-radi
   <h1>Temp Mail</h1>
   <p class="lead">Alamat surel sementara untuk mendaftar di situs tanpa memakai surel utama. Surel masuk muncul di sini.</p>
   <div class="note2">Ditenagai API gratis dari <a href="https://mail.tm" target="_blank" rel="noopener">mail.tm</a>. Peramanmu menghubungi mail.tm langsung; PleXity tidak menyimpan atau meneruskan surelmu. Jangan dipakai untuk akun penting atau pemulihan akun, karena alamat sementara bisa hilang kapan saja.</div>
+  <div class="err2"><b>Penting:</b> pengecekan header dari Termux menunjukkan <code>api.mail.tm</code> tidak mengirim izin CORS untuk <code>plexity.podu.dev</code>. Akibatnya halaman ini tidak bisa membaca API mail.tm langsung dari peramban, dan tombol di bawah akan menampilkan galat. Yang berfungsi adalah <b>Temp Mail lokal</b>: <code>node plexity-node/plexity.js temp-mail/temp-mail.pxy</code>, lalu buka <code>http://127.0.0.1:8081/</code>.</div>
   <div id="pesanGalat" class="err2 hidden"></div>
   <section id="belum">
     <div class="row"><input id="awalan" type="text" maxlength="31" placeholder="Awalan alamat (boleh kosong = acak)" style="flex:1;min-width:200px;padding:10px 14px;border-radius:12px;border:1px solid var(--border);background:var(--panel);color:var(--text)"><button id="bBuat" class="btn pri">Buat alamat baru</button></div>
@@ -85,7 +86,7 @@ pre.code{margin:0;padding:12px 14px;background:#0b1324;color:#e2e8f0;border-radi
     <div class="row">
       <button id="bSalin" class="btn pri sm">Salin alamat</button>
       <button id="bSegar" class="btn sm">Segarkan</button>
-      <label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="oto" checked> Segarkan otomatis (5 detik)</label>
+      <label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="oto" checked> Segarkan otomatis (10 detik)</label>
       <button id="bHapus" class="btn sm">Hapus alamat</button>
     </div>
     <div id="status" style="color:var(--muted);font-size:14px"></div>
@@ -115,12 +116,21 @@ try{akun=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){akun=null;}
 function simpan(){try{if(akun)localStorage.setItem(KEY,JSON.stringify(akun));else localStorage.removeItem(KEY);}catch(e){}}
 function toast(t){var e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove("on");},1600);}
 function galat(t){var e=$("#pesanGalat");if(!t){e.classList.add("hidden");return;}e.textContent=t;e.classList.remove("hidden");}
+function lst(r){return Array.isArray(r)?r:((r&&r["hydra:member"])||[]);}
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+async function diagnosa(){
+  if(navigator.onLine===false)return "Perangkat sedang offline. Sambungkan ke internet lalu coba lagi.";
+  try{await fetch(API+"/domains",{mode:"no-cors",cache:"no-store"});
+    return "Layanan "+API+" terjangkau, tetapi peramban tidak mengizinkan halaman ini membaca jawabannya (aturan CORS). Dari peramban, halaman ini tidak bisa memakai layanan itu. Pakai Temp Mail lokal lewat Termux (temp-mail/temp-mail.pxy), atau domain sendiri.";
+  }catch(e2){
+    return "Perangkat tidak bisa menjangkau "+API+". Penyebab umum: DNS pribadi atau pemblokir iklan, VPN, jaringan operator yang memblokir situs, atau layanan sedang gangguan. Coba buka "+API+"/domains langsung di peramban: kalau tidak muncul, masalahnya di jaringanmu.";
+  }
+}
 async function req(metode,jalur,body,token){
   var w=130-(Date.now()-terakhirReq);if(w>0)await sleep(w);terakhirReq=Date.now();
   var h={};if(token)h.Authorization="Bearer "+token;if(body)h["Content-Type"]="application/json";
   var r;try{r=await fetch(API+jalur,{method:metode,headers:h,body:body?JSON.stringify(body):undefined});}
-  catch(e){throw new Error("Tidak bisa menghubungi layanan surel. Periksa sambungan internetmu, atau peramban/jaringan memblokir permintaan ke "+API+".");}
+  catch(e){throw new Error(await diagnosa());}
   var teks=await r.text(),js=null;try{js=teks?JSON.parse(teks):null;}catch(e){}
   if(r.status===429)throw new Error("Terlalu banyak permintaan (batas 8 per detik). Coba lagi sebentar.");
   if(r.status===401){var er=new Error("Sesi alamat ini sudah tidak berlaku. Buat alamat baru.");er.kode=401;throw er;}
@@ -133,7 +143,7 @@ async function buat(){
   if(aw&&!/^[a-z0-9][a-z0-9._-]{1,30}$/.test(aw)){galat("Awalan hanya boleh huruf kecil, angka, titik, garis bawah, atau strip (2 sampai 31 karakter).");return;}
   $("#bBuat").disabled=true;
   try{
-    var d=await req("GET","/domains");var dom=(d["hydra:member"]||[]).filter(function(x){return x.isActive!==false&&!x.isPrivate;})[0];
+    var d=await req("GET","/domains");var dom=lst(d).filter(function(x){return x.isActive!==false&&!x.isPrivate;})[0];
     if(!dom)throw new Error("Tidak ada domain surel yang tersedia saat ini.");
     var sandi=acak(18,"abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"),ak=null,alamat="";
     for(var c=0;c<4&&!ak;c++){
@@ -165,13 +175,13 @@ function gambarDaftar(){
 async function segar(diam){
   if(!akun||sibuk)return;sibuk=true;
   try{
-    var r=await req("GET","/messages?page=1",null,akun.token);pesan=r["hydra:member"]||[];
+    var r=await req("GET","/messages?page=1",null,akun.token);pesan=lst(r);
     $("#status").textContent="Diperbarui "+new Date().toLocaleTimeString("id-ID")+" · "+pesan.length+" surel";
     gambarDaftar();if(!diam)galat("");
   }catch(e){if(e.kode===401){akun=null;simpan();tampil();}galat(e.message);}
   finally{sibuk=false;}
 }
-function aturTimer(){clearInterval(timer);if(akun&&$("#oto").checked)timer=setInterval(function(){if(!document.hidden)segar(true);},5000);}
+function aturTimer(){clearInterval(timer);if(akun&&$("#oto").checked)timer=setInterval(function(){if(!document.hidden)segar(true);},10000);}
 function kodeDari(t){var d=t.match(/(?:kode|code|otp|verifikasi|verification|pin|token)\D{0,40}?(\d{4,8})\b/i);if(d)return d[1];var m=t.match(/(?<![\d.\-@\/])\b(\d{4,8})\b(?![\d.\-@\/])/);return m?m[1]:null;}
 function tautanDari(t){var r=t.match(/https?:\/\/[^\s<>"')\]]+/g)||[],u={},o=[];r.forEach(function(x){x=x.replace(/[.,;:!?]+$/,"");if(!u[x]){u[x]=1;o.push(x);}});return o;}
 function salin(t,pesanOk){if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast(pesanOk||"Disalin");},function(){toast("Gagal menyalin");});else toast("Penyalinan tidak didukung");}

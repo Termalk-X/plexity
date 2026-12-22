@@ -3955,8 +3955,15 @@ tulis &quot;Alamat sementara dihapus.&quot;</code></pre></div>
   <p>Sampai 10.1 modul <code>web</code> hanya bisa <code>muat</code> dan <code>muat_json</code> (GET). Sekarang <code>web.kirim(url, opsi)</code> mendukung metode apa pun, header, badan JSON, dan batas waktu. Hasilnya kamus berisi <code>status</code>, <code>ok</code>, <code>isi</code>, <code>json</code>, dan <code>header</code>, dan status 4xx atau 5xx tidak melempar galat.</p>
 <div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">r = web.kirim(&quot;https://contoh.dev/api&quot;, {metode: &quot;POST&quot;, json: {nama: &quot;Ani&quot;}, header: {Authorization: &quot;Bearer TOKEN&quot;}})
 tulis r[&quot;status&quot;], r[&quot;json&quot;]</code></pre></div>
-  <div class="note"><b>Aturan mail.tm yang berlaku:</b> API ini gratis tanpa kunci dengan batas 8 permintaan per detik per alamat IP (modul <code>surel</code> menjaga jeda otomatis). Syaratnya melarang kegiatan ilegal, menjual ulang, membuat proxy atau cermin API di domain lain, dan mewajibkan tautan balik ke mail.tm yang terlihat. Karena itu halaman Temp Mail menautkan mail.tm, dan semua permintaan dikirim langsung dari peramban atau programmu, bukan lewat peladen kami. Pakai untuk menguji pendaftaran atau menghindari spam, bukan untuk akun penting.</div>
-  <div class="note"><b>Jujur soal pengujian:</b> modul <code>surel</code> dan halaman Temp Mail kuuji penuh terhadap tiruan API mail.tm yang kubuat sendiri mengikuti dokumentasinya (buat alamat, token, surel masuk, baca, hapus, kode, tautan, galat). Panggilan ke <code>api.mail.tm</code> sungguhan tidak bisa kuuji dari sini, termasuk apakah peramban diizinkan memanggilnya (CORS). Bila peramban atau jaringanmu memblokirnya, halaman menampilkan pesan galat, dan program lewat Node tidak terkena batas CORS.</div>
+  <div class="note"><b>Aturan mail.tm yang berlaku:</b> API ini gratis tanpa kunci dengan batas permintaan (dokumentasinya menyebut 8 per detik, dan header jawabannya menyebut 40 per 60 detik), sehingga pembaruan otomatis dibuat tiap 10 detik. Syaratnya melarang kegiatan ilegal, menjual ulang, membuat proxy atau cermin API di domain lain, dan mewajibkan tautan balik ke mail.tm yang terlihat. Karena itu halaman Temp Mail menautkan mail.tm, dan semua permintaan dikirim langsung dari peramban atau programmu, bukan lewat peladen kami. Pakai untuk menguji pendaftaran atau menghindari spam, bukan untuk akun penting.</div>
+  <div class="note"><b>Hasil pengecekan CORS:</b> perintah <code>curl -sI -H "Origin: https://plexity.podu.dev" https://api.mail.tm/domains</code> dari Termux menghasilkan status 200 tanpa header <code>access-control-allow-origin</code>. Jadi peramban memblokir halaman <code>/plexity-surel/</code> saat memanggil mail.tm langsung. Modul <code>surel</code> yang dijalankan lewat Node tidak terkena batas itu. Pemeriksaan ini memakai permintaan HEAD; hasil untuk GET belum kucek terpisah, tetapi galat di peramban sesuai dengan temuan ini.</div>
+  <h3>Temp Mail lokal (berjalan di Termux)</h3>
+  <p>Program <code>temp-mail/temp-mail.pxy</code> (ditulis dengan PleXity) menjalankan peladen di perangkatmu sendiri. Peladen itu memanggil mail.tm lewat modul <code>surel</code>, dan halaman <code>http://127.0.0.1:8081/</code> hanya berbicara ke peladen lokal, jadi tidak ada masalah CORS. Peladen hanya menerima sambungan dari perangkat ini.</p>
+<div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">cd ~/plexity
+node plexity-node/plexity.js temp-mail/temp-mail.pxy</code></pre></div>
+  <p>Lalu buka <code>http://127.0.0.1:8081/</code> di Chrome HP. Fiturnya sama dengan halaman web: buat alamat, baca surel, kode dan tautan otomatis, tampilan HTML terisolasi. Alamat hanya hidup selama program berjalan, dan <code>baca_file</code> membaca berkas relatif terhadap folder skripnya.</p>
+  <div class="note"><b>Pengujian:</b> modul <code>surel</code>, halaman web, dan Temp Mail lokal kuuji penuh terhadap tiruan API mail.tm buatanku yang mengikuti dokumentasinya. Panggilan ke mail.tm sungguhan lewat Node belum kuuji dari lingkunganku.</div>
+
   <h3>Menguji tanpa internet</h3>
   <p>Berkas <code>plexity-node/mock-surel.js</code> menjalankan tiruan API di komputer: <code>node plexity-node/mock-surel.js 18100</code>. Lalu di programmu panggil <code>surel.atur({api: "http://127.0.0.1:18100"})</code>, atau buka halaman dengan <code>?api=http://127.0.0.1:18100</code>. Tiruan ini mengirim satu surel contoh 1,2 detik setelah alamat dibuat.</p>
 </section>
@@ -6306,6 +6313,7 @@ class Interpreter {
         return fromJs(await httpMinta92("kirim", url, op));
       },
     });
+    const lstSurel = (r) => Array.isArray(r) ? r : ((r && r["hydra:member"]) || []);
     const SUREL = { api: "https://api.mail.tm", jeda: 130, terakhir: 0 };
     const surelReq = async (name, metode, jalur, akun, json) => {
       const w = SUREL.jeda - (Date.now() - SUREL.terakhir); if (w > 0) await sleep(w); SUREL.terakhir = Date.now();
@@ -6321,13 +6329,13 @@ class Interpreter {
     const acakSurel = (n, al) => { const b = new Uint8Array(n); if (globalThis.crypto && globalThis.crypto.getRandomValues) globalThis.crypto.getRandomValues(b); else for (let i = 0; i < n; i++) b[i] = Math.floor(Math.random() * 256); let s = ""; for (let i = 0; i < n; i++) s += al[b[i] % al.length]; return s; };
     mod("surel", {
       atur: (a) => { I.need("atur", a, 1); const op = toJs(a[0]); if (!op || typeof op !== "object" || Array.isArray(op)) throw new PlexityError("'atur' membutuhkan kamus {api: \"https://api.mail.tm\"}."); for (const k of Object.keys(op)) if (!["api", "jeda"].includes(k)) throw new PlexityError("opsi '" + k + "' tidak dikenal untuk surel.atur. Pilihan: api, jeda."); if (op.api !== undefined) { const u = String(op.api).replace(/\/+$/, ""); if (!/^https?:\/\//i.test(u)) throw new PlexityError("alamat api harus diawali http:// atau https://."); SUREL.api = u; } if (op.jeda !== undefined) SUREL.jeda = Math.max(0, Math.min(5000, Number(op.jeda) || 0)); return SUREL.api; },
-      domain_semua: async () => { const r = await surelReq("domain_semua", "GET", "/domains"); return (r["hydra:member"] || []).filter((d) => d.isActive !== false && !d.isPrivate).map((d) => d.domain); },
-      domain: async () => { const r = await surelReq("domain", "GET", "/domains"); const d = (r["hydra:member"] || []).find((x) => x.isActive !== false && !x.isPrivate); if (!d) throw new PlexityError("tidak ada domain surel yang tersedia saat ini."); return d.domain; },
+      domain_semua: async () => { const r = await surelReq("domain_semua", "GET", "/domains"); return lstSurel(r).filter((d) => d.isActive !== false && !d.isPrivate).map((d) => d.domain); },
+      domain: async () => { const r = await surelReq("domain", "GET", "/domains"); const d = lstSurel(r).find((x) => x.isActive !== false && !x.isPrivate); if (!d) throw new PlexityError("tidak ada domain surel yang tersedia saat ini."); return d.domain; },
       buat: async (a) => {
         I.need("buat", a, 0, 2); const awal = a.length > 0 && a[0] !== null ? I.strArg("buat", a[0]).toLowerCase() : "";
         if (awal && !/^[a-z0-9][a-z0-9._-]{1,30}$/.test(awal)) throw new PlexityError("awalan alamat hanya boleh huruf kecil, angka, titik, garis bawah, atau strip (2 sampai 31 karakter).");
         let dom = a.length > 1 && a[1] !== null ? I.strArg("buat", a[1]) : null;
-        if (!dom) { const r = await surelReq("buat", "GET", "/domains"); const d = (r["hydra:member"] || []).find((x) => x.isActive !== false && !x.isPrivate); if (!d) throw new PlexityError("tidak ada domain surel yang tersedia saat ini."); dom = d.domain; }
+        if (!dom) { const r = await surelReq("buat", "GET", "/domains"); const d = lstSurel(r).find((x) => x.isActive !== false && !x.isPrivate); if (!d) throw new PlexityError("tidak ada domain surel yang tersedia saat ini."); dom = d.domain; }
         const sandi = acakSurel(18, "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789");
         for (let coba = 0; coba < 4; coba++) {
           const alamat = (awal && coba === 0 ? awal : (awal ? awal + "." : "") + acakSurel(awal ? 4 : 10, "abcdefghijklmnopqrstuvwxyz0123456789")) + "@" + dom;
@@ -6338,7 +6346,7 @@ class Interpreter {
         throw new PlexityError("gagal membuat alamat surel.");
       },
       masuk: async (a) => { I.need("masuk", a, 2); const alamat = I.strArg("masuk", a[0]), sandi = I.strArg("masuk", a[1]); const t = await surelReq("masuk", "POST", "/token", null, { address: alamat, password: sandi }); return fromJs({ id: t.id, alamat, sandi, token: t.token }); },
-      kotak: async (a) => { I.need("kotak", a, 1, 2); const ak = akunArg("kotak", a[0]); const hal = a.length > 1 ? I.intArg("kotak", a[1]) : 1; const r = await surelReq("kotak", "GET", "/messages?page=" + hal, ak); return fromJs((r["hydra:member"] || []).map(ringkasPesan)); },
+      kotak: async (a) => { I.need("kotak", a, 1, 2); const ak = akunArg("kotak", a[0]); const hal = a.length > 1 ? I.intArg("kotak", a[1]) : 1; const r = await surelReq("kotak", "GET", "/messages?page=" + hal, ak); return fromJs(lstSurel(r).map(ringkasPesan)); },
       baca: async (a) => {
         I.need("baca", a, 2); const ak = akunArg("baca", a[0]); const id = I.strArg("baca", a[1]);
         if (!/^[A-Za-z0-9_-]+$/.test(id)) throw new PlexityError("id pesan tidak valid.");
@@ -6352,7 +6360,7 @@ class Interpreter {
         I.need("tunggu", a, 1, 3); const ak = akunArg("tunggu", a[0]); const detik = a.length > 1 ? Math.max(1, Math.min(300, I.numArg("tunggu", a[1]))) : 60; const jeda = a.length > 2 ? Math.max(1, Math.min(30, I.numArg("tunggu", a[2]))) : 4;
         const mulai = Date.now();
         for (;;) {
-          const r = await surelReq("tunggu", "GET", "/messages?page=1", ak); const daftar = (r["hydra:member"] || []).map(ringkasPesan);
+          const r = await surelReq("tunggu", "GET", "/messages?page=1", ak); const daftar = lstSurel(r).map(ringkasPesan);
           if (daftar.length) return fromJs(daftar);
           if (Date.now() - mulai + jeda * 1000 > detik * 1000) return [];
           if (I.io.stopped && I.io.stopped()) return [];
