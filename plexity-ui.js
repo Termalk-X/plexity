@@ -8,7 +8,7 @@ var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").mat
 var path=location.pathname;
 
 /* ===== pengaturan (6.9 Ty) ===== */
-var KEY="plexity-ui-settings",VER="10.1 RUNZ";
+var KEY="plexity-ui-settings",VER="10.2 RUNZ";
 var DEF={accent:"ungu",zoom:100,density:"nyaman",radius:"normal",bg:true,contrast:false,links:false,focus:false,motion:"otomatis",reveal:true,progress:true,fab:true,confetti:true,sound:false,haptic:false,csz:"auto",cfont:"bawaan",clh:"normal",ln:true,wrapcode:false,rt:true,clear:false,autorun:0,open:"otomatis",wide:false,anchors:true,stick:true};
 var S=(function(){var o={};try{o=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){}var r={};for(var k in DEF)r[k]=(k in o&&typeof o[k]===typeof DEF[k])?o[k]:DEF[k];return r})();
 function persist(){var o={};for(var k in DEF)if(S[k]!==DEF[k])o[k]=S[k];try{if(Object.keys(o).length)localStorage.setItem(KEY,JSON.stringify(o));else localStorage.removeItem(KEY)}catch(e){}}
@@ -204,7 +204,7 @@ ready(function(){
   function themeBtn(){return $("#theme-btn")||$$("#nav button,.nav button,header button").filter(function(b){return/tema|theme/i.test((b.getAttribute("aria-label")||"")+(b.title||"")+(b.id||""))})[0]}
   function build(){
     var L=[];var here=function(p){return p==="/"?(path==="/"||path==="/index.html"):path.indexOf(p)===0};
-    [["Dokumentasi","/","📘"],["Compiler online","/plexity-compiler/","▶"],["Belajar interaktif","/plexity-belajar/","🎓"],["Galeri contoh","/plexity-galeri/","🖼"],["Tantangan harian","/plexity-tantangan/","🏆"]].forEach(function(p){if(!here(p[1]))L.push({l:p[0],h:"Buka halaman",i:p[2],f:function(){location.href=p[1]}})});
+    [["Dokumentasi","/","📘"],["Compiler online","/plexity-compiler/","▶"],["Belajar interaktif","/plexity-belajar/","🎓"],["Galeri contoh","/plexity-galeri/","🖼"],["Tantangan harian","/plexity-tantangan/","🏆"],["Temp Mail","/plexity-surel/","✉"]].forEach(function(p){if(!here(p[1]))L.push({l:p[0],h:"Buka halaman",i:p[2],f:function(){location.href=p[1]}})});
     var tb=themeBtn();if(tb)L.push({l:"Ganti tema terang atau gelap",h:"Tampilan",i:"🌓",f:function(){tb.click()}});
     var acts=[["#bRun","Jalankan kode","Ctrl+Enter","▶"],["#bCheck","Periksa jawaban","Ctrl+Shift+Enter","✓"],["#bHint","Tampilkan petunjuk","","💡"],["#bReset","Kembalikan kode awal","","↺"],["#bNext","Pelajaran berikutnya","","→"],["#bPrev","Pelajaran sebelumnya","","←"],["#bSend","Kirim jawaban","","📨"],["#bSol","Lihat contoh solusi","","🔑"],["#bComp","Buka di compiler","","↗"],["#copyout","Salin output","","📋"],["#clear","Bersihkan output","","🧹"],["#fPlus","Perbesar huruf output","","A+"],["#fMinus","Perkecil huruf output","","A−"],["#bMenu","Buka menu berkas","","☰"]];
     acts.forEach(function(a){if($(a[0])&&!$(a[0]).disabled)L.push({l:a[1],h:a[2]||"Aksi",i:a[3],f:function(){click(a[0])}})});
