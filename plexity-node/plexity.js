@@ -3,7 +3,7 @@
 /* Pelari PleXity untuk Node.js (tanpa dependensi). Pemakaian: node plexity.js berkas.pxy [argumen] */
 const fs = require("fs"), path = require("path"), http = require("http"), https = require("https"), crypto = require("crypto"), readline = require("readline");
 const Core = require("./plexity-core.js");
-const USAGE = "PleXity " + Core.VERSION + " untuk Node.js\n\nPemakaian:\n  node plexity.js berkas.pxy [argumen...]   jalankan program\n  node plexity.js --relay --domain contoh.dev [--port 8080] [--sertifikat c.pem --kunci k.pem]\n                                             jalankan relay terowongan (domain acak untuk peladen.terowongan)\n  node plexity.js --cek berkas.pxy          periksa sintaks saja\n  node plexity.js --versi                    tampilkan versi\n\nProgram yang memakai peladen.jalankan terus berjalan sampai kamu menekan Ctrl+C.";
+const USAGE = "PleXity " + Core.VERSION + " untuk Node.js\n\nPemakaian:\n  node plexity.js berkas.pxy [argumen...]   jalankan program (.tyz = Tinyurz)\n  node plexity.js --relay --domain contoh.dev [--port 8080] [--sertifikat c.pem --kunci k.pem]\n                                             jalankan relay terowongan (domain acak untuk peladen.terowongan)\n  node plexity.js --cek berkas.pxy          periksa sintaks saja\n  node plexity.js --versi                    tampilkan versi\n\nProgram yang memakai peladen.jalankan terus berjalan sampai kamu menekan Ctrl+C.";
 const args = process.argv.slice(2);
 if (!args.length || args[0] === "--bantuan" || args[0] === "-h") { console.log(USAGE); process.exit(args.length ? 0 : 1); }
 if (args[0] === "--versi" || args[0] === "-v") { console.log("PleXity " + Core.VERSION); process.exit(0); }
@@ -13,6 +13,7 @@ if (!args.length) { console.error("Sebutkan berkas .pxy yang ingin dijalankan.")
 const file = path.resolve(args[0]);
 let code;
 try { code = fs.readFileSync(file, "utf8"); } catch (e) { console.error("Tidak bisa membaca berkas: " + args[0]); process.exit(1); }
+if (/\.tyz$/i.test(file)) { try { code = Core.tyzBerkas(code); } catch (e) { console.error("Tinyurz Error: " + e.message); process.exit(1); } }
 if (cek) { const err = Core.check(code); if (err) { console.error("PleXity Error: " + err); process.exit(1); } console.log("Sintaks valid."); process.exit(0); }
 const base = path.dirname(file);
 const io = {
