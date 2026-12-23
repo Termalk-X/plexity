@@ -3,10 +3,11 @@
 /* Pelari PleXity untuk Node.js (tanpa dependensi). Pemakaian: node plexity.js berkas.pxy [argumen] */
 const fs = require("fs"), path = require("path"), http = require("http"), https = require("https"), crypto = require("crypto"), readline = require("readline");
 const Core = require("./plexity-core.js");
-const USAGE = "PleXity " + Core.VERSION + " untuk Node.js\n\nPemakaian:\n  node plexity.js berkas.pxy [argumen...]   jalankan program (.tyz = Tinyurz)\n  node plexity.js --relay --domain contoh.dev [--port 8080] [--sertifikat c.pem --kunci k.pem]\n                                             jalankan relay terowongan (domain acak untuk peladen.terowongan)\n  node plexity.js --cek berkas.pxy          periksa sintaks saja\n  node plexity.js --versi                    tampilkan versi\n\nProgram yang memakai peladen.jalankan terus berjalan sampai kamu menekan Ctrl+C.";
+const USAGE = "PleXity " + Core.VERSION + " untuk Node.js\n\nPemakaian:\n  plexity berkas.pxy [argumen...]            jalankan program (.tyz = Tinyurz)\n  plexity repl                               konsol interaktif\n  plexity rapikan <berkas|folder> [--tulis|--periksa]   rapikan kode\n  plexity uji [berkas|folder]                jalankan blok uji\n  plexity baru <jenis> <nama>                buat proyek (konsol, web, peladen, tinyurz, tinyurz-web)\n  plexity layani [folder] [--port 8080]      peladen pratinjau dengan muat ulang otomatis\n  plexity info                               versi dan ringkasan\n\nSecara langsung dengan Node:\n  node plexity.js berkas.pxy [argumen...]   jalankan program (.tyz = Tinyurz)\n  node plexity.js --relay --domain contoh.dev [--port 8080] [--sertifikat c.pem --kunci k.pem]\n                                             jalankan relay terowongan (domain acak untuk peladen.terowongan)\n  node plexity.js --cek berkas.pxy          periksa sintaks saja\n  node plexity.js --versi                    tampilkan versi\n\nProgram yang memakai peladen.jalankan terus berjalan sampai kamu menekan Ctrl+C.";
 const args = process.argv.slice(2);
 if (!args.length || args[0] === "--bantuan" || args[0] === "-h") { console.log(USAGE); process.exit(args.length ? 0 : 1); }
 if (args[0] === "--versi" || args[0] === "-v") { console.log("PleXity " + Core.VERSION); process.exit(0); }
+if (["repl", "rapikan", "uji", "baru", "layani", "info"].includes(args[0])) { require("./alat.js")(args).catch((e) => { console.error("Galat internal: " + (e && e.stack || e)); process.exitCode = 1; }); return; }
 if (args[0] === "--relay") { require("./relay.js")(args.slice(1), { http, https, fs, path, crypto }); return; }
 let cek = false; if (args[0] === "--cek") { cek = true; args.shift(); }
 if (!args.length) { console.error("Sebutkan berkas .pxy yang ingin dijalankan."); process.exit(1); }
@@ -23,8 +24,8 @@ const io = {
   resolve: (b, p) => path.resolve(b || base, p),
   dirname: (p) => path.dirname(p),
   readFile: (p) => fs.promises.readFile(p, "utf8"),
-  writeFile: (p, t) => fs.promises.writeFile(p, t),
-  appendFile: (p, t) => fs.promises.appendFile(p, t),
+  writeFile: async (p, t) => { await fs.promises.mkdir(path.dirname(p), { recursive: true }); await fs.promises.writeFile(p, t); },
+  appendFile: async (p, t) => { await fs.promises.mkdir(path.dirname(p), { recursive: true }); await fs.promises.appendFile(p, t); },
   exists: async (p) => fs.existsSync(p),
 };
 Core.run(code, { io, baseDir: base, argv: args.slice(1), host: { node: { http, https, fs, path, crypto }, galat: (m) => console.error("PleXity Error: " + m) } }).then((res) => {

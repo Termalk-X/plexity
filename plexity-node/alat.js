@@ -1,0 +1,235 @@
+"use strict";
+/* Alat baris perintah PleXity 11 DF5: repl, rapikan, uji, baru, layani, info. Tanpa dependensi. */
+const fs = require("fs"), path = require("path"), http = require("http"), readline = require("readline");
+const Core = require("./plexity-core.js");
+const ABAI = new Set(["node_modules", ".git", "dist", ".cache"]);
+const EKS = /\.(pxy|tyz)$/i;
+
+function kumpulkan(targets, re) {
+  const hasil = [];
+  const jalan = (p) => {
+    let st; try { st = fs.statSync(p); } catch (e) { throw new Error("tidak ditemukan: " + p); }
+    if (st.isDirectory()) { for (const n of fs.readdirSync(p).sort()) if (!ABAI.has(n)) jalan(path.join(p, n)); }
+    else if (re.test(p)) hasil.push(p);
+  };
+  for (const t of targets) jalan(t);
+  return hasil;
+}
+
+/* ---------- rapikan ---------- */
+function bersihNode(k, v) { return (k === "line" || k === "col" || k === "ind" || k === "bol") ? undefined : v; }
+function astDari(src, tyz) {
+  const kode = tyz ? Core.tyzBerkas(src) : src;
+  return JSON.stringify(new Core.Parser(new Core.Lexer(kode).tokens()).parse(), bersihNode);
+}
+function analisisBaris(s, triple) {
+  /* mengembalikan {depth, triple, komentar} untuk satu baris, di luar teks dan komentar */
+  let depth = 0, i = 0; const n = s.length;
+  while (i < n) {
+    if (triple) { const k = s.indexOf(triple, i); if (k < 0) return { depth, triple }; i = k + 3; triple = null; continue; }
+    const c = s[i];
+    if (c === "#") break;
+    if (c === '"' || c === "'") {
+      if (s.startsWith(c + c + c, i)) { triple = c + c + c; i += 3; continue; }
+      const raw = i > 0 && /[rR]/.test(s[i - 1]) && (i < 2 || !/[\w]/.test(s[i - 2])); let j = i + 1;
+      while (j < n && s[j] !== c) { if (!raw && s[j] === "\\") j++; j++; }
+      i = j + 1; continue;
+    }
+    if ("([{".includes(c)) depth++; else if (")]}".includes(c)) depth--;
+    i++;
+  }
+  return { depth, triple };
+}
+function rapikanTeks(src) {
+  const lines = src.replace(/\r\n?/g, "\n").split("\n"), out = [], stack = [0];
+  let triple = null, depth = 0;
+  for (let idx = 0; idx < lines.length; idx++) {
+    const raw = lines[idx];
+    if (triple) { out.push(raw); const a = analisisBaris(raw, triple); triple = a.triple; depth += a.depth; continue; }
+    const tegas = raw.replace(/^[ \t]*/, "");
+    const lebar = (raw.match(/^[ \t]*/)[0]).replace(/\t/g, "    ").length;
+    const a = analisisBaris(raw, null);
+    if (tegas === "") { out.push(""); continue; }
+    if (idx === 0 && raw.startsWith("#!")) { out.push(raw.replace(/[ \t]+$/, "")); depth += a.depth; triple = a.triple; continue; }
+    let baris;
+    if (depth > 0) baris = raw.replace(/^\t+/, (m) => "    ".repeat(m.length)).replace(/[ \t]+$/, a.triple ? "$&" : "");
+    else {
+      let level;
+      if (tegas[0] === "#") { level = 0; for (let k = 0; k < stack.length; k++) if (stack[k] <= lebar) level = k; }
+      else { while (stack.length > 1 && lebar < stack[stack.length - 1]) stack.pop(); if (lebar > stack[stack.length - 1]) stack.push(lebar); level = stack.length - 1; }
+      baris = "    ".repeat(level) + tegas;
+      if (!a.triple) baris = baris.replace(/[ \t]+$/, "");
+    }
+    out.push(baris); depth += a.depth; triple = a.triple; if (depth < 0) depth = 0;
+  }
+  while (out.length && out[0] === "") out.shift();
+  const rapat = []; let kosong = 0;
+  for (const l of out) { if (l === "") { kosong++; if (kosong <= 2) rapat.push(l); } else { kosong = 0; rapat.push(l); } }
+  while (rapat.length && rapat[rapat.length - 1] === "") rapat.pop();
+  return rapat.join("\n") + "\n";
+}
+function rapikanBerkas(p) {
+  const asli = fs.readFileSync(p, "utf8"), tyz = /\.tyz$/i.test(p), baru = rapikanTeks(asli);
+  if (baru === asli) return { status: "rapi", baru };
+  let a, b;
+  try { a = astDari(asli, tyz); } catch (e) { return { status: "galat", alasan: "berkas asli tidak valid: " + e.message.split("\n")[0] }; }
+  try { b = astDari(baru, tyz); } catch (e) { return { status: "tidak-aman", alasan: "hasil rapikan tidak valid: " + e.message.split("\n")[0] }; }
+  if (a !== b) return { status: "tidak-aman", alasan: "makna program berubah, dilewati" };
+  return { status: "berubah", baru };
+}
+function cmdRapikan(args) {
+  const tulis = args.includes("--tulis"), periksa = args.includes("--periksa"), t = args.filter((x) => !x.startsWith("--"));
+  if (!t.length) { console.error("Pemakaian: plexity rapikan <berkas|folder...> [--tulis | --periksa]"); return 1; }
+  let fl; try { fl = kumpulkan(t, EKS); } catch (e) { console.error(e.message); return 1; }
+  if (!fl.length) { console.error("Tidak ada berkas .pxy atau .tyz."); return 1; }
+  if (!tulis && !periksa && fl.length === 1) { const r = rapikanBerkas(fl[0]); if (r.baru !== undefined && r.status !== "tidak-aman" && r.status !== "galat") { process.stdout.write(r.baru); return 0; } console.error(fl[0] + ": " + r.alasan); return 1; }
+  let perlu = 0, gagal = 0;
+  for (const f of fl) {
+    const r = rapikanBerkas(f);
+    if (r.status === "rapi") console.log("  rapi      " + f);
+    else if (r.status === "berubah") { perlu++; if (tulis) { fs.writeFileSync(f, r.baru); console.log("  dirapikan " + f); } else console.log("  perlu     " + f); }
+    else { gagal++; console.log("  dilewati  " + f + " (" + r.alasan + ")"); }
+  }
+  console.log("\n" + fl.length + " berkas: " + (tulis ? perlu + " dirapikan" : perlu + " perlu dirapikan") + ", " + gagal + " dilewati.");
+  return (periksa && perlu) || gagal ? 1 : 0;
+}
+
+/* ---------- uji ---------- */
+async function cmdUji(args) {
+  const t = args.filter((x) => !x.startsWith("--")); if (!t.length) t.push(".");
+  let fl; try { fl = kumpulkan(t, EKS); } catch (e) { console.error(e.message); return 1; }
+  fl = fl.filter((f) => /^\s*uji\s/m.test(fs.readFileSync(f, "utf8")));
+  if (!fl.length) { console.log("Tidak ada berkas dengan blok 'uji'."); return 0; }
+  let lulus = 0, gagal = 0, galat = 0;
+  for (const f of fl) {
+    const keluar = []; const base = path.dirname(path.resolve(f));
+    const io = { print: (s) => keluar.push(String(s)), input: async () => "", stopped: () => false, resolve: (b, p) => path.resolve(b || base, p), dirname: (p) => path.dirname(p), readFile: (p) => fs.promises.readFile(p, "utf8"), writeFile: async (p, x) => { await fs.promises.mkdir(path.dirname(p), { recursive: true }); await fs.promises.writeFile(p, x); }, appendFile: async (p, x) => { await fs.promises.mkdir(path.dirname(p), { recursive: true }); await fs.promises.appendFile(p, x); }, exists: async (p) => fs.existsSync(p) };
+    let kode = fs.readFileSync(f, "utf8"); if (/\.tyz$/i.test(f)) kode = Core.tyzBerkas(kode);
+    const r = await Core.run(kode, { io, baseDir: base, argv: [] });
+    const m = /Hasil uji: (\d+) lulus, (\d+) gagal/.exec(keluar.join("\n")); const l = m ? +m[1] : 0, g = m ? +m[2] : 0;
+    lulus += l; gagal += g;
+    if (r.error) { galat++; console.log("  GALAT   " + f + "\n          " + r.error.split("\n")[0]); }
+    else if (g) { console.log("  GAGAL   " + f + "  (" + l + " lulus, " + g + " gagal)"); for (const s of keluar) if (/gagal|GAGAL|✗|salah/i.test(s) && !/^Hasil uji/.test(s)) console.log("          " + s); }
+    else console.log("  lulus   " + f + "  (" + l + " uji)");
+  }
+  console.log("\n" + fl.length + " berkas, " + lulus + " uji lulus, " + gagal + " gagal, " + galat + " galat.");
+  return gagal || galat ? 1 : 0;
+}
+
+/* ---------- baru ---------- */
+const TEMPLAT = {
+  konsol: (n) => ({
+    "alat.pxy": '# Fungsi-fungsi program ' + n + '\nfungsi sapa(nama)\n    kembali "Halo, {nama}!"\n\nfungsi jumlahkan(daftar)\n    total = 0\n    untuk x dalam daftar\n        total += x\n    kembali total\n',
+    "utama.pxy": '# Program utama ' + n + '\ndari "alat.pxy" ambil sapa, jumlahkan\n\nnama = masukan("Siapa namamu? ")\ntulis sapa(nama)\ntulis "Jumlah 1 sampai 5:", jumlahkan([1, 2, 3, 4, 5])\n',
+    "uji-alat.pxy": 'dari "alat.pxy" ambil sapa, jumlahkan\n\nuji "sapa menyebut nama"\n    pastikan sapa("Ani") adalah "Halo, Ani!"\n\nuji "jumlahkan daftar"\n    pastikan jumlahkan([1, 2, 3]) adalah 6\n    pastikan jumlahkan([]) adalah 0\n',
+    "README.md": "# " + n + "\n\nProyek konsol PleXity.\n\n```sh\nplexity utama.pxy     # jalankan\nplexity uji           # jalankan uji\nplexity rapikan . --tulis\n```\n",
+  }),
+  web: (n) => ({
+    "bangun.pxy": '# Membuat situs ' + n + ': plexity bangun.pxy lalu plexity layani situs\nnavigasi = situs.navigasi_responsif("' + n + '", {Beranda: "index.html", Tentang: "tentang.html"})\nhalaman = {\n    "index.html": situs.halaman("' + n + '", [navigasi, situs.hero("' + n + '", "Situs buatan PleXity.", "Tentang", "tentang.html")], "biru", {deskripsi: "Situs ' + n + '"}),\n    "tentang.html": situs.halaman("Tentang", [navigasi, situs.judul("Tentang", 1), situs.paragraf("Halaman kedua.")], "biru", {deskripsi: "Tentang ' + n + '"})\n}\nproyek = situs.proyek("' + n + '", halaman)\nuntuk jalur dalam proyek.kunci()\n    tulis_file("situs/" + jalur, proyek[jalur])\ntulis "Situs dibuat di folder situs/"\n',
+    "README.md": "# " + n + "\n\nSitus PleXity.\n\n```sh\nplexity bangun.pxy       # membuat folder situs/\nplexity layani situs     # pratinjau dengan muat ulang otomatis\n```\n",
+  }),
+  peladen: (n) => ({
+    "server.pxy": '# Peladen ' + n + '\ns = peladen.buat()\n\npeladen.ambil(s, "/", fungsi(p) = "Halo dari ' + n + '!")\npeladen.ambil(s, "/halo/:nama", fungsi(p) = "Halo, " + p["parameter"]["nama"] + "!")\npeladen.kirim(s, "/pesan", fungsi(p) = peladen.json({diterima: p["json"]}))\n\ntulis "Buka http://localhost:8080/"\npeladen.jalankan(s, 8080)\n',
+    "README.md": "# " + n + "\n\n```sh\nplexity server.pxy\n```\n",
+  }),
+  tinyurz: (n) => ({
+    "halo.tyz": '#!/Tinyurz\n# Program Tinyurz ' + n + '\ncetak "Halo dari ' + n + '!"\nnama = tanya("Siapa namamu? ")\ncetak "Selamat datang, {nama}!"\n',
+    "README.md": "# " + n + "\n\n```sh\ntinyurz halo.tyz\n```\n",
+  }),
+  "tinyurz-web": (n) => ({
+    "app.tyz": '#!/TinyurzScript\nn = 0\nsaat klik @tambah\n    n += 1\n    isi @angka n\n',
+    "bangun.pxy": '# Membuat situs: plexity bangun.pxy lalu plexity layani situs\nhalaman = situs.halaman("' + n + '", [\n    situs.judul("' + n + '", 1),\n    situs.mentah(r"""<p>Hitungan: <strong id="angka">0</strong></p>\n<button id="tambah" class="tombol" type="button">Tambah</button>"""),\n    situs.tyz_berkas("app.tyz")\n], "hijau", {deskripsi: "Situs TinyurzScript"})\ntulis_file("situs/index.html", halaman)\ntulis_file("situs/app.tyz", baca_file("app.tyz"))\ntulis "Situs dibuat di folder situs/"\n',
+    "README.md": "# " + n + "\n\n```sh\nplexity bangun.pxy\nplexity layani situs\n```\n\nSalin `plexity-runtime.js` ke folder `situs/`.\n",
+  }),
+};
+function cmdBaru(args) {
+  const [jenis, nama] = args.filter((x) => !x.startsWith("--"));
+  if (!jenis || !TEMPLAT[jenis] || !nama) { console.error("Pemakaian: plexity baru <jenis> <nama>\nJenis: " + Object.keys(TEMPLAT).join(", ")); return 1; }
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(nama)) { console.error("Nama proyek hanya boleh huruf, angka, titik, garis bawah, dan tanda hubung."); return 1; }
+  const dir = path.resolve(nama); if (fs.existsSync(dir) && fs.readdirSync(dir).length) { console.error("Folder '" + nama + "' sudah ada dan tidak kosong."); return 1; }
+  fs.mkdirSync(dir, { recursive: true }); const berkas = TEMPLAT[jenis](nama);
+  for (const [f, isi] of Object.entries(berkas)) fs.writeFileSync(path.join(dir, f), isi);
+  console.log("Proyek '" + nama + "' (" + jenis + ") dibuat:"); for (const f of Object.keys(berkas)) console.log("  " + nama + "/" + f);
+  console.log("\nLangkah berikutnya: cd " + nama + " dan baca README.md"); return 0;
+}
+
+/* ---------- layani (peladen pengembangan dengan muat ulang otomatis) ---------- */
+const MIME = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".xml": "application/xml; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".ico": "image/x-icon", ".webmanifest": "application/manifest+json", ".tyz": "text/plain; charset=utf-8", ".pxy": "text/plain; charset=utf-8", ".md": "text/plain; charset=utf-8" };
+const SKRIP_MUAT = '<script>(function(){try{var e=new EventSource("/__muat");e.onmessage=function(){location.reload()}}catch(x){}})()</script>';
+function cmdLayani(args) {
+  const opsi = {}; const pos = [];
+  for (let i = 0; i < args.length; i++) { if (args[i] === "--port") opsi.port = parseInt(args[++i], 10); else if (args[i] === "--host") opsi.host = args[++i]; else if (!args[i].startsWith("--")) pos.push(args[i]); }
+  const root = path.resolve(pos[0] || "."), port = opsi.port || 8080, host = opsi.host || "127.0.0.1";
+  if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) { console.error("Folder tidak ditemukan: " + (pos[0] || ".")); return 1; }
+  if (!(port > 0 && port < 65536)) { console.error("Port tidak valid."); return 1; }
+  let versi = 0, klien = []; const ingat = new Map();
+  const pindai = (d) => { for (const n of fs.readdirSync(d)) { if (ABAI.has(n)) continue; const p = path.join(d, n); let st; try { st = fs.statSync(p); } catch (e) { continue; } if (st.isDirectory()) pindai(p); else { const k = st.mtimeMs + ":" + st.size, b = ingat.get(p); if (b !== undefined && b !== k) versi++; ingat.set(p, k); } } };
+  const siap = () => { try { pindai(root); } catch (e) {} }; siap();
+  let terakhir = versi; setInterval(() => { siap(); if (versi !== terakhir) { terakhir = versi; for (const r of klien) r.write("data: muat\n\n"); } }, 400).unref();
+  const kirimBerkas = (res, p, status) => {
+    let isi; try { isi = fs.readFileSync(p); } catch (e) { return false; }
+    const ext = path.extname(p).toLowerCase(); res.writeHead(status || 200, { "Content-Type": MIME[ext] || "application/octet-stream", "Cache-Control": "no-store" });
+    if (ext === ".html") { let t = isi.toString("utf8"); t = /<\/body>/i.test(t) ? t.replace(/<\/body>/i, SKRIP_MUAT + "</body>") : t + SKRIP_MUAT; res.end(t); } else res.end(isi);
+    return true;
+  };
+  const server = http.createServer((req, res) => {
+    let u; try { u = decodeURIComponent(new URL(req.url, "http://x").pathname); } catch (e) { res.writeHead(400); return res.end("Permintaan tidak valid"); }
+    if (u === "/__muat") { res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store", Connection: "keep-alive" }); res.write("retry: 1000\n\n"); klien.push(res); req.on("close", () => { klien = klien.filter((x) => x !== res); }); return; }
+    const p = path.normalize(path.join(root, u)); if (p !== root && !p.startsWith(root + path.sep)) { res.writeHead(403); return res.end("Dilarang"); }
+    let st = null; try { st = fs.statSync(p); } catch (e) {}
+    const cand = [];
+    if (st && st.isDirectory()) cand.push(path.join(p, "index.html")); else if (st) cand.push(p); else { cand.push(p + ".html"); cand.push(path.join(p, "index.html")); }
+    for (const c of cand) { if (fs.existsSync(c) && fs.statSync(c).isFile() && kirimBerkas(res, c)) { console.log("  200 " + req.method + " " + u); return; } }
+    console.log("  404 " + req.method + " " + u);
+    if (!kirimBerkas(res, path.join(root, "404.html"), 404)) { res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }); res.end("404 Tidak ditemukan"); }
+  });
+  server.on("error", (e) => { console.error(e.code === "EADDRINUSE" ? "Port " + port + " sudah dipakai. Pakai --port lain." : "Galat peladen: " + e.message); process.exit(1); });
+  server.listen(port, host, () => { console.log("Melayani " + root + "\nBuka http://" + (host === "0.0.0.0" ? "localhost" : host) + ":" + port + "/  (Ctrl+C untuk berhenti)\nHalaman dimuat ulang otomatis saat berkas berubah."); });
+  return null;
+}
+
+/* ---------- info ---------- */
+function cmdInfo() {
+  const m = Core.meta();
+  console.log("PleXity " + Core.VERSION + "\nTinyurz " + Core.TYZ_VERSI + "\nNode " + process.version + " (" + process.platform + ")\nKata kunci: " + m.keywords.length + "\nFungsi bawaan: " + m.builtins.length + "\nKata kunci inti Tinyurz: " + Core.TYZ_INTI.length);
+  return 0;
+}
+
+/* ---------- repl ---------- */
+async function cmdRepl() {
+  const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: false });
+  const antri = []; let menunggu = null, tutup = false;
+  rl.on("line", (l) => { if (menunggu) { const m = menunggu; menunggu = null; m(l); } else antri.push(l); });
+  rl.on("close", () => { tutup = true; if (menunggu) { const m = menunggu; menunggu = null; m(null); } });
+  const baca = (p) => new Promise((res) => { process.stdout.write(p); if (antri.length) return res(antri.shift()); if (tutup) return res(null); menunggu = res; });
+  const keluarIO = { print: (s) => console.log(String(s)), input: async (p) => { const l = await baca(p ? String(p) : ""); return l === null ? "" : l; }, stopped: () => false, resolve: (b, p) => path.resolve(b || process.cwd(), p), dirname: (p) => path.dirname(p), readFile: (p) => fs.promises.readFile(p, "utf8"), writeFile: async (p, t) => { await fs.promises.mkdir(path.dirname(p), { recursive: true }); await fs.promises.writeFile(p, t); }, appendFile: async (p, t) => { await fs.promises.mkdir(path.dirname(p), { recursive: true }); await fs.promises.appendFile(p, t); }, exists: async (p) => fs.existsSync(p) };
+  const buat = () => new Core.Interpreter({ io: keluarIO, baseDir: process.cwd(), argv: [], host: { node: { http, https: require("https"), fs, path, crypto: require("crypto") }, galat: (m) => console.error("PleXity Error: " + m) } });
+  let interp = buat();
+  console.log("PleXity " + Core.VERSION + " REPL. Ketik .bantuan untuk bantuan, .keluar untuk keluar.");
+  const BLOK = /^\s*(jika|lain|ataujika|selama|ulang|untuk|fungsi|kelas|coba|tangkap|pilih|dengan|akhirnya|sukses|uji|ketika|serentak|kasus|bawaan)\b/;
+  for (;;) {
+    const b = await baca("> "); if (b === null) { console.log(""); break; }
+    if (b.trim() === ".keluar") break;
+    if (b.trim() === ".bantuan") { console.log("  .keluar   keluar\n  .reset    hapus semua variabel\n  .bantuan  tampilkan bantuan\nBlok (jika, fungsi, untuk ...) diakhiri baris kosong."); continue; }
+    if (b.trim() === ".reset") { interp = buat(); console.log("Variabel dihapus."); continue; }
+    if (!b.trim()) continue;
+    let src = b;
+    if (BLOK.test(b) || /[{(\[,]\s*$/.test(b)) { for (;;) { const l = await baca("... "); if (l === null || l.trim() === "") break; src += "\n" + l; } }
+    try {
+      const st = new Core.Parser(new Core.Lexer(src).tokens()).parse();
+      if (st.length === 1 && st[0].type === "ExprStmt") { const v = await interp.evaluate(st[0].expr, interp.globals); if (v !== null && v !== undefined) console.log(Core.toText(v)); }
+      else await interp.run(st);
+    } catch (e) { console.log("PleXity Error: " + String((e && e.message) || e).split("\n")[0]); }
+  }
+  rl.close(); return 0;
+}
+
+module.exports = async function (args) {
+  const cmd = args[0], sisa = args.slice(1);
+  const peta = { repl: cmdRepl, rapikan: cmdRapikan, uji: cmdUji, baru: cmdBaru, layani: cmdLayani, info: cmdInfo };
+  if (!Object.prototype.hasOwnProperty.call(peta, cmd)) return false;
+  const kode = await peta[cmd](sisa);
+  if (kode !== null && kode !== undefined) process.exitCode = kode;
+  return true;
+};
+module.exports.rapikanTeks = rapikanTeks;

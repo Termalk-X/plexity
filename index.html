@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dokumentasi PleXity 10.9.1 RUNZ</title>
+<title>Dokumentasi PleXity 11 DF5</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
-<meta name="description" content="Dokumentasi bahasa pemrograman PleXity 10.9.1 RUNZ (.pxy, .tyz): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
+<meta name="description" content="Dokumentasi bahasa pemrograman PleXity 11 DF5 (.pxy, .tyz): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
 <style>
 :root {
   --bg: #f8fafc; --panel: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
@@ -127,7 +127,7 @@ code { overflow-wrap: anywhere; }
 <body>
 <header class="topbar">
   <button class="icon-btn" id="menu-btn" aria-label="Menu">&#9776;</button>
-  <a class="brand" href="#pengantar"><span class="logo"><img src="/logo-emblem.png" alt="" width="30" height="30" style="width:100%;height:100%;display:block"></span> Ple<i class="xx">X</i>ity <small>v10.9.1 RUNZ</small></a>
+  <a class="brand" href="#pengantar"><span class="logo"><img src="/logo-emblem.png" alt="" width="30" height="30" style="width:100%;height:100%;display:block"></span> Ple<i class="xx">X</i>ity <small>v11 DF5</small></a>
   <span class="spacer"></span>
   <input class="search" id="search" type="search" placeholder="Cari kata kunci atau metode ( / )" aria-label="Cari">
   <a class="icon-btn cmp-btn" aria-label="Compiler" id="cmp-top" href="/plexity-compiler/" target="_blank" rel="noopener">&#9654;<span class="lbl"> Compiler</span></a>
@@ -229,6 +229,7 @@ code { overflow-wrap: anywhere; }
 <a href="#versi108">Baru di 10.8 RUNZ (Tinyurz)</a>
 <a href="#versi109">Baru di 10.9 RUNZ (Tinyurz 0.2)</a>
 <a href="#versi1091">Baru di 10.9.1 RUNZ (Tinyurz 0.3)</a>
+<a href="#versi11">Baru di 11 DF5</a>
 <a href="#modul-bawaan">Modul bawaan</a>
 <h4>Referensi</h4>
 <a href="#kata-kunci">Kata kunci</a>
@@ -4545,6 +4546,61 @@ kelas Hewan
   <div class="note"><b>Belajar:</b> 1 pelajaran baru menjadikan 49 pelajaran.</div>
 </section>
 
+<section id="versi11">
+  <h2>Baru di Ple<i class="xx">X</i>ity 11 DF5: alat baris perintah lengkap</h2>
+  <p>Rilis besar ini mengubah PleXity dari sekadar penerjemah menjadi lingkungan kerja lengkap di terminal (termasuk Termux): konsol interaktif, perapi kode, penjalan uji, pembuat proyek, dan peladen pratinjau dengan muat ulang otomatis. Bahasanya sendiri hanya bertambah sedikit, jadi program lama tetap jalan. Mesin Tinyurz 0.3 ikut dalam paket ini.</p>
+  <h3>Ringkasan perintah</h3>
+<table><thead><tr><th>Perintah</th><th>Fungsi</th></tr></thead><tbody><tr><td><code>plexity repl</code></td><td>konsol interaktif; variabel bertahan antarbaris</td></tr><tr><td><code>plexity rapikan &lt;berkas|folder&gt; [--tulis|--periksa]</code></td><td>merapikan indentasi dan spasi dengan pengaman makna</td></tr><tr><td><code>plexity uji [berkas|folder]</code></td><td>menjalankan semua berkas berisi blok <code>uji</code></td></tr><tr><td><code>plexity baru &lt;jenis&gt; &lt;nama&gt;</code></td><td>membuat proyek siap pakai</td></tr><tr><td><code>plexity layani [folder] [--port 8080]</code></td><td>peladen pratinjau dengan muat ulang otomatis</td></tr><tr><td><code>plexity info</code></td><td>versi dan ringkasan</td></tr></tbody></table>
+  <p>Pasang sebagai perintah global (opsional): <code>cd plexity-node &amp;&amp; npm install -g .</code>, lalu <code>plexity</code> dan <code>tinyurz</code> bisa dipanggil dari mana saja. Tanpa itu, pakai <code>node plexity-node/plexity.js ...</code>.</p>
+  <h3>Konsol interaktif</h3>
+<div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">$ plexity repl
+&gt; x = 5
+&gt; x * 2
+10
+&gt; fungsi dua(a)
+...     kembali a * 2
+...
+&gt; dua(21)
+42
+&gt; .keluar</code></pre></div>
+  <p>Ekspresi tunggal langsung dicetak hasilnya. Blok (<code>jika</code>, <code>fungsi</code>, <code>untuk</code>, dan lainnya) diakhiri baris kosong. Perintah titik: <code>.reset</code> menghapus variabel, <code>.bantuan</code>, dan <code>.keluar</code>.</p>
+  <h3>Merapikan kode</h3>
+<div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">plexity rapikan .             # daftar berkas yang perlu dirapikan
+plexity rapikan . --tulis    # rapikan di tempat
+plexity rapikan . --periksa  # kode keluar 1 bila ada yang belum rapi
+plexity rapikan program.pxy  # cetak hasil ke layar</code></pre></div>
+  <p>Yang dilakukan: indentasi diseragamkan menjadi 4 spasi per tingkat (tab dan 2/3 spasi dikonversi), spasi di akhir baris dibuang, baris kosong berlebih dipadatkan, dan berkas diakhiri satu baris baru. Isi teks tiga tanda kutip dan baris lanjutan di dalam kurung dibiarkan. <b>Pengaman:</b> sebelum menulis, hasilnya diurai ulang dan dibandingkan dengan aslinya; bila maknanya berbeda, berkas dilewati dan tidak diubah. Berkas <code>.tyz</code> juga didukung. Blok yang ditulis dengan kurung kurawal tidak diubah indentasinya.</p>
+  <h3>Menjalankan uji</h3>
+<div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">$ plexity uji
+  lulus   uji-alat.pxy  (2 uji)
+  GAGAL   uji-lama.pxy  (0 lulus, 1 gagal)
+            [GAGAL] salah: pastikan gagal: 2 adalah 3 tidak terpenuhi.
+
+2 berkas, 2 uji lulus, 1 gagal, 0 galat.</code></pre></div>
+  <p>Hanya berkas yang memuat blok <code>uji</code> yang dijalankan. Kode keluar 1 bila ada yang gagal atau galat, cocok untuk skrip otomatis.</p>
+  <h3>Membuat proyek</h3>
+<div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">plexity baru konsol belajar     # alat.pxy, utama.pxy, uji-alat.pxy
+plexity baru web situsku        # bangun.pxy membuat folder situs/
+plexity baru peladen api        # server.pxy dengan 3 rute
+plexity baru tinyurz halo       # halo.tyz
+plexity baru tinyurz-web klik   # app.tyz + bangun.pxy</code></pre></div>
+  <p>Setiap proyek berisi <code>README.md</code> dengan langkah berikutnya. Folder yang sudah berisi tidak akan ditimpa.</p>
+  <h3>Peladen pratinjau</h3>
+<div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">plexity bangun.pxy          # membuat folder situs/
+plexity layani situs         # http://127.0.0.1:8080/
+plexity layani situs --port 3000
+plexity layani situs --host 0.0.0.0   # bisa diakses perangkat lain di jaringan</code></pre></div>
+  <p>Halaman HTML disisipi skrip kecil yang memuat ulang peramban begitu berkas di folder berubah. Alamat bersih dilayani (<code>/tentang</code> membuka <code>tentang.html</code>), <code>404.html</code> dipakai untuk halaman tidak ditemukan, dan akses keluar folder diblokir. Bawaannya hanya menerima sambungan dari perangkat itu sendiri; gunakan <code>--host 0.0.0.0</code> hanya di jaringan tepercaya.</p>
+  <h3>Perubahan bahasa dan pelari</h3>
+  <ul>
+    <li>Penugasan banyak dengan kurung siku: <code>[a, b] = daftar</code> dan <code>[awal, *sisa] = daftar</code>.</li>
+    <li>Di pelari Node, <code>tulis_file</code> dan <code>tambah_file</code> otomatis membuat folder tujuan, jadi <code>tulis_file("situs/index.html", ...)</code> tidak lagi gagal bila folder <code>situs</code> belum ada. Perilaku di compiler web tidak berubah.</li>
+    <li>Nama versi: <code>11 DF5</code>.</li>
+  </ul>
+  <div class="note"><b>Pengujian:</b> setiap perintah diuji di Node sungguhan. Perapi: berkas berantakan menjadi rapi, keluaran program sama sebelum dan sesudah, hasilnya stabil pada pemanggilan kedua, dan teks tiga tanda kutip serta kurung lanjutan tetap utuh. Uji: lulus, gagal (kode keluar 1), dan folder tanpa uji. Proyek: kelima jenis dibuat lalu dijalankan (konsol, web dibangun, peladen dijawab lewat HTTP, Tinyurz, Tinyurz web). Peladen pratinjau: halaman, alamat bersih, 404, akses keluar folder ditolak, dan peristiwa muat ulang diterima setelah berkas berubah; port terpakai memberi pesan jelas. Konsol: variabel bertahan, blok, galat, dan <code>.reset</code>. Pemasangan global lewat npm diuji (<code>plexity</code> dan <code>tinyurz</code>). Belum kuuji di HP-mu (Termux).</div>
+  <div class="note"><b>Belajar:</b> 1 pelajaran baru (penugasan dengan kurung siku) menjadikan 50 pelajaran.</div>
+</section>
+
 <section id="modul-bawaan">
   <h2>Modul bawaan</h2>
   <p>Modul langsung tersedia tanpa <code>ambil</code>. Panggil isinya dengan titik, misalnya <code>matematika.akar(16)</code>.</p>
@@ -5530,13 +5586,13 @@ Halo Alkha!</pre>
 </section>
 </main>
 
-<footer>Dokumentasi PleXity 10.9.1 RUNZ &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter PleXity.</footer>
+<footer>Dokumentasi PleXity 11 DF5 &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter PleXity.</footer>
 
 <script>
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "10.9.1 RUNZ";
+const VERSION = "11 DF5";
 const MAX_DEPTH = 5000;
 const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'", "tetap": "Konstanta yang tidak bisa diubah: tetap PI2 = 6.28", "uji": "Blok uji otomatis: uji \"nama\" { pastikan 1 + 1 adalah 2 }"};
 const SOFT_DOCS = {"akhir": "Penutup blok tanpa kurung kurawal: jika x > 5 ... akhir", "hapuskan": "Hapus (del): hapuskan x, hapuskan daftar[0], hapuskan kamus[\"a\"]", "umum": "Variabel global (global): umum total, di dalam fungsi", "luar": "Variabel fungsi pembungkus (nonlocal): luar hitung", "dari": "Ambil sebagian berkas (from): dari \"alat.pxy\" ambil sapa, pamit", "lambda": "Fungsi kecil gaya Python: lambda x, y => x + y", "ataujika": "Sama dengan 'lain jika' (elif): ataujika kondisi { }", "sukses": "Blok try-else: jalan jika 'coba' tidak error: sukses { }", "hasilkan_dari": "Hasilkan semua isi (yield from): hasilkan_dari daftar", "ketika": "Peristiwa di halaman web: ketika klik \"#tombol\" { ... }, juga ketika setiap 1000 { ... } dan ketika setelah 2000 { ... }", "cetak": "Fungsi cetak (print): cetak(\"halo\", 5)", "adalah bukan": "Bukan sama dengan (is not): x adalah bukan kosong"};
@@ -5866,6 +5922,12 @@ class Parser {
       const values = [this.expression()];
       while (this.isOp(",")) { this.advance(); values.push(this.expression()); }
       return { type: "MultiAssign", targets, values, line: tok.line };
+    }
+    if (expr.type === "ListLiteral" && this.isOp("=") && expr.elements.length && expr.elements.every((e) => e.type === "Variable" || (e.type === "Spread" && e.value.type === "Variable"))) {
+      const targets = expr.elements.map((e) => (e.type === "Spread" ? { type: "Starred", target: e.value } : e));
+      if (targets.filter((q) => q.type === "Starred").length > 1) throw new PlexityError("hanya boleh ada satu '*' pada penugasan banyak.", tok.line);
+      this.advance();
+      return { type: "MultiAssign", targets, values: [this.expression()], line: tok.line };
     }
     if (this.current.type === "OP" && ASSIGN_OPS.has(this.current.value)) {
       const op = this.advance().value;
