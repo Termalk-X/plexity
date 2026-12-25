@@ -228,8 +228,19 @@ table { display: block; max-width: 100%; overflow-x: auto; }
 <a href="#versi105">Baru di 10.5 RUNZ</a>
 <a href="#versi106">Baru di 10.6 RUNZ</a>
 <a href="#versi107">Baru di 10.7 RUNZ</a>
+<a href="#versi108">Baru di 10.8 RUNZ</a>
+<a href="#versi109">Baru di 10.9 RUNZ</a>
+<a href="#versi1091">Baru di 10.9.1 RUNZ</a>
 <a href="#versi11">Baru di 11 DF5</a>
-<a href="#versi111">Baru di 11.1 DF5 (web)</a>
+<a href="#versi111">Baru di 11.1 DF5</a>
+<a href="#versi112">Baru di 11.2 DF5</a>
+<a href="#versi113">Baru di 11.3 DF5</a>
+<a href="#versi114">Baru di 11.4 DF5</a>
+<a href="#versi115">Baru di 11.5 DF5</a>
+<a href="#versi116">Baru di 11.6 DF5</a>
+<a href="#versi117">Baru di 11.7 DF5</a>
+<a href="#versi118">Baru di 11.8 DF5</a>
+<a href="#versi119">Baru di 11.9 DF5</a>
 <a href="#versi12">Baru di 12 ZX</a>
 <a href="#tinyurzscript">TinyurzScript di web</a>
 <a href="#modul-bawaan">Modul bawaan</a>
@@ -4414,6 +4425,28 @@ tulis &quot;Halaman dibuat. Buka lewat Pratinjau situs.&quot;</code></pre></div>
   <div class="note"><b>Belajar dan galeri:</b> 1 pelajaran baru menjadikan 44 pelajaran, dan 3 contoh menjadikan 74 contoh galeri. Contoh ada di grup "Fitur 10.7 RUNZ" pada compiler.</div>
 </section>
 
+<section id="versi108">
+  <h2>Baru di Ple<i class="xx">X</i>ity 10.8 RUNZ: skrip halaman TinyurzScript</h2>
+  <p>PleXity web mulai memakai skrip dari <b>Tinyurz</b> (TinyurzSc) untuk halaman interaktif. Tinyurz adalah bahasa terpisah dengan dokumentasi sendiri di situs Tinyurz; di sini hanya sisi PleXity-nya.</p>
+  <ul>
+    <li>Opsi <code>tyz</code> pada <code>situs.halaman</code>, dan <code>situs.tyz(kode)</code> sebagai bagian halaman.</li>
+    <li><code>situs.tyz_berkas("app.tyz")</code> memasang skrip dari berkas di folder yang sama.</li>
+    <li>Di HTML biasa: <code>&lt;script type="text/tinyurz" src="app.tyz"&gt;&lt;/script&gt;</code> bersama <code>plexity-runtime.js</code>.</li>
+    <li>Modul <code>tyz</code> (<code>tyz.ke_pxy</code>, <code>tyz.versi</code>) untuk melihat hasil terjemahan dan versinya.</li>
+  </ul>
+</section>
+
+<section id="versi109">
+  <h2>Baru di Ple<i class="xx">X</i>ity 10.9 RUNZ: berkas .tyz di compiler dan Node</h2>
+  <p>Berkas <code>.tyz</code> kini dijalankan oleh compiler dan pelari Node PleXity sesuai baris pertamanya (mandiri atau skrip halaman). Fungsi <code>tyz.jenis(kode)</code> memberi tahu jenis sebuah kode, dan <code>tyz.ke_pxy(kode, jenis)</code> menerjemahkannya ke PleXity.</p>
+  <p>Skrip halaman dari 10.8 yang memakai penanda lama tetap dikenali. Bila berkas jenis mandiri dipasang di halaman web, PleXity memberi galat yang meminta penanda diganti.</p>
+</section>
+
+<section id="versi1091">
+  <h2>Baru di Ple<i class="xx">X</i>ity 10.9.1 RUNZ: versi bahasa skrip</h2>
+  <p>Modul <code>tyz</code> mendapat <code>tyz.inti()</code> (daftar kata kunci inti) dan <code>tyz.versi()</code> (versi bahasa skrip yang dipahami PleXity), dan pelari Node menampilkan versinya. Dokumentasi lengkap bahasanya ada di situs Tinyurz.</p>
+</section>
+
 <section id="versi11">
   <h2>Baru di Ple<i class="xx">X</i>ity 11 DF5: alat baris perintah lengkap</h2>
   <p>Rilis besar ini mengubah PleXity dari sekadar penerjemah menjadi lingkungan kerja lengkap di terminal (termasuk Termux): konsol interaktif, perapi kode, penjalan uji, pembuat proyek, dan peladen pratinjau dengan muat ulang otomatis. Bahasanya sendiri hanya bertambah sedikit, jadi program lama tetap jalan.</p>
@@ -4475,7 +4508,7 @@ plexity layani situs --host 0.0.0.0   # bisa diakses perangkat lain di jaringan<
 <table><thead><tr><th>Fungsi</th><th>Hasil</th></tr></thead><tbody><tr><td><code>situs.peringatan(judul, isi, jenis)</code></td><td>kotak catatan; jenis: <code>info</code> (bawaan), <code>sukses</code>, <code>awas</code>, <code>bahaya</code>. Dua jenis terakhir memakai <code>role="alert"</code></td></tr><tr><td><code>situs.lencana(teks, warna)</code></td><td>label kecil; warna: <code>biru</code> (bawaan), <code>hijau</code>, <code>merah</code>, <code>kuning</code>, <code>abu</code></td></tr><tr><td><code>situs.bandingkan(kepala, baris)</code></td><td>tabel fitur; nilai <code>benar</code> menjadi centang dan <code>salah</code> menjadi silang, nilai lain ditampilkan sebagai teks</td></tr><tr><td><code>situs.jsonld(jenis, data)</code></td><td>data terstruktur schema.org di dalam <code>script</code> JSON-LD; karakter <code>&lt;</code>, <code>&gt;</code>, dan <code>&amp;</code> di dalam data diloloskan sehingga tidak bisa menutup tag</td></tr></tbody></table>
 <div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">isi = [
     situs.judul("Paket Layanan", 1),
-    situs.paragraf("Pilih paket. " + situs.lencana("Promo", "hijau")),
+    situs.mentah("&lt;p&gt;Pilih paket. " + situs.lencana("Promo", "hijau") + "&lt;/p&gt;"),
     situs.bandingkan(["Fitur", "Gratis", "Pro"], [
         ["Halaman", "5", "Tanpa batas"],
         ["Domain sendiri", salah, benar]
@@ -4496,25 +4529,74 @@ plexity layani dist          # periksa hasilnya sebelum diunggah</code></pre></d
   <div class="note"><b>Pengujian:</b> semua pelajaran baru divalidasi (solusi lulus, kerangka awal belum lulus), dan semua contoh baru dijalankan. Komponen diuji untuk jenis dan warna yang salah, baris yang tidak sesuai kolom, dan data JSON-LD yang berisi penutup tag.</div>
 </section>
 
+<section id="versi112">
+  <h2>Baru di Ple<i class="xx">X</i>ity 11.2 DF5: garis waktu</h2>
+  <p><code>situs.garis_waktu(daftar)</code> membuat daftar peristiwa berurutan. Tiap peristiwa berupa <code>[waktu, judul]</code> atau <code>[waktu, judul, isi]</code>; isinya dilindungi dari HTML liar, dan bentuk yang salah ditolak dengan pesan yang jelas.</p>
+<div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">tulis_file("index.html", situs.halaman("Perjalanan", [
+    situs.garis_waktu([["2026", "Rilis publik"], ["2027", "Komunitas tumbuh", "Pelajaran baru."]])
+], "hijau"))</code></pre></div>
+  <p>Pelajaran baru: "Garis waktu halaman".</p>
+</section>
+
+<section id="versi113">
+  <h2>Baru di Ple<i class="xx">X</i>ity 11.3 DF5: kartu profil</h2>
+  <p><code>situs.profil(nama, peran, bio, foto)</code> membuat kartu profil berisi foto bulat, nama, peran, dan bio. Foto boleh dikosongkan, dan alamat fotonya diperiksa seperti gambar lain.</p>
+<div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">situs.profil("Ani", "Penulis", "Menulis panduan pemula.", "ani.jpg")</code></pre></div>
+  <p>Contoh galeri: "Profil tim dan garis waktu".</p>
+</section>
+
+<section id="versi114">
+  <h2>Baru di Ple<i class="xx">X</i>ity 11.4 DF5: tombol bagikan</h2>
+  <p><code>situs.bagikan(alamat, judul)</code> membuat tautan bagikan ke WhatsApp, Telegram, X, dan Facebook. Alamat harus lengkap (<code>https://...</code>), judul dan alamat diloloskan untuk URL, dan tautan dibuka dengan <code>noopener noreferrer</code>.</p>
+<div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">situs.bagikan("https://contoh.id/artikel", "Belajar PleXity")</code></pre></div>
+  <p>Pelajaran baru: "Tombol bagikan".</p>
+</section>
+
+<section id="versi115">
+  <h2>Baru di Ple<i class="xx">X</i>ity 11.5 DF5: tombol WhatsApp</h2>
+  <p><code>situs.tombol_wa(nomor, pesan, teks)</code> membuat tombol hijau ke WhatsApp. Spasi, tanda kurung, dan tanda hubung di nomor dibuang, nomor berawalan 0 menjadi 62, dan nomor yang tidak berisi 8 sampai 15 angka ditolak.</p>
+<div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">situs.tombol_wa("0812-3456-7890", "Halo, mau tanya", "Chat lewat WhatsApp")</code></pre></div>
+  <p>Pelajaran baru: "Tombol WhatsApp".</p>
+</section>
+
+<section id="versi116">
+  <h2>Baru di Ple<i class="xx">X</i>ity 11.6 DF5: mesin skrip halaman 2.0</h2>
+  <p>Skrip bertipe <code>text/tinyurz</code> (opsi <code>tyz</code>, <code>situs.tyz</code>, <code>situs.tyz_berkas</code>) kini dijalankan oleh mesin TinyurzScript 2.0 yang ikut terbawa di <code>plexity-runtime.js</code>, tanpa berkas tambahan. ZIP dari compiler ikut membawa mesin ini.</p>
+  <p>Pemeriksaan skrip oleh PleXity saat membuat halaman dihapus, karena sintaks terbaru tidak dikenal penerjemah lamanya. Kesalahan skrip muncul sebagai kotak galat di halaman saat dibuka. Opsi <code>runtime</code> tetap bisa dipakai untuk memuat mesin skrip dari berkas lain.</p>
+</section>
+
+<section id="versi117">
+  <h2>Baru di Ple<i class="xx">X</i>ity 11.7 DF5: penilaian bintang</h2>
+  <p><code>situs.rating(nilai, maks)</code> menampilkan bintang penuh dan kosong dengan <code>role="img"</code> dan label <code>aria-label</code> seperti "4 dari 5" untuk pembaca layar. Maksimum bawaannya 5 (boleh 1 sampai 10), dan nilai di luar rentang ditolak.</p>
+<div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">situs.rating(4)
+situs.rating(7, 10)</code></pre></div>
+  <p>Pelajaran baru: "Penilaian bintang".</p>
+</section>
+
+<section id="versi118">
+  <h2>Baru di Ple<i class="xx">X</i>ity 11.8 DF5: kartu produk</h2>
+  <p><code>situs.kartu_produk(nama, harga, gambar, tautan)</code> membuat kartu dengan harga berformat rupiah (<code>Rp 125.000</code>). Gambar dan tautan boleh dikosongkan, nama dilindungi dari HTML liar, dan harga negatif ditolak.</p>
+<div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">situs.kartu_produk("Kopi Arabika", 125000, "kopi.jpg", "kopi.html")</code></pre></div>
+  <p>Pelajaran baru: "Kartu produk dengan rupiah".</p>
+</section>
+
+<section id="versi119">
+  <h2>Baru di Ple<i class="xx">X</i>ity 11.9 DF5: jam buka dan alamat</h2>
+  <p><code>situs.jam_buka(kamus)</code> membuat tabel hari dan jam (kamus atau daftar pasangan). <code>situs.alamat(nama, jalan, kota, telepon)</code> membuat blok <code>address</code> dengan tautan telepon (<code>tel:</code>, nomor berawalan 0 menjadi +62) dan tautan "Lihat peta" ke Google Maps.</p>
+<div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">situs.jam_buka({Senin: "09.00-17.00", Minggu: "Tutup"})
+situs.alamat("Kedai Alkha", "Jl. Merdeka 1", "Bandung", "0812-3456-7890")</code></pre></div>
+  <p>Pelajaran baru: "Jam buka dan alamat". Contoh galeri: "Halaman toko dengan produk dan jam buka".</p>
+</section>
+
 <section id="versi12">
-  <h2>Baru di Ple<i class="xx">X</i>ity 12 ZX: halaman yang lebih hidup</h2>
-  <p>Rilis 12 ZX melanjutkan fokus web: empat komponen halaman baru, dan skrip halaman kini dijalankan oleh mesin TinyurzScript 2.0 yang ikut terbawa di <code>plexity-runtime.js</code>.</p>
-  <h3>Komponen baru</h3>
-<table><thead><tr><th>Fungsi</th><th>Hasil</th></tr></thead><tbody><tr><td><code>situs.garis_waktu(daftar)</code></td><td>daftar peristiwa berurutan; tiap peristiwa <code>[waktu, judul]</code> atau <code>[waktu, judul, isi]</code></td></tr><tr><td><code>situs.profil(nama, peran, bio, foto)</code></td><td>kartu profil; foto boleh dikosongkan</td></tr><tr><td><code>situs.bagikan(alamat, judul)</code></td><td>tautan bagikan ke WhatsApp, Telegram, X, dan Facebook; alamat harus lengkap (<code>https://...</code>), dan tautan dibuka dengan <code>noopener</code></td></tr><tr><td><code>situs.tombol_wa(nomor, pesan, teks)</code></td><td>tombol ke WhatsApp; nomor berawalan 0 diubah ke 62, spasi dan tanda hubung dibuang, pesan diloloskan</td></tr></tbody></table>
-<div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">isi = [
-    situs.judul("Hubungi Kami", 1),
-    situs.profil("Ani", "Penulis", "Menulis panduan pemula."),
-    situs.garis_waktu([["2026", "Rilis publik"], ["2027", "Komunitas tumbuh", "Pelajaran baru."]]),
-    situs.tombol_wa("0812-3456-7890", "Halo, mau tanya", "Chat WhatsApp"),
-    situs.bagikan("https://contoh.id/kontak", "Hubungi Kami")
-]
-tulis_file("index.html", situs.halaman("Hubungi Kami", isi, "hijau", {deskripsi: "Kontak"}))</code></pre></div>
-  <p>Nomor yang tidak berisi 8 sampai 15 angka, alamat bagikan yang tidak lengkap, dan peristiwa garis waktu yang bentuknya salah ditolak dengan pesan yang jelas.</p>
-  <h3>Skrip halaman</h3>
-<p>Skrip bertipe <code>text/tinyurz</code> (lewat opsi <code>tyz</code>, <code>situs.tyz</code>, atau <code>situs.tyz_berkas</code>) kini dijalankan oleh mesin TinyurzScript 2.0 yang ada di dalam <code>plexity-runtime.js</code>, tanpa berkas tambahan. Pemeriksaan skrip oleh PleXity saat membuat halaman dihapus karena sintaks terbaru tidak dikenalnya; kesalahan skrip muncul sebagai kotak galat di halaman saat dibuka. Berkas ZIP dari compiler ikut membawa mesin ini.</p>
-  <div class="note"><b>Belajar dan galeri:</b> 3 pelajaran baru menjadikan 58 pelajaran, dan 3 contoh baru menjadikan 87 contoh galeri.</div>
-  <div class="note"><b>Pengujian:</b> komponen diuji untuk masukan yang salah dan teks berbahaya, pelajaran divalidasi (solusi lulus, kerangka awal belum lulus), dan halaman dengan skrip TinyurzScript yang dibuat PleXity diuji di Chromium memakai <code>plexity-runtime.js</code> yang baru. Belum kuuji di HP-mu (Termux).</div>
-  <p>Rilis 11.2 sampai 11.9 tidak dibuat terpisah; perubahannya termasuk di 12 ZX.</p>
+  <h2>Baru di Ple<i class="xx">X</i>ity 12 ZX: situs offline dan tema baru</h2>
+  <p><code>situs.service_worker(nama, daftar_berkas)</code> menghasilkan teks <code>sw.js</code> yang menyimpan berkas ke cache saat dipasang, melayani halaman dari cache lebih dulu, dan menghapus cache versi lama. Opsi <code>service_worker: "sw.js"</code> pada <code>situs.halaman</code> menambahkan skrip pendaftarannya. Nama dan jalur berkas diperiksa; jalur yang memuat <code>..</code> ditolak.</p>
+<div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">tulis_file("index.html", situs.halaman("Catatan", [situs.judul("Catatan", 1)], "samudra", {service_worker: "sw.js"}))
+tulis_file("sw.js", situs.service_worker("catatan", ["./", "index.html"]))</code></pre></div>
+  <p>Service worker hanya berjalan lewat <code>https://</code> atau <code>localhost</code>, jadi pakai <code>plexity layani</code> untuk mencobanya di komputer sendiri.</p>
+  <p>Tiga tema baru: <code>samudra</code> (hijau kebiruan), <code>senja</code> (merah muda), dan <code>malam</code> (gelap dengan aksen mint). Semuanya bisa dipakai di <code>situs.halaman</code> dan <code>css_dasar</code>.</p>
+  <div class="note"><b>Belajar dan galeri:</b> 6 pelajaran baru sejak 11.1 menjadikan 61 pelajaran, dan 5 contoh baru menjadikan 89 contoh galeri.</div>
+  <div class="note"><b>Pengujian:</b> setiap komponen diuji dengan masukan yang salah dan teks berbahaya; pelajaran divalidasi (solusi lulus, kerangka awal belum lulus); halaman dengan skrip halaman dan service worker diuji di Chromium. Belum kuuji di HP-mu (Termux).</div>
 </section>
 
 <section id="tinyurzscript">
