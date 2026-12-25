@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dokumentasi PleXity 11 DF5</title>
+<title>Dokumentasi PleXity 12 ZX</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
-<meta name="description" content="Dokumentasi bahasa pemrograman PleXity 11 DF5 (.pxy, .tyz): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
+<meta name="description" content="Dokumentasi bahasa pemrograman PleXity 12 ZX (.pxy): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
 <style>
 :root {
   --bg: #f8fafc; --panel: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
@@ -119,6 +119,8 @@ code { overflow-wrap: anywhere; }
   th, td { padding: 8px; font-size: 14px; }
 }
 
+
+table { display: block; max-width: 100%; overflow-x: auto; }
 </style>
 <style>.xx{font-style:normal;font-weight:800;background:linear-gradient(135deg,#60a5fa,#c084fc);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#a78bfa}</style>
 <link rel="stylesheet" href="/plexity-ui.css">
@@ -127,7 +129,7 @@ code { overflow-wrap: anywhere; }
 <body>
 <header class="topbar">
   <button class="icon-btn" id="menu-btn" aria-label="Menu">&#9776;</button>
-  <a class="brand" href="#pengantar"><span class="logo"><img src="/logo-emblem.png" alt="" width="30" height="30" style="width:100%;height:100%;display:block"></span> Ple<i class="xx">X</i>ity <small>v11 DF5</small></a>
+  <a class="brand" href="#pengantar"><span class="logo"><img src="/logo-emblem.png" alt="" width="30" height="30" style="width:100%;height:100%;display:block"></span> Ple<i class="xx">X</i>ity <small>v12 ZX</small></a>
   <span class="spacer"></span>
   <input class="search" id="search" type="search" placeholder="Cari kata kunci atau metode ( / )" aria-label="Cari">
   <a class="icon-btn cmp-btn" aria-label="Compiler" id="cmp-top" href="/plexity-compiler/" target="_blank" rel="noopener">&#9654;<span class="lbl"> Compiler</span></a>
@@ -226,10 +228,10 @@ code { overflow-wrap: anywhere; }
 <a href="#versi105">Baru di 10.5 RUNZ</a>
 <a href="#versi106">Baru di 10.6 RUNZ</a>
 <a href="#versi107">Baru di 10.7 RUNZ</a>
-<a href="#versi108">Baru di 10.8 RUNZ (Tinyurz)</a>
-<a href="#versi109">Baru di 10.9 RUNZ (Tinyurz 0.2)</a>
-<a href="#versi1091">Baru di 10.9.1 RUNZ (Tinyurz 0.3)</a>
 <a href="#versi11">Baru di 11 DF5</a>
+<a href="#versi111">Baru di 11.1 DF5 (web)</a>
+<a href="#versi12">Baru di 12 ZX</a>
+<a href="#tinyurzscript">TinyurzScript di web</a>
 <a href="#modul-bawaan">Modul bawaan</a>
 <h4>Referensi</h4>
 <a href="#kata-kunci">Kata kunci</a>
@@ -4412,146 +4414,12 @@ tulis &quot;Halaman dibuat. Buka lewat Pratinjau situs.&quot;</code></pre></div>
   <div class="note"><b>Belajar dan galeri:</b> 1 pelajaran baru menjadikan 44 pelajaran, dan 3 contoh menjadikan 74 contoh galeri. Contoh ada di grup "Fitur 10.7 RUNZ" pada compiler.</div>
 </section>
 
-<section id="versi108">
-  <h2>Baru di Ple<i class="xx">X</i>ity 10.8 RUNZ: Tinyurz (.tyz), bahasa skrip web</h2>
-  <p><b>Tinyurz</b> (berkas <code>.tyz</code>) adalah bahasa pemrograman mungil untuk membuat halaman web interaktif. Ia lahir sebagai bahasa skrip untuk web, setara <code>&lt;script&gt;</code> di HTML, dan akan dikembangkan lebih lanjut setelah rangkaian 10 RUNZ selesai. Versi ini adalah <b>Tinyurz 0.1</b>.</p>
-  <p>Tinyurz dikompilasi ke PleXity dan dijalankan oleh runtime yang sama. Setiap baris Tinyurz menjadi tepat satu baris PleXity, jadi nomor baris pada pesan galat tetap cocok dengan kodemu. Selebihnya (variabel, <code>jika</code>, <code>untuk</code>, fungsi, daftar, kamus) memakai sintaks PleXity yang sudah kamu kenal.</p>
-  <h3>Contoh</h3>
-<div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">#!/TinyurzScript
-# Tinyurz: penghitung klik
-n = 0
-
-saat klik @tambah
-    n += 1
-    isi @angka n
-
-saat klik @reset
-    n = 0
-    isi @angka n</code></pre></div>
-  <h3>Ringkasan sintaks</h3>
-  <p>Penanda <code>@id</code> menunjuk elemen ber-id, dan <code>@.kelas</code> menunjuk semua elemen berkelas. Komentar memakai <code>#</code>. <code>@</code> di dalam teks dalam tanda kutip tidak diubah.</p>
-<table><thead><tr><th>Tinyurz</th><th>Menjadi (PleXity)</th></tr></thead><tbody><tr><td><code>saat klik @tombol</code></td><td><code>ketika klik "#tombol"</code></td></tr><tr><td><code>saat ketik @nama / kirim / ubah ...</code></td><td><code>ketika ketik "#nama" (kejadian: klik, dobel_klik, ketik, ubah, kirim, tekan, lepas, masuk, keluar, fokus, kabur)</code></td></tr><tr><td><code>tiap 1 detik</code></td><td><code>ketika setiap 1000</code></td></tr><tr><td><code>nanti 2.5 detik</code></td><td><code>ketika setelah 2500</code></td></tr><tr><td><code>isi @angka n</code></td><td><code>dom.isi("#angka", n)</code></td></tr><tr><td><code>atur @nama "Ani"</code></td><td><code>dom.nilai("#nama", "Ani")</code></td></tr><tr><td><code>html @kotak "&lt;b&gt;x&lt;/b&gt;"</code></td><td><code>dom.atur_html("#kotak", "&lt;b&gt;x&lt;/b&gt;")</code></td></tr><tr><td><code>tambah @daftar "..."</code></td><td><code>dom.tambah("#daftar", "...")</code></td></tr><tr><td><code>tampil @kotak / sembunyi @kotak</code></td><td><code>dom.tampilkan / dom.sembunyikan</code></td></tr><tr><td><code>fokus @nama / gulir @bawah</code></td><td><code>dom.fokus / dom.gulir</code></td></tr><tr><td><code>beri_kelas @.kartu "aktif"</code></td><td><code>dom.tambah_kelas(".kartu", "aktif") (juga cabut_kelas, ganti_kelas)</code></td></tr><tr><td><code>nilai @nama</code></td><td><code>dom.nilai("#nama") (di dalam ekspresi)</code></td></tr><tr><td><code>teks @angka</code></td><td><code>dom.isi("#angka") (di dalam ekspresi)</code></td></tr><tr><td><code>ingat skor = 0</code></td><td><code>skor = dom.muat("skor", 0)</code></td></tr><tr><td><code>simpan skor</code></td><td><code>dom.simpan("skor", skor)</code></td></tr><tr><td><code>isian, tombol_tekan</code></td><td><code>isi kolom dan tombol keyboard dari kejadian, tersedia di dalam blok saat</code></td></tr></tbody></table>
-  <h3>Memasang di halaman</h3>
-  <ul>
-    <li>Opsi <code>tyz</code> pada <code>situs.halaman</code>, atau <code>situs.tyz(kode)</code> sebagai bagian halaman.</li>
-    <li><code>situs.tyz_berkas("app.tyz")</code> memuat skrip dari berkas (di compiler, pratinjau dan ZIP otomatis menyertakannya).</li>
-    <li>Di HTML biasa: <code>&lt;script type="text/tinyurz" src="app.tyz"&gt;&lt;/script&gt;</code> bersama <code>plexity-runtime.js</code>.</li>
-  </ul>
-<div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy"># PleXity 10.8 RUNZ: halaman yang memuat skrip Tinyurz dari berkas app.tyz
-halaman = situs.halaman(&quot;Penghitung&quot;, [
-    situs.judul(&quot;Penghitung klik&quot;, 1),
-    situs.mentah(r&quot;&quot;&quot;&lt;p&gt;Hitungan: &lt;strong id=&quot;angka&quot;&gt;0&lt;/strong&gt;&lt;/p&gt;
-&lt;button id=&quot;tambah&quot; class=&quot;tombol&quot; type=&quot;button&quot;&gt;Tambah satu&lt;/button&gt;
-&lt;button id=&quot;reset&quot; class=&quot;tombol&quot; type=&quot;button&quot;&gt;Atur ulang&lt;/button&gt;&quot;&quot;&quot;),
-    situs.tyz_berkas(&quot;app.tyz&quot;)
-], &quot;biru&quot;, {deskripsi: &quot;Penghitung dengan skrip Tinyurz.&quot;})
-tulis_file(&quot;index.html&quot;, halaman)
-tulis &quot;Halaman dibuat. Skrip ada di app.tyz.&quot;</code></pre></div>
-  <h3>Alat bantu</h3>
-  <ul>
-    <li><code>tyz.ke_pxy(kode)</code> menampilkan hasil kompilasi ke PleXity, bagus untuk belajar. <code>tyz.versi()</code> memberi versi bahasa.</li>
-    <li>Berkas <code>.tyz</code> di compiler dijalankan sebagai Tinyurz (nama berkas baru boleh berakhiran <code>.tyz</code>). Kode lain bisa memakai baris pertama <code>#!/TinyurzScript</code>.</li>
-    <li>Di Node: <code>node plexity-node/plexity.js app.tyz</code> (juga <code>--cek</code>).</li>
-  </ul>
-  <h3>Batasan Tinyurz 0.1</h3>
-  <ul>
-    <li>Perintah ringkas (<code>isi</code>, <code>atur</code>, dan lainnya) hanya berlaku bila diikuti selektor <code>@...</code>, jadi variabel bernama <code>isi</code> tetap aman.</li>
-    <li>Perintah dan kejadian harus ditulis satu baris; teks tiga tanda kutip dilewatkan apa adanya.</li>
-    <li>Interaksi halaman butuh halaman web (modul <code>dom</code>). Menjalankan <code>saat</code> di compiler biasa memberi pesan yang menjelaskannya; gunakan Pratinjau situs.</li>
-    <li>Teks dari pengguna aman dimasukkan lewat <code>isi</code> atau <code>dom.buat</code>; <code>html</code> dan <code>tambah</code> menyisipkan HTML apa adanya.</li>
-  </ul>
-  <div class="note"><b>Pengujian:</b> kompilasi diuji untuk semua perintah di tabel, termasuk komentar, teks yang memuat <code>@</code>, dan galat berbaris (kejadian salah, jeda terlalu pendek, nilai hilang). Di Chromium dengan runtime sungguhan: penghitung naik dan diatur ulang; sapaan memangkas spasi dan kembali ke awal saat kosong; daftar tugas tersimpan setelah muat ulang, tidak menyisipkan <code>&lt;b&gt;</code> sebagai HTML, jam bertambah tiap detik, dan skrip <code>app.tyz</code> dimuat lewat <code>src</code>. Pelari Node menjalankan dan memeriksa <code>.tyz</code>. Belum kuuji di HP-mu.</div>
-  <div class="note"><b>Belajar dan galeri:</b> 2 pelajaran baru menjadikan 46 pelajaran, dan 3 contoh Tinyurz menjadikan 77 contoh galeri. Contoh ada di grup "Tinyurz 10.8" pada compiler.</div>
-</section>
-
-<section id="versi109">
-  <h2>Baru di Ple<i class="xx">X</i>ity 10.9 RUNZ: Tinyurz mandiri dan TinyurzScript</h2>
-  <p>Tinyurz kini punya dua jenis dengan ekstensi sama (<code>.tyz</code>) yang dibedakan baris pertamanya. <b>Tinyurz</b> (<code>#!/Tinyurz</code>) berdiri sendiri seperti Node.js, sedangkan <b>TinyurzScript</b> atau <b>TinyurzSc</b> (<code>#!/TinyurzScript</code>) adalah skrip yang berjalan bersama PleXity Web. Versi bahasa naik ke <b>Tinyurz 0.2</b>.</p>
-<table><thead><tr><th></th><th>Tinyurz</th><th>TinyurzScript (TinyurzSc)</th></tr></thead><tbody><tr><td>Baris pertama</td><td><code>#!/Tinyurz</code></td><td><code>#!/TinyurzScript</code></td></tr><tr><td>Dipakai untuk</td><td>program konsol, alat berkas, peladen (seperti skrip Node)</td><td>skrip halaman web bersama PleXity Web</td></tr><tr><td>Dijalankan oleh</td><td>node tinyurz.js berkas.tyz; compiler; pelari Node</td><td>halaman web lewat plexity-runtime.js; opsi tyz pada situs.halaman</td></tr><tr><td>Perintah khas</td><td>cetak, tanya(), baca(), ada(), simpan_ke, tambah_ke, layani + ambil/kirim/ubah/tambal/hapus</td><td>saat/tiap/nanti, isi/atur/html/tambah/tampil/sembunyi, @id, nilai/teks, ingat/simpan</td></tr><tr><td>Menyentuh halaman (@selektor)</td><td>tidak, galat yang menjelaskan</td><td>ya</td></tr><tr><td>Peladen dan berkas</td><td>ya</td><td>tidak, galat yang menjelaskan</td></tr><tr><td>Tanpa baris pertama</td><td>berkas .tyz = Tinyurz</td><td>di halaman = TinyurzScript</td></tr></tbody></table>
-  <p>Skrip lama dari 10.8 yang memakai <code>#!tinyurz</code> tetap dikenali sebagai TinyurzScript. Jika berkas ber-baris pertama <code>#!/Tinyurz</code> dipasang di halaman web, kamu mendapat galat yang meminta menggantinya menjadi <code>#!/TinyurzScript</code>.</p>
-  <h3>Tinyurz mandiri</h3>
-<div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">#!/Tinyurz
-# Tinyurz mandiri: program konsol seperti skrip Node
-cetak &quot;Halo dari Tinyurz!&quot;
-nama = tanya(&quot;Siapa namamu? &quot;)
-cetak &quot;Selamat datang, {nama}!&quot;</code></pre></div>
-  <p>Contoh lain: <code>tebak.tyz</code> (permainan tebak angka) dan <code>catatan.tyz</code> (berkas) ada di compiler dan galeri.</p>
-<div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">#!/Tinyurz
-# Tinyurz mandiri: tebak angka 1 sampai 10
-cetak &quot;Tebak angka 1 sampai 10!&quot;
-rahasia = acak.antara(1, 10)
-selama benar
-    tebakan = angka(tanya(&quot;Tebakanmu? &quot;))
-    jika tebakan == rahasia
-        cetak &quot;Benar! Angkanya {rahasia}.&quot;
-        putus
-    lain jika tebakan &lt; rahasia
-        cetak &quot;Terlalu kecil.&quot;
-    lain
-        cetak &quot;Terlalu besar.&quot;</code></pre></div>
-  <h3>Peladen dengan <code>layani</code></h3>
-  <p>Blok <code>layani PORT</code> merangkai peladen. Di dalamnya, <code>ambil</code>, <code>kirim</code>, <code>ubah</code>, <code>tambal</code>, dan <code>hapus</code> diikuti alamat membuka rute. Di dalam rute tersedia <code>p</code> (permintaan lengkap), <code>parameter</code>, <code>kueri</code>, <code>data</code> (JSON), dan <code>formulir</code>. Mengembalikan teks menjawab teks; mengembalikan kamus menjawab JSON. Peladen nyata butuh Node.</p>
-<div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">#!/Tinyurz
-# Peladen mungil: node tinyurz.js server.tyz
-layani 3917
-    ambil &quot;/&quot;
-        kembali &quot;Halo dari Tinyurz!&quot;
-
-    ambil &quot;/halo/:nama&quot;
-        kembali &quot;Halo, &quot; + parameter[&quot;nama&quot;] + &quot;!&quot;
-
-    ambil &quot;/jumlah&quot;
-        a = angka(kueri[&quot;a&quot;])
-        b = angka(kueri[&quot;b&quot;])
-        kembali {hasil: a + b}
-
-    kirim &quot;/pesan&quot;
-        kembali {diterima: data}</code></pre></div>
-  <h3>Menjalankan</h3>
-  <ul>
-    <li><code>node plexity-node/tinyurz.js berkas.tyz [argumen]</code> menjalankan Tinyurz. Pilihan: <code>--cek</code>, <code>--ke-pxy</code> (lihat hasil kompilasi), <code>--versi</code>.</li>
-    <li><code>node plexity-node/plexity.js berkas.tyz</code> juga bisa.</li>
-    <li>Di compiler, berkas <code>.tyz</code> tanpa baris pertama dijalankan sebagai Tinyurz mandiri; baris pertama menentukan jenisnya.</li>
-    <li><code>tyz.jenis(kode)</code> menebak jenis dari baris pertama (<code>"Tinyurz"</code>, <code>"TinyurzScript"</code>, atau kosong), dan <code>tyz.ke_pxy(kode, "mandiri")</code> atau <code>"sc"</code> menampilkan hasil kompilasinya.</li>
-  </ul>
-  <h3>Batasan</h3>
-  <ul>
-    <li>Keduanya dikompilasi ke PleXity, satu baris menjadi satu baris (pada blok <code>layani</code> pendaftaran rute ditambahkan di akhir berkas), jadi nomor baris galat tetap cocok.</li>
-    <li>Satu blok <code>layani</code> per berkas. Rute hanya sah di dalam blok itu.</li>
-    <li>Di dalam teks berinterpolasi, jangan menaruh tanda kutip ganda di dalam <code>{ }</code>; pakai penggabungan: <code>"Halo, " + parameter["nama"]</code>.</li>
-    <li>Tinyurz mandiri bukan runtime terpisah: ia memakai mesin PleXity yang sama, dengan sintaks dan perintah khasnya sendiri.</li>
-  </ul>
-  <div class="note"><b>Pengujian:</b> pemilihan jenis diuji untuk baris pertama baru, baris pertama lama, tanpa baris pertama, dan bentrokan (Tinyurz di halaman web, perintah web di Tinyurz, perintah mandiri di TinyurzSc) dengan pesan galat yang jelas. Peladen diuji lewat HTTP nyata di Node: teks, parameter jalur, kueri, JSON masuk dan keluar, serta 404. Program <code>halo</code>, <code>tebak</code> (jawaban berurutan), dan <code>catatan</code> (berkas) berjalan lewat pelari Node. Contoh TinyurzScript 10.8 diuji ulang di Chromium dengan baris pertama baru. Belum kuuji di HP-mu.</div>
-  <div class="note"><b>Belajar dan galeri:</b> 2 pelajaran baru menjadikan 48 pelajaran, dan 2 contoh Tinyurz mandiri menjadikan 79 contoh galeri.</div>
-</section>
-
-<section id="versi1091">
-  <h2>Baru di Ple<i class="xx">X</i>ity 10.9.1 RUNZ: Tinyurz 0.3 (mungil, berbasis IdL)</h2>
-  <p><b>Tinyurz</b> kini dirumuskan sebagai bahasa pemrograman <b>mungil berbasis IdL (Indonesian Language)</b> yang <b>lebih sederhana dari PleXity</b>. Pada 0.3 kesederhanaan itu ditegakkan oleh mesinnya: Tinyurz dan TinyurzScript hanya mengenal <b>26 kata kunci inti</b>.</p>
-  <h3>Inti Tinyurz</h3>
-  <p><code>tulis</code> <code>jika</code> <code>lain</code> <code>ataujika</code> <code>selama</code> <code>ulang</code> <code>sampai</code> <code>langkah</code> <code>untuk</code> <code>dalam</code> <code>putus</code> <code>lanjut</code> <code>fungsi</code> <code>kembali</code> <code>coba</code> <code>tangkap</code> <code>lempar</code> <code>lewati</code> <code>dan</code> <code>atau</code> <code>tidak</code> <code>bukan</code> <code>adalah</code> <code>benar</code> <code>salah</code> <code>kosong</code></p>
-  <p>Fitur PleXity berikut <b>tidak ada</b> di Tinyurz dan ditolak dengan galat yang menyarankan PleXity: <code>kelas</code>/<code>turunan</code>, <code>pilih</code>/<code>kasus</code>/<code>bawaan</code>, <code>lambda</code>, <code>hasilkan</code>/<code>serentak</code>/<code>tunggu</code>, <code>dengan</code>/<code>akhirnya</code>/<code>sukses</code>, <code>tetap</code>/<code>umum</code>/<code>luar</code>/<code>hapuskan</code>, <code>uji</code>/<code>pastikan</code>, impor (<code>ambil</code>, <code>dari ... ambil</code>), dan penutup <code>akhir</code>. Variabel bernama seperti kata-kata itu (misalnya <code>dari = 5</code>) tetap boleh. Modul bawaan PleXity (acak, waktu, matematika, json, dan lainnya) pada 0.3 belum dibatasi.</p>
-<div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">#!/Tinyurz
-kelas Hewan
-    lewati</code></pre></div>
-  <p>Menghasilkan: <code>Baris 2: Tinyurz tidak punya kelas (pemrograman berorientasi objek). Tinyurz sengaja dibuat mungil; untuk fitur itu pakai PleXity (.pxy).</code></p>
-  <h3>Alat baru</h3>
-  <ul>
-    <li><code>tyz.inti()</code> mengembalikan daftar kata kunci inti; <code>tyz.versi()</code> kini <code>"0.3"</code>.</li>
-    <li>Pelari <code>tinyurz.js</code> menampilkan versi Tinyurz 0.3.</li>
-    <li>Dokumentasi lengkap Tinyurz (pengantar IdL, dasar bahasa, kedua jenis, inti, perbandingan dengan PleXity, catatan rilis, tanya jawab) ada di situs Tinyurz: <code>index.html</code> dan <code>dokumentasi.html</code>.</li>
-  </ul>
-  <div class="note"><b>Perubahan yang bisa memengaruhi kode lama:</b> program Tinyurz atau TinyurzScript 0.2 yang memakai fitur di daftar di atas kini ditolak. Contoh bawaan (galeri, compiler, pelajaran) tidak memakainya dan diuji ulang. PleXity (<code>.pxy</code>) tidak berubah sama sekali.</div>
-  <div class="note"><b>Pengujian:</b> semua penolakan diuji (kelas, lambda, pilih, impor, dengan, umum, akhir) pada Tinyurz mandiri maupun TinyurzScript, termasuk rute <code>ambil</code> di dalam <code>layani</code> yang tetap sah dan variabel bernama <code>dari</code> yang tetap boleh. Seluruh contoh dokumentasi dijalankan atau dikompilasi dan diperiksa; contoh web diuji di Chromium (penyimpanan tetap ada setelah muat ulang, formulir, hitung huruf, jam). Belum kuuji di HP-mu.</div>
-  <div class="note"><b>Belajar:</b> 1 pelajaran baru menjadikan 49 pelajaran.</div>
-</section>
-
 <section id="versi11">
   <h2>Baru di Ple<i class="xx">X</i>ity 11 DF5: alat baris perintah lengkap</h2>
-  <p>Rilis besar ini mengubah PleXity dari sekadar penerjemah menjadi lingkungan kerja lengkap di terminal (termasuk Termux): konsol interaktif, perapi kode, penjalan uji, pembuat proyek, dan peladen pratinjau dengan muat ulang otomatis. Bahasanya sendiri hanya bertambah sedikit, jadi program lama tetap jalan. Mesin Tinyurz 0.3 ikut dalam paket ini.</p>
+  <p>Rilis besar ini mengubah PleXity dari sekadar penerjemah menjadi lingkungan kerja lengkap di terminal (termasuk Termux): konsol interaktif, perapi kode, penjalan uji, pembuat proyek, dan peladen pratinjau dengan muat ulang otomatis. Bahasanya sendiri hanya bertambah sedikit, jadi program lama tetap jalan.</p>
   <h3>Ringkasan perintah</h3>
-<table><thead><tr><th>Perintah</th><th>Fungsi</th></tr></thead><tbody><tr><td><code>plexity repl</code></td><td>konsol interaktif; variabel bertahan antarbaris</td></tr><tr><td><code>plexity rapikan &lt;berkas|folder&gt; [--tulis|--periksa]</code></td><td>merapikan indentasi dan spasi dengan pengaman makna</td></tr><tr><td><code>plexity uji [berkas|folder]</code></td><td>menjalankan semua berkas berisi blok <code>uji</code></td></tr><tr><td><code>plexity baru &lt;jenis&gt; &lt;nama&gt;</code></td><td>membuat proyek siap pakai</td></tr><tr><td><code>plexity layani [folder] [--port 8080]</code></td><td>peladen pratinjau dengan muat ulang otomatis</td></tr><tr><td><code>plexity info</code></td><td>versi dan ringkasan</td></tr></tbody></table>
-  <p>Pasang sebagai perintah global (opsional): <code>cd plexity-node &amp;&amp; npm install -g .</code>, lalu <code>plexity</code> dan <code>tinyurz</code> bisa dipanggil dari mana saja. Tanpa itu, pakai <code>node plexity-node/plexity.js ...</code>.</p>
+<table><thead><tr><th>Perintah</th><th>Fungsi</th></tr></thead><tbody><tr><td><code>plexity repl</code></td><td>konsol interaktif; variabel bertahan antarbaris</td></tr><tr><td><code>plexity rapikan &lt;berkas|folder&gt; [--tulis|--periksa]</code></td><td>merapikan indentasi dan spasi dengan pengaman makna</td></tr><tr><td><code>plexity uji [berkas|folder]</code></td><td>menjalankan semua berkas berisi blok <code>uji</code></td></tr><tr><td><code>plexity baru &lt;jenis&gt; &lt;nama&gt;</code></td><td>membuat proyek siap pakai (konsol, web, peladen)</td></tr><tr><td><code>plexity layani [folder] [--port 8080]</code></td><td>peladen pratinjau dengan muat ulang otomatis</td></tr><tr><td><code>plexity info</code></td><td>versi dan ringkasan</td></tr></tbody></table>
+  <p>Pasang sebagai perintah global (opsional): <code>cd plexity-node &amp;&amp; npm install -g .</code>, lalu <code>plexity</code> bisa dipanggil dari mana saja. Tanpa itu, pakai <code>node plexity-node/plexity.js ...</code>.</p>
   <h3>Konsol interaktif</h3>
 <div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">$ plexity repl
 &gt; x = 5
@@ -4569,7 +4437,7 @@ kelas Hewan
 plexity rapikan . --tulis    # rapikan di tempat
 plexity rapikan . --periksa  # kode keluar 1 bila ada yang belum rapi
 plexity rapikan program.pxy  # cetak hasil ke layar</code></pre></div>
-  <p>Yang dilakukan: indentasi diseragamkan menjadi 4 spasi per tingkat (tab dan 2/3 spasi dikonversi), spasi di akhir baris dibuang, baris kosong berlebih dipadatkan, dan berkas diakhiri satu baris baru. Isi teks tiga tanda kutip dan baris lanjutan di dalam kurung dibiarkan. <b>Pengaman:</b> sebelum menulis, hasilnya diurai ulang dan dibandingkan dengan aslinya; bila maknanya berbeda, berkas dilewati dan tidak diubah. Berkas <code>.tyz</code> juga didukung. Blok yang ditulis dengan kurung kurawal tidak diubah indentasinya.</p>
+  <p>Yang dilakukan: indentasi diseragamkan menjadi 4 spasi per tingkat (tab dan 2/3 spasi dikonversi), spasi di akhir baris dibuang, baris kosong berlebih dipadatkan, dan berkas diakhiri satu baris baru. Isi teks tiga tanda kutip dan baris lanjutan di dalam kurung dibiarkan. <b>Pengaman:</b> sebelum menulis, hasilnya diurai ulang dan dibandingkan dengan aslinya; bila maknanya berbeda, berkas dilewati dan tidak diubah. Blok yang ditulis dengan kurung kurawal tidak diubah indentasinya.</p>
   <h3>Menjalankan uji</h3>
 <div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">$ plexity uji
   lulus   uji-alat.pxy  (2 uji)
@@ -4582,8 +4450,7 @@ plexity rapikan program.pxy  # cetak hasil ke layar</code></pre></div>
 <div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">plexity baru konsol belajar     # alat.pxy, utama.pxy, uji-alat.pxy
 plexity baru web situsku        # bangun.pxy membuat folder situs/
 plexity baru peladen api        # server.pxy dengan 3 rute
-plexity baru tinyurz halo       # halo.tyz
-plexity baru tinyurz-web klik   # app.tyz + bangun.pxy</code></pre></div>
+</code></pre></div>
   <p>Setiap proyek berisi <code>README.md</code> dengan langkah berikutnya. Folder yang sudah berisi tidak akan ditimpa.</p>
   <h3>Peladen pratinjau</h3>
 <div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">plexity bangun.pxy          # membuat folder situs/
@@ -4597,8 +4464,76 @@ plexity layani situs --host 0.0.0.0   # bisa diakses perangkat lain di jaringan<
     <li>Di pelari Node, <code>tulis_file</code> dan <code>tambah_file</code> otomatis membuat folder tujuan, jadi <code>tulis_file("situs/index.html", ...)</code> tidak lagi gagal bila folder <code>situs</code> belum ada. Perilaku di compiler web tidak berubah.</li>
     <li>Nama versi: <code>11 DF5</code>.</li>
   </ul>
-  <div class="note"><b>Pengujian:</b> setiap perintah diuji di Node sungguhan. Perapi: berkas berantakan menjadi rapi, keluaran program sama sebelum dan sesudah, hasilnya stabil pada pemanggilan kedua, dan teks tiga tanda kutip serta kurung lanjutan tetap utuh. Uji: lulus, gagal (kode keluar 1), dan folder tanpa uji. Proyek: kelima jenis dibuat lalu dijalankan (konsol, web dibangun, peladen dijawab lewat HTTP, Tinyurz, Tinyurz web). Peladen pratinjau: halaman, alamat bersih, 404, akses keluar folder ditolak, dan peristiwa muat ulang diterima setelah berkas berubah; port terpakai memberi pesan jelas. Konsol: variabel bertahan, blok, galat, dan <code>.reset</code>. Pemasangan global lewat npm diuji (<code>plexity</code> dan <code>tinyurz</code>). Belum kuuji di HP-mu (Termux).</div>
+  <div class="note"><b>Pengujian:</b> setiap perintah diuji di Node sungguhan. Perapi: berkas berantakan menjadi rapi, keluaran program sama sebelum dan sesudah, hasilnya stabil pada pemanggilan kedua, dan teks tiga tanda kutip serta kurung lanjutan tetap utuh. Uji: lulus, gagal (kode keluar 1), dan folder tanpa uji. Proyek: setiap jenis dibuat lalu dijalankan (konsol, web dibangun, peladen dijawab lewat HTTP). Peladen pratinjau: halaman, alamat bersih, 404, akses keluar folder ditolak, dan peristiwa muat ulang diterima setelah berkas berubah; port terpakai memberi pesan jelas. Konsol: variabel bertahan, blok, galat, dan <code>.reset</code>. Pemasangan global lewat npm diuji (<code>plexity</code>). Belum kuuji di HP-mu (Termux).</div>
   <div class="note"><b>Belajar:</b> 1 pelajaran baru (penugasan dengan kurung siku) menjadikan 50 pelajaran.</div>
+</section>
+
+<section id="versi111">
+  <h2>Baru di Ple<i class="xx">X</i>ity 11.1 DF5: fokus web</h2>
+  <p>Rilis ini menambah komponen halaman, alat penerbitan situs, dan pelajaran serta contoh web baru. Program lama tetap jalan.</p>
+  <h3>Komponen halaman baru</h3>
+<table><thead><tr><th>Fungsi</th><th>Hasil</th></tr></thead><tbody><tr><td><code>situs.peringatan(judul, isi, jenis)</code></td><td>kotak catatan; jenis: <code>info</code> (bawaan), <code>sukses</code>, <code>awas</code>, <code>bahaya</code>. Dua jenis terakhir memakai <code>role="alert"</code></td></tr><tr><td><code>situs.lencana(teks, warna)</code></td><td>label kecil; warna: <code>biru</code> (bawaan), <code>hijau</code>, <code>merah</code>, <code>kuning</code>, <code>abu</code></td></tr><tr><td><code>situs.bandingkan(kepala, baris)</code></td><td>tabel fitur; nilai <code>benar</code> menjadi centang dan <code>salah</code> menjadi silang, nilai lain ditampilkan sebagai teks</td></tr><tr><td><code>situs.jsonld(jenis, data)</code></td><td>data terstruktur schema.org di dalam <code>script</code> JSON-LD; karakter <code>&lt;</code>, <code>&gt;</code>, dan <code>&amp;</code> di dalam data diloloskan sehingga tidak bisa menutup tag</td></tr></tbody></table>
+<div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">isi = [
+    situs.judul("Paket Layanan", 1),
+    situs.paragraf("Pilih paket. " + situs.lencana("Promo", "hijau")),
+    situs.bandingkan(["Fitur", "Gratis", "Pro"], [
+        ["Halaman", "5", "Tanpa batas"],
+        ["Domain sendiri", salah, benar]
+    ]),
+    situs.peringatan("Catatan", "Harga belum termasuk pajak.", "awas"),
+    situs.jsonld("Organization", {name: "Alkha", url: "https://contoh.id"})
+]
+tulis_file("index.html", situs.halaman("Paket", isi, "biru", {deskripsi: "Perbandingan paket"}))</code></pre></div>
+  <p>Gayanya sudah ikut di <code>css_dasar</code> dan semua tema, dan memakai warna tema (aksen, kartu, garis), jadi tampil serasi di tema terang, gelap, dan otomatis. Isi peringatan, lencana, dan tabel dilindungi dari HTML liar seperti komponen lain.</p>
+  <h3>Menerbitkan situs</h3>
+<div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">plexity bangun situs --keluar dist --url https://situsku.id
+plexity layani dist          # periksa hasilnya sebelum diunggah</code></pre></div>
+  <p><code>plexity bangun</code> menyalin folder situs ke folder keluaran siap terbit, meringkas HTML dan CSS (membuang komentar dan spasi berlebih di luar <code>pre</code>, <code>textarea</code>, <code>script</code>, dan <code>style</code>), lalu membuat <code>sitemap.xml</code> bila ada <code>--url</code>. Penghematan ukurannya kecil (sekitar 0,1 sampai 0,5 persen pada halaman yang diuji, karena isinya didominasi skrip), jadi nilai utamanya adalah folder bersih dan sitemap. Folder yang bukan hasil <code>bangun</code> tidak ditimpa tanpa <code>--timpa</code>, dan <code>--tanpa-ringkas</code> menyalin apa adanya.</p>
+  <p><code>plexity uji --pantau</code> menjalankan uji, lalu mengulanginya otomatis setiap kali berkas <code>.pxy</code> berubah.</p>
+  <h3>Mesin skrip lain untuk halaman</h3>
+<p>Opsi <code>runtime</code> pada <code>situs.halaman</code> menentukan berkas mesin yang dimuat halaman. Bila diisi, PleXity tidak lagi memeriksa skrip <code>tyz</code> dengan penerjemahnya sendiri, jadi kamu bisa memuat mesin skrip dari situs lain, misalnya <code>runtime: "tinyurz-mesin.js"</code>, asalkan berkasnya ada di folder yang sama.</p>
+  <div class="note"><b>Belajar dan galeri:</b> 5 pelajaran baru menjadikan 55 pelajaran (enumerasi, pemahaman kamus, jika ringkas, peringatan dan lencana, tabel perbandingan), dan 5 contoh baru menjadikan 84 contoh galeri.</div>
+  <div class="note"><b>Pengujian:</b> semua pelajaran baru divalidasi (solusi lulus, kerangka awal belum lulus), dan semua contoh baru dijalankan. Komponen diuji untuk jenis dan warna yang salah, baris yang tidak sesuai kolom, dan data JSON-LD yang berisi penutup tag.</div>
+</section>
+
+<section id="versi12">
+  <h2>Baru di Ple<i class="xx">X</i>ity 12 ZX: halaman yang lebih hidup</h2>
+  <p>Rilis 12 ZX melanjutkan fokus web: empat komponen halaman baru, dan skrip halaman kini dijalankan oleh mesin TinyurzScript 2.0 yang ikut terbawa di <code>plexity-runtime.js</code>.</p>
+  <h3>Komponen baru</h3>
+<table><thead><tr><th>Fungsi</th><th>Hasil</th></tr></thead><tbody><tr><td><code>situs.garis_waktu(daftar)</code></td><td>daftar peristiwa berurutan; tiap peristiwa <code>[waktu, judul]</code> atau <code>[waktu, judul, isi]</code></td></tr><tr><td><code>situs.profil(nama, peran, bio, foto)</code></td><td>kartu profil; foto boleh dikosongkan</td></tr><tr><td><code>situs.bagikan(alamat, judul)</code></td><td>tautan bagikan ke WhatsApp, Telegram, X, dan Facebook; alamat harus lengkap (<code>https://...</code>), dan tautan dibuka dengan <code>noopener</code></td></tr><tr><td><code>situs.tombol_wa(nomor, pesan, teks)</code></td><td>tombol ke WhatsApp; nomor berawalan 0 diubah ke 62, spasi dan tanda hubung dibuang, pesan diloloskan</td></tr></tbody></table>
+<div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">isi = [
+    situs.judul("Hubungi Kami", 1),
+    situs.profil("Ani", "Penulis", "Menulis panduan pemula."),
+    situs.garis_waktu([["2026", "Rilis publik"], ["2027", "Komunitas tumbuh", "Pelajaran baru."]]),
+    situs.tombol_wa("0812-3456-7890", "Halo, mau tanya", "Chat WhatsApp"),
+    situs.bagikan("https://contoh.id/kontak", "Hubungi Kami")
+]
+tulis_file("index.html", situs.halaman("Hubungi Kami", isi, "hijau", {deskripsi: "Kontak"}))</code></pre></div>
+  <p>Nomor yang tidak berisi 8 sampai 15 angka, alamat bagikan yang tidak lengkap, dan peristiwa garis waktu yang bentuknya salah ditolak dengan pesan yang jelas.</p>
+  <h3>Skrip halaman</h3>
+<p>Skrip bertipe <code>text/tinyurz</code> (lewat opsi <code>tyz</code>, <code>situs.tyz</code>, atau <code>situs.tyz_berkas</code>) kini dijalankan oleh mesin TinyurzScript 2.0 yang ada di dalam <code>plexity-runtime.js</code>, tanpa berkas tambahan. Pemeriksaan skrip oleh PleXity saat membuat halaman dihapus karena sintaks terbaru tidak dikenalnya; kesalahan skrip muncul sebagai kotak galat di halaman saat dibuka. Berkas ZIP dari compiler ikut membawa mesin ini.</p>
+  <div class="note"><b>Belajar dan galeri:</b> 3 pelajaran baru menjadikan 58 pelajaran, dan 3 contoh baru menjadikan 87 contoh galeri.</div>
+  <div class="note"><b>Pengujian:</b> komponen diuji untuk masukan yang salah dan teks berbahaya, pelajaran divalidasi (solusi lulus, kerangka awal belum lulus), dan halaman dengan skrip TinyurzScript yang dibuat PleXity diuji di Chromium memakai <code>plexity-runtime.js</code> yang baru. Belum kuuji di HP-mu (Termux).</div>
+  <p>Rilis 11.2 sampai 11.9 tidak dibuat terpisah; perubahannya termasuk di 12 ZX.</p>
+</section>
+
+<section id="tinyurzscript">
+  <h2>Skrip halaman dengan TinyurzScript</h2>
+  <p>PleXity web memakai skrip dari <b>Tinyurz</b> (TinyurzSc) untuk membuat halaman interaktif. Tinyurz adalah bahasa terpisah dengan dokumentasinya sendiri di situs Tinyurz; di sini hanya cara memasang skripnya di halaman PleXity.</p>
+  <ul>
+    <li>Opsi <code>tyz</code> pada <code>situs.halaman</code>, atau <code>situs.tyz(kode)</code> sebagai bagian halaman.</li>
+    <li><code>situs.tyz_berkas("app.tyz")</code> memasang skrip dari berkas yang ada satu folder dengan <code>index.html</code>.</li>
+    <li>Di HTML biasa: <code>&lt;script type="text/tinyurz" src="app.tyz"&gt;&lt;/script&gt;</code> bersama <code>plexity-runtime.js</code>.</li>
+  </ul>
+<div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">halaman = situs.halaman("Penghitung", [
+    situs.judul("Penghitung", 1),
+    situs.mentah(r"""&lt;p&gt;Hitungan: &lt;strong id="angka"&gt;0&lt;/strong&gt;&lt;/p&gt;
+&lt;button id="tambah" class="tombol" type="button"&gt;Tambah&lt;/button&gt;"""),
+    situs.tyz_berkas("app.tyz")
+], "biru", {deskripsi: "Penghitung"})
+tulis_file("index.html", halaman)
+tulis_file("app.tyz", baca_file("app.tyz"))</code></pre></div>
+  <p>Isi <code>app.tyz</code> ditulis dalam TinyurzScript; sintaks dan perintahnya dijelaskan di dokumentasi Tinyurz. Mesinnya (TinyurzScript 2.0) sudah ikut di <code>plexity-runtime.js</code>.</p>
 </section>
 
 <section id="modul-bawaan">
@@ -5586,13 +5521,13 @@ Halo Alkha!</pre>
 </section>
 </main>
 
-<footer>Dokumentasi PleXity 11 DF5 &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter PleXity.</footer>
+<footer>Dokumentasi PleXity 12 ZX &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter PleXity.</footer>
 
 <script>
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "11 DF5";
+const VERSION = "12 ZX";
 const MAX_DEPTH = 5000;
 const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'", "tetap": "Konstanta yang tidak bisa diubah: tetap PI2 = 6.28", "uji": "Blok uji otomatis: uji \"nama\" { pastikan 1 + 1 adalah 2 }"};
 const SOFT_DOCS = {"akhir": "Penutup blok tanpa kurung kurawal: jika x > 5 ... akhir", "hapuskan": "Hapus (del): hapuskan x, hapuskan daftar[0], hapuskan kamus[\"a\"]", "umum": "Variabel global (global): umum total, di dalam fungsi", "luar": "Variabel fungsi pembungkus (nonlocal): luar hitung", "dari": "Ambil sebagian berkas (from): dari \"alat.pxy\" ambil sapa, pamit", "lambda": "Fungsi kecil gaya Python: lambda x, y => x + y", "ataujika": "Sama dengan 'lain jika' (elif): ataujika kondisi { }", "sukses": "Blok try-else: jalan jika 'coba' tidak error: sukses { }", "hasilkan_dari": "Hasilkan semua isi (yield from): hasilkan_dari daftar", "ketika": "Peristiwa di halaman web: ketika klik \"#tombol\" { ... }, juga ketika setiap 1000 { ... } dan ketika setelah 2000 { ... }", "cetak": "Fungsi cetak (print): cetak(\"halo\", 5)", "adalah bukan": "Bukan sama dengan (is not): x adalah bukan kosong"};
@@ -7504,12 +7439,14 @@ class Interpreter {
     };
     const jsd106 = (v) => JSON.stringify(jsv106(v)).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
     const userJs106 = (op) => { if (!(op instanceof Map)) return ""; let s = ""; if (op.has("skrip_berkas")) { const l = op.get("skrip_berkas"); for (const u of (Array.isArray(l) ? l : [l])) s += sb106("halaman", u, new Map([["tunda", true]])) + "\n"; } if (op.has("skrip")) s += scr106("halaman", op.get("skrip"), null) + "\n"; return s; };
+    const BASE112 = ".garis-waktu{list-style:none;margin:16px 0;padding:0 0 0 18px;border-left:2px solid var(--gr)}.garis-waktu li{position:relative;padding:0 0 18px 16px}.garis-waktu li::before{content:\"\";position:absolute;left:-26px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--ak)}.garis-waktu time{display:block;font-size:.8rem;color:var(--mt)}.garis-waktu strong{display:block}.garis-waktu p{margin:2px 0 0}.profil{display:flex;gap:14px;align-items:center;background:var(--kt);border-radius:12px;padding:14px;margin:12px 0}.profil img{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none}.profil strong{display:block}.profil span{color:var(--mt);font-size:.9rem}.profil p{margin:4px 0 0}.bagikan{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}.bagikan a{padding:4px 12px;border:1px solid var(--gr);border-radius:999px;text-decoration:none;color:var(--fg);font-size:.9rem}.bagikan a:hover{border-color:var(--ak);color:var(--ak)}.tombol.wa{background:#1f9d55;color:#fff}";
+    const BASE111 = ".peringatan{border-left:4px solid var(--ak);background:var(--kt);padding:12px 16px;border-radius:8px;margin:14px 0}.peringatan strong{display:block;margin-bottom:4px}.peringatan p{margin:0}.peringatan.sukses{border-color:#1f9d55}.peringatan.awas{border-color:#e0a100}.peringatan.bahaya{border-color:#d33}.lencana{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;font-weight:600;background:var(--ak);color:#fff;line-height:1.6}.lencana.hijau{background:#1f9d55}.lencana.merah{background:#d33}.lencana.kuning{background:#e0a100;color:#1f2430}.lencana.abu{background:var(--gr);color:var(--fg)}.banding{width:100%;border-collapse:collapse;display:block;overflow-x:auto}.banding th,.banding td{padding:8px 12px;border-bottom:1px solid var(--gr);text-align:center}.banding th:first-child,.banding td:first-child{text-align:left}.banding .ya{color:#1f9d55;font-weight:700}.banding .tidak{color:#d33;font-weight:700}";
     const BASE105 = ".tabel-int .cari{width:100%;padding:8px 12px;border:1px solid var(--gr);border-radius:10px;background:var(--bg);color:var(--fg);margin-bottom:8px;font:inherit}.tabel-int .gulir{overflow-x:auto}.tabel-int th[aria-sort]{cursor:pointer;user-select:none;white-space:nowrap}.tabel-int th[aria-sort=ascending]::after{content:' \\25B2';font-size:.7em}.tabel-int th[aria-sort=descending]::after{content:' \\25BC';font-size:.7em}.tabel-int th:focus-visible{outline:2px solid var(--ak)}.tabel-int .kosong{color:var(--mt)}.kontak{display:grid;gap:12px;max-width:520px}.kontak .bidang{display:grid;gap:4px}.kontak label{font-weight:600}.kontak input,.kontak textarea{width:100%;padding:9px 12px;border:1px solid var(--gr);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit}.kontak button{border:0;cursor:pointer;font:inherit;font-weight:600;justify-self:start}.galeri-besar{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:1rem 0}.galeri-besar>a>img{width:100%;aspect-ratio:1/1;object-fit:cover}.lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);align-items:center;justify-content:center;z-index:60}.lightbox:target{display:flex}.lightbox img{max-width:92vw;max-height:88vh;border-radius:8px}.lightbox a{position:absolute;color:#fff;text-decoration:none;font-size:2.2rem;padding:8px 14px}.lightbox .tutup{top:6px;right:10px}.lightbox .sebelum{left:4px;top:45%}.lightbox .sesudah{right:4px;top:45%}";
     const temaBtn105 = (th, ak) => { const d = THEMES88.gelap, b = th === "gelap" ? THEMES88.terang : THEMES88[th]; const v = (t, a) => "--bg:" + t[0] + ";--fg:" + t[1] + ";--ak:" + (a || t[2]) + ";--kt:" + t[3] + ";--gr:" + t[4] + ";--mt:" + t[5]; return 'html[data-tema="gelap"]{' + v(d, ak) + '}html[data-tema="terang"]{' + v(b, ak) + '}.tombol-tema{position:fixed;right:14px;bottom:14px;width:44px;height:44px;border-radius:50%;border:1px solid var(--gr);background:var(--kt);color:var(--fg);font-size:1.3rem;cursor:pointer;z-index:40}.tombol-tema:focus-visible{outline:2px solid var(--ak)}'; };
     const BASE104 = ".modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:18px;z-index:50}.modal:target{display:flex}.modal-isi{background:var(--bg);color:var(--fg);max-width:520px;width:100%;border-radius:14px;padding:20px;position:relative;max-height:90vh;overflow:auto}.modal .tutup{position:absolute;right:12px;top:6px;font-size:1.6rem;text-decoration:none;color:var(--mt)}.resp .nav-cek{position:absolute;opacity:0;pointer-events:none}.resp .nav-ikon{display:none;cursor:pointer;font-size:1.5rem;line-height:1}@media(max-width:640px){nav.resp .nav-ikon{display:block}nav.resp .menu{display:none;width:100%;flex-direction:column}nav.resp .nav-cek:checked~.menu{display:flex}}.isi-md{line-height:1.7}.isi-md img{margin:.5rem 0}.meta-artikel{color:var(--mt);font-size:.95rem}";
     const BASE103 = ".tab{display:flex;flex-wrap:wrap;margin:1rem 0}.tab>input{position:absolute;opacity:0;pointer-events:none}.tab>label{order:1;padding:8px 16px;border:1px solid var(--gr);border-bottom:0;border-radius:10px 10px 0 0;background:var(--kt);cursor:pointer;margin-right:4px}.tab>.panel{order:2;width:100%;display:none;border:1px solid var(--gr);border-radius:0 10px 10px 10px;padding:14px;background:var(--kt)}.tab>input:checked+label{background:var(--ak);color:#fff;border-color:var(--ak)}.tab>input:checked+label+.panel{display:block}.tab>input:focus-visible+label{outline:2px solid var(--ak);outline-offset:2px}.carousel{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 0;margin:1rem 0}.carousel img{flex:0 0 min(560px,85%);max-width:85%;scroll-snap-align:center;aspect-ratio:16/9;object-fit:cover}.bio{max-width:420px;margin:0 auto;text-align:center}.bio .tombol{display:block;margin:10px 0}.bio p{color:var(--mt)}.item-menu{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dotted var(--gr);padding:8px 0}.item-menu small{display:block;color:var(--mt)}.item-menu .harga-item{font-weight:700;white-space:nowrap}.undangan{text-align:center;padding:40px 18px}.undangan .tanggal{font-size:1.4rem;font-weight:700;color:var(--ak);margin:.4rem 0}.tulisan{border-bottom:1px solid var(--gr);padding:14px 0}.tulisan time{color:var(--mt);font-size:.9rem}.tulisan h2{margin:.2rem 0}";
     const BASE102 = ".harga{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;align-items:stretch;margin:1rem 0}.paket{background:var(--kt);border:1px solid var(--gr);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px}.paket.sorot{border-color:var(--ak);box-shadow:0 0 0 2px var(--ak)}.paket h3{margin:0}.paket .angka{font-size:1.8rem;font-weight:800;margin:0}.paket .angka small{font-size:.9rem;font-weight:400;color:var(--mt)}.paket ul{padding-left:18px;margin:6px 0;flex:1}.faq details{margin:8px 0}.statistik{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;text-align:center;margin:1rem 0}.statistik strong{display:block;font-size:2rem;color:var(--ak)}.statistik span{color:var(--mt)}ol.langkah{list-style:none;counter-reset:l;padding:0;margin:1rem 0;display:grid;gap:12px}.langkah li{counter-increment:l;background:var(--kt);border:1px solid var(--gr);border-radius:12px;padding:12px 14px 12px 56px;position:relative}.langkah li::before{content:counter(l);position:absolute;left:14px;top:12px;width:30px;height:30px;border-radius:50%;background:var(--ak);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}.langkah h3{margin:0 0 4px}.langkah p{margin:0;color:var(--mt)}.testimoni{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:1rem 0}.testimoni figure{margin:0;background:var(--kt);border:1px solid var(--gr);border-radius:12px;padding:14px 16px}.testimoni blockquote{margin:0 0 8px;padding:0;border:0;background:none}.testimoni figcaption{font-weight:600}.testimoni figcaption span{display:block;font-weight:400;color:var(--mt);font-size:.9rem}.cta{text-align:center;padding:32px 18px;margin:2rem 0;border-radius:14px;background:var(--ak);color:#fff}.cta h2{margin:0 0 6px;color:#fff}.cta p{margin:0 0 14px;opacity:.92}.cta .tombol{background:#fff;color:var(--ak)}.fitur{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:1rem 0}.item-fitur .ikon{font-size:1.8rem;display:block}.item-fitur h3{margin:6px 0 4px}.item-fitur p{margin:0;color:var(--mt)}.remah{font-size:.9rem;color:var(--mt);margin:0 0 12px}.remah ol{list-style:none;display:flex;flex-wrap:wrap;gap:4px;padding:0;margin:0}.remah li+li::before{content:'/';margin-right:4px}.remah a{text-decoration:none}";
-    const themeCss92 = (tema, ak) => { const th = THEMES88[tema]; return ":root{--bg:" + th[0] + ";--fg:" + th[1] + ";--ak:" + (ak || th[2]) + ";--kt:" + th[3] + ";--gr:" + th[4] + ";--mt:" + th[5] + "}" + BASE88 + BASE102 + BASE103 + BASE104 + BASE105; };
+    const themeCss92 = (tema, ak) => { const th = THEMES88[tema]; return ":root{--bg:" + th[0] + ";--fg:" + th[1] + ";--ak:" + (ak || th[2]) + ";--kt:" + th[3] + ";--gr:" + th[4] + ";--mt:" + th[5] + "}" + BASE88 + BASE102 + BASE103 + BASE104 + BASE105 + BASE111 + BASE112; };
     const htmlToText92 = (h) => String(h).replace(/<(script|style)[\s\S]*?<\/\1>/gi, "").replace(/<!--[\s\S]*?-->/g, "").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|section|article|aside|header|footer|main|nav|li|tr|h[1-6]|table|ul|ol|dl|dt|dd|blockquote|pre|figure|figcaption|details|summary|form|fieldset)>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&").split("\n").map((l) => l.replace(/[ \t]+/g, " ").trim()).join("\n").replace(/\n{3,}/g, "\n\n").trim();
     const prettyHtml92 = (h) => {
       const tokens = String(h).match(/<!--[\s\S]*?-->|<(script|style|pre|textarea)\b[\s\S]*?<\/\1>|<\/?[a-zA-Z!][^>]*>|[^<]+/gi) || [];
@@ -7578,7 +7515,7 @@ class Interpreter {
     });
     mod("situs", {
       ...EL92,
-      tyz: (a) => { needN("tyz", a, 1); const k = Array.isArray(a[0]) ? a[0].map((x) => toText(x)).join("\n") : toText(a[0]); tyzKompilasi(k, "sc"); return "<!--mentah-->\n<script type=\"text/tinyurz\">" + k.replace(/<\/(script)/gi, "<\\/$1") + "<\/script>"; },
+      tyz: (a) => { needN("tyz", a, 1); const k = Array.isArray(a[0]) ? a[0].map((x) => toText(x)).join("\n") : toText(a[0]); return "<!--mentah-->\n<script type=\"text/tinyurz\">" + k.replace(/<\/(script)/gi, "<\\/$1") + "<\/script>"; },
       tyz_berkas: (a) => { needN("tyz_berkas", a, 1); return "<!--mentah-->\n<script type=\"text/tinyurz\" src=\"" + esc88(url88("tyz_berkas", a[0])) + "\"><\/script>"; },
       skrip_js: (a) => { needN("skrip_js", a, 1, 2); return "<!--mentah-->\n" + scr106("skrip_js", a[0], a.length > 1 ? a[1] : null); },
       skrip_js_berkas: (a) => { needN("skrip_js_berkas", a, 1, 2); return "<!--mentah-->\n" + sb106("skrip_js_berkas", a[0], a.length > 1 ? a[1] : null); },
@@ -7714,6 +7651,14 @@ class Interpreter {
       kaki: (a) => { needN("kaki", a, 1); return "<footer>" + piece88(a[0]) + "</footer>"; },
       tampilan: (a) => { needN("tampilan", a, 1); return css91(a[0]); },
       gaya: (a) => { needN("gaya", a, 1); const m = a[0]; if (!(m instanceof Map)) throw new PlexityError("'gaya' membutuhkan kamus {pemilih: {properti: nilai}}."); return Array.from(m.entries()).map(([sel, props]) => { if (!(props instanceof Map)) throw new PlexityError("'gaya' membutuhkan nilai berupa kamus {properti: nilai} untuk pemilih '" + sel + "'."); return sel + "{" + Array.from(props.entries()).map(([k, v]) => String(k).replace(/_/g, "-") + ":" + toText(v)).join(";") + "}"; }).join("\n"); },
+      garis_waktu: (a) => { needN("garis_waktu", a, 1); const it = L2("garis_waktu", a[0]); if (!it.length) throw new PlexityError("'garis_waktu' membutuhkan minimal satu peristiwa."); return '<ol class="garis-waktu">\n' + it.map((x) => { if (!Array.isArray(x) || x.length < 2 || x.length > 3) throw new PlexityError("tiap peristiwa 'garis_waktu' berupa [waktu, judul] atau [waktu, judul, isi]."); return "<li><time>" + piece88(x[0]) + "</time><strong>" + piece88(x[1]) + "</strong>" + (x.length > 2 ? "<p>" + piece88(x[2]) + "</p>" : "") + "</li>"; }).join("\n") + "\n</ol>"; },
+      profil: (a) => { needN("profil", a, 3, 4); const foto = a.length > 3 && toText(a[3]) !== "" ? '<img src="' + esc88(url88("profil", a[3])) + '" alt="' + esc88(toText(a[0])) + '" loading="lazy">' : ""; return '<div class="profil">' + foto + "<div><strong>" + piece88(a[0]) + "</strong><span>" + piece88(a[1]) + "</span><p>" + piece88(a[2]) + "</p></div></div>"; },
+      bagikan: (a) => { needN("bagikan", a, 2); const u = S2("bagikan", a[0]).trim(); if (!/^https?:\/\/[^\s]+$/.test(u)) throw new PlexityError("alamat 'bagikan' harus lengkap dan diawali http:// atau https://."); const j = toText(a[1]), eu = encodeURIComponent(u), ej = encodeURIComponent(j); const L = (nm, h) => '<a href="' + esc88(h) + '" target="_blank" rel="noopener noreferrer">' + nm + "</a>"; return '<div class="bagikan" role="group" aria-label="Bagikan halaman"><span>Bagikan:</span>' + L("WhatsApp", "https://wa.me/?text=" + encodeURIComponent(j + " " + u)) + L("Telegram", "https://t.me/share/url?url=" + eu + "&text=" + ej) + L("X", "https://twitter.com/intent/tweet?text=" + ej + "&url=" + eu) + L("Facebook", "https://www.facebook.com/sharer/sharer.php?u=" + eu) + "</div>"; },
+      tombol_wa: (a) => { needN("tombol_wa", a, 1, 3); let n = toText(a[0]).replace(/[\s().-]/g, ""); if (!/^\+?\d{8,15}$/.test(n)) throw new PlexityError("nomor 'tombol_wa' berisi 8-15 angka, misalnya 0812-3456-7890 atau +628123456789."); n = n.replace(/^\+/, ""); if (n[0] === "0") n = "62" + n.slice(1); const pesan = a.length > 1 ? toText(a[1]) : "", teks = a.length > 2 ? a[2] : "Chat WhatsApp"; return '<a class="tombol wa" href="https://wa.me/' + n + (pesan ? "?text=" + encodeURIComponent(pesan) : "") + '" target="_blank" rel="noopener noreferrer">' + piece88(teks) + "</a>"; },
+      peringatan: (a) => { needN("peringatan", a, 2, 3); const jn = a.length > 2 ? S2("peringatan", a[2]).toLowerCase() : "info"; const JN = ["info", "sukses", "awas", "bahaya"]; if (!JN.includes(jn)) throw bad91("Jenis", jn, JN, "peringatan"); return '<div class="peringatan ' + jn + '" role="' + (jn === "awas" || jn === "bahaya" ? "alert" : "note") + '">\n<strong>' + piece88(a[0]) + "</strong>\n<p>" + piece88(a[1]) + "</p>\n</div>"; },
+      lencana: (a) => { needN("lencana", a, 1, 2); const w = a.length > 1 ? S2("lencana", a[1]).toLowerCase() : "biru"; const WN = ["biru", "hijau", "merah", "kuning", "abu"]; if (!WN.includes(w)) throw bad91("Warna", w, WN, "lencana"); return '<span class="lencana ' + w + '">' + piece88(a[0]) + "</span>"; },
+      bandingkan: (a) => { needN("bandingkan", a, 2); const kp = L2("bandingkan", a[0]), rows = L2("bandingkan", a[1]); if (!kp.length) throw new PlexityError("'bandingkan' membutuhkan daftar kepala kolom yang tidak kosong."); if (!rows.every((r) => Array.isArray(r) && r.length === kp.length)) throw new PlexityError("tiap baris 'bandingkan' harus berupa daftar dengan " + kp.length + " nilai, sama dengan jumlah kolom."); const sel = (v) => (v === true ? '<span class="ya" aria-label="ya">&#10003;</span>' : v === false ? '<span class="tidak" aria-label="tidak">&#10007;</span>' : piece88(v)); return '<table class="banding">\n<thead><tr>' + kp.map((k) => "<th>" + piece88(k) + "</th>").join("") + "</tr></thead>\n<tbody>\n" + rows.map((r) => "<tr>" + r.map((v) => "<td>" + sel(v) + "</td>").join("") + "</tr>").join("\n") + "\n</tbody>\n</table>"; },
+      jsonld: (a) => { needN("jsonld", a, 2); const tp = S2("jsonld", a[0]); if (!/^[A-Za-z]{2,40}$/.test(tp)) throw new PlexityError("'jsonld' membutuhkan jenis schema.org berupa huruf, misalnya \"Article\" atau \"Organization\"."); if (!(a[1] instanceof Map)) throw new PlexityError("'jsonld' membutuhkan data berupa kamus."); const o = Object.assign({ "@context": "https://schema.org", "@type": tp }, toJs(a[1])); return "<!--mentah-->\n<script type=\"application/ld+json\">" + JSON.stringify(o).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026") + "<\/script>"; },
       halaman: (a) => {
         needN("halaman", a, 2, 4); const jd = toText(a[0]), isi = Array.isArray(a[1]) ? a[1] : [a[1]], tema = a.length > 2 ? S2("halaman", a[2]).toLowerCase() : "terang", op = a.length > 3 ? a[3] : null;
         if (!THEMES88[tema]) throw new PlexityError("'halaman' mengenal tema: " + Object.keys(THEMES88).join(", ") + ".");
@@ -7722,7 +7667,7 @@ class Interpreter {
         const ak = get("warna", ""); if (ak && !/^(#[0-9a-fA-F]{3,8}|[a-zA-Z]{3,20})$/.test(ak)) throw new PlexityError("Opsi 'warna' harus berupa kode seperti #ff6600 atau nama warna seperti tomato.");
         const tanpa = op && op.has("tanpa_gaya_dasar") && bool91(op.get("tanpa_gaya_dasar")) === true;
         const top = [], main = [];
-        for (const x of isi) { const s = body88(x); (/^\s*<(nav|header|footer)\b/.test(s) ? top : main).push(s); } if (op && op.has("tyz")) { const kt = Array.isArray(op.get("tyz")) ? op.get("tyz").map((x) => toText(x)).join("\n") : toText(op.get("tyz")); tyzKompilasi(kt, "sc"); main.push("<!--mentah-->\n<script type=\"text/tinyurz\">" + kt.replace(/<\/(script)/gi, "<\\/$1") + "<\/script>"); } if (op && op.has("pxy")) { const kp = Array.isArray(op.get("pxy")) ? op.get("pxy").map((x) => toText(x)).join("\n") : toText(op.get("pxy")); main.push("<!--mentah-->\n<script type=\"text/plexity\">" + kp.replace(/<\/(script)/gi, "<\\/$1") + "<\/script>"); }
+        for (const x of isi) { const s = body88(x); (/^\s*<(nav|header|footer)\b/.test(s) ? top : main).push(s); } if (op && op.has("tyz")) { const kt = Array.isArray(op.get("tyz")) ? op.get("tyz").map((x) => toText(x)).join("\n") : toText(op.get("tyz")); main.push("<!--mentah-->\n<script type=\"text/tinyurz\">" + kt.replace(/<\/(script)/gi, "<\\/$1") + "<\/script>"); } if (op && op.has("pxy")) { const kp = Array.isArray(op.get("pxy")) ? op.get("pxy").map((x) => toText(x)).join("\n") : toText(op.get("pxy")); main.push("<!--mentah-->\n<script type=\"text/plexity\">" + kp.replace(/<\/(script)/gi, "<\\/$1") + "<\/script>"); }
         const navs = top.filter((s) => /^\s*<(nav|header)\b/.test(s)), foots = top.filter((s) => /^\s*<footer\b/.test(s));
         const user = (get("gaya", "") ? get("gaya", "") : "") + (op && op.has("tampilan") ? (get("gaya", "") ? "\n" : "") + css91(op.get("tampilan")) : "");
         const oto = !tanpa && tema !== "gelap" && op && op.has("tema_otomatis") && bool91(op.get("tema_otomatis")) === true; const btn = !tanpa && op && op.has("tombol_tema") && bool91(op.get("tombol_tema")) === true; const css = (tanpa ? "" : themeCss92(tema, ak)) + (btn ? temaBtn105(tema, ak) : "") + (oto ? "@media (prefers-color-scheme:dark){:root{--bg:" + THEMES88.gelap[0] + ";--fg:" + THEMES88.gelap[1] + ";--ak:" + (ak || THEMES88.gelap[2]) + ";--kt:" + THEMES88.gelap[3] + ";--gr:" + THEMES88.gelap[4] + ";--mt:" + THEMES88.gelap[5] + "}}" : "") + (user ? (tanpa ? "" : "\n") + user : "");

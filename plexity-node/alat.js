@@ -95,7 +95,7 @@ function cmdRapikan(args) {
 }
 
 /* ---------- uji ---------- */
-async function cmdUji(args) {
+async function ujiSekali(args) {
   const t = args.filter((x) => !x.startsWith("--")); if (!t.length) t.push(".");
   let fl; try { fl = kumpulkan(t, EKS); } catch (e) { console.error(e.message); return 1; }
   fl = fl.filter((f) => /^\s*uji\s/m.test(fs.readFileSync(f, "utf8")));
@@ -116,6 +116,67 @@ async function cmdUji(args) {
   return gagal || galat ? 1 : 0;
 }
 
+
+async function cmdUji(args) {
+  if (!args.includes("--pantau")) return ujiSekali(args);
+  const t = args.filter((x) => !x.startsWith("--")); if (!t.length) t.push(".");
+  const cap = () => { let fl; try { fl = kumpulkan(t, EKS); } catch (e) { return ""; } return fl.map((f) => { try { const s = fs.statSync(f); return f + ":" + s.mtimeMs + ":" + s.size; } catch (e) { return f; } }).join("|"); };
+  let jejak = cap(), jalan = false;
+  console.log("Mode pantau: uji dijalankan ulang saat berkas .pxy/.tyz berubah (Ctrl+C untuk berhenti).");
+  const putar = async () => { if (jalan) return; jalan = true; try { console.log("\n--- " + new Date().toLocaleTimeString("id-ID") + " ---"); await ujiSekali(args.filter((x) => x !== "--pantau")); } finally { jalan = false; } };
+  await putar();
+  await new Promise(() => { setInterval(() => { const n = cap(); if (n !== jejak) { jejak = n; putar(); } }, 500); });
+  return 0;
+}
+
+/* ---------- bangun: siapkan folder situs untuk diterbitkan ---------- */
+function ringkasHtml(h) {
+  const terlindung = [];
+  let s = h.replace(/<(pre|textarea|script|style)\b[\s\S]*?<\/\1\s*>/gi, (m) => { terlindung.push(m); return "\u0000" + (terlindung.length - 1) + "\u0000"; });
+  s = s.replace(/<!--(?!\[if|<!)[\s\S]*?-->/g, "");
+  s = s.replace(/(<[^>]*>)|([^<]+)/g, (m, tag, teks) => (tag ? tag : teks.replace(/\s+/g, " ")));
+  s = s.trim();
+  return s.replace(/\u0000(\d+)\u0000/g, (m, i) => terlindung[+i]);
+}
+function ringkasCss(c) { return c.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").replace(/\s*([{};,])\s*/g, "$1").replace(/;}/g, "}").trim(); }
+function cmdBangun(args) {
+  const zlib = require("zlib");
+  const opsi = { keluar: "dist", ringkas: true, timpa: false }, pos = [];
+  for (let i = 0; i < args.length; i++) { if (args[i] === "--keluar") opsi.keluar = args[++i]; else if (args[i] === "--url") opsi.url = String(args[++i] || "").replace(/\/+$/, ""); else if (args[i] === "--tanpa-ringkas") opsi.ringkas = false; else if (args[i] === "--timpa") opsi.timpa = true; else if (!args[i].startsWith("--")) pos.push(args[i]); }
+  if (opsi.url !== undefined && !/^https?:\/\/[^\s]+$/.test(opsi.url)) { console.error("--url harus berupa alamat lengkap, misalnya https://situsku.id"); return 1; }
+  const src = path.resolve(pos[0] || "situs"), out = path.resolve(opsi.keluar || "dist");
+  if (!fs.existsSync(src) || !fs.statSync(src).isDirectory()) { console.error("Folder sumber tidak ditemukan: " + (pos[0] || "situs") + "\nPemakaian: plexity bangun <folder> [--keluar dist] [--url https://situsku.id] [--tanpa-ringkas] [--timpa]"); return 1; }
+  if (out === src || out.startsWith(src + path.sep) || src.startsWith(out + path.sep)) { console.error("Folder keluaran tidak boleh sama dengan, di dalam, atau membungkus folder sumber."); return 1; }
+  const tanda = path.join(out, ".plexity-bangun");
+  if (fs.existsSync(out) && fs.readdirSync(out).length && !fs.existsSync(tanda) && !opsi.timpa) { console.error("Folder keluaran '" + opsi.keluar + "' sudah berisi berkas lain. Pakai --timpa jika memang ingin ditimpa."); return 1; }
+  if (fs.existsSync(out) && (fs.existsSync(tanda) || opsi.timpa)) fs.rmSync(out, { recursive: true, force: true });
+  fs.mkdirSync(out, { recursive: true }); fs.writeFileSync(tanda, "dibuat oleh plexity bangun\n");
+  let awal = 0, akhir = 0, gz = 0, n = 0; const halaman = [];
+  const salin = (d, rel) => {
+    for (const nm of fs.readdirSync(d).sort()) {
+      if (ABAI.has(nm) || nm.startsWith(".")) continue;
+      const p = path.join(d, nm), r = path.join(rel, nm), st = fs.statSync(p);
+      if (st.isDirectory()) { salin(p, r); continue; }
+      let buf = fs.readFileSync(p); awal += buf.length;
+      if (opsi.ringkas && /\.html?$/i.test(nm)) buf = Buffer.from(ringkasHtml(buf.toString("utf8")), "utf8");
+      else if (opsi.ringkas && /\.css$/i.test(nm)) buf = Buffer.from(ringkasCss(buf.toString("utf8")), "utf8");
+      const tujuan = path.join(out, r); fs.mkdirSync(path.dirname(tujuan), { recursive: true }); fs.writeFileSync(tujuan, buf);
+      if (/\.html?$/i.test(nm) && !/^404\.html?$/i.test(nm)) halaman.push(r.split(path.sep).join("/"));
+      akhir += buf.length; if (/\.(html?|css|js|json|svg|txt|xml)$/i.test(nm)) gz += zlib.gzipSync(buf).length; else gz += buf.length; n++;
+      if (/\.(html?|css)$/i.test(nm)) console.log("  " + r.padEnd(32) + st.size + " -> " + buf.length + " bayt");
+    }
+  };
+  salin(src, "");
+  if (opsi.url) {
+    const esc = (x) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    const loc = (h) => opsi.url + "/" + (h === "index.html" ? "" : h.replace(/\/index\.html$/, "/"));
+    fs.writeFileSync(path.join(out, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + halaman.map((h) => "  <url><loc>" + esc(loc(h)) + "</loc></url>").join("\n") + "\n</urlset>\n");
+    console.log("  sitemap.xml                     " + halaman.length + " alamat");
+  }
+  console.log("\n" + n + " berkas ke '" + path.relative(process.cwd(), out) + "'. Ukuran " + awal + " -> " + akhir + " bayt (perkiraan terkompres gzip: " + gz + ").");
+  return 0;
+}
+
 /* ---------- baru ---------- */
 const TEMPLAT = {
   konsol: (n) => ({
@@ -132,19 +193,10 @@ const TEMPLAT = {
     "server.pxy": '# Peladen ' + n + '\ns = peladen.buat()\n\npeladen.ambil(s, "/", fungsi(p) = "Halo dari ' + n + '!")\npeladen.ambil(s, "/halo/:nama", fungsi(p) = "Halo, " + p["parameter"]["nama"] + "!")\npeladen.kirim(s, "/pesan", fungsi(p) = peladen.json({diterima: p["json"]}))\n\ntulis "Buka http://localhost:8080/"\npeladen.jalankan(s, 8080)\n',
     "README.md": "# " + n + "\n\n```sh\nplexity server.pxy\n```\n",
   }),
-  tinyurz: (n) => ({
-    "halo.tyz": '#!/Tinyurz\n# Program Tinyurz ' + n + '\ncetak "Halo dari ' + n + '!"\nnama = tanya("Siapa namamu? ")\ncetak "Selamat datang, {nama}!"\n',
-    "README.md": "# " + n + "\n\n```sh\ntinyurz halo.tyz\n```\n",
-  }),
-  "tinyurz-web": (n) => ({
-    "app.tyz": '#!/TinyurzScript\nn = 0\nsaat klik @tambah\n    n += 1\n    isi @angka n\n',
-    "bangun.pxy": '# Membuat situs: plexity bangun.pxy lalu plexity layani situs\nhalaman = situs.halaman("' + n + '", [\n    situs.judul("' + n + '", 1),\n    situs.mentah(r"""<p>Hitungan: <strong id="angka">0</strong></p>\n<button id="tambah" class="tombol" type="button">Tambah</button>"""),\n    situs.tyz_berkas("app.tyz")\n], "hijau", {deskripsi: "Situs TinyurzScript"})\ntulis_file("situs/index.html", halaman)\ntulis_file("situs/app.tyz", baca_file("app.tyz"))\ntulis "Situs dibuat di folder situs/"\n',
-    "README.md": "# " + n + "\n\n```sh\nplexity bangun.pxy\nplexity layani situs\n```\n\nSalin `plexity-runtime.js` ke folder `situs/`.\n",
-  }),
 };
 function cmdBaru(args) {
   const [jenis, nama] = args.filter((x) => !x.startsWith("--"));
-  if (!jenis || !TEMPLAT[jenis] || !nama) { console.error("Pemakaian: plexity baru <jenis> <nama>\nJenis: " + Object.keys(TEMPLAT).join(", ")); return 1; }
+  if (!jenis || !Object.prototype.hasOwnProperty.call(TEMPLAT, jenis) || !nama) { console.error("Pemakaian: plexity baru <jenis> <nama>\nJenis: " + Object.keys(TEMPLAT).join(", ")); return 1; }
   if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(nama)) { console.error("Nama proyek hanya boleh huruf, angka, titik, garis bawah, dan tanda hubung."); return 1; }
   const dir = path.resolve(nama); if (fs.existsSync(dir) && fs.readdirSync(dir).length) { console.error("Folder '" + nama + "' sudah ada dan tidak kosong."); return 1; }
   fs.mkdirSync(dir, { recursive: true }); const berkas = TEMPLAT[jenis](nama);
@@ -191,7 +243,7 @@ function cmdLayani(args) {
 /* ---------- info ---------- */
 function cmdInfo() {
   const m = Core.meta();
-  console.log("PleXity " + Core.VERSION + "\nTinyurz " + Core.TYZ_VERSI + "\nNode " + process.version + " (" + process.platform + ")\nKata kunci: " + m.keywords.length + "\nFungsi bawaan: " + m.builtins.length + "\nKata kunci inti Tinyurz: " + Core.TYZ_INTI.length);
+  console.log("PleXity " + Core.VERSION + "\nNode " + process.version + " (" + process.platform + ")\nKata kunci: " + m.keywords.length + "\nFungsi bawaan: " + m.builtins.length);
   return 0;
 }
 
@@ -226,7 +278,7 @@ async function cmdRepl() {
 
 module.exports = async function (args) {
   const cmd = args[0], sisa = args.slice(1);
-  const peta = { repl: cmdRepl, rapikan: cmdRapikan, uji: cmdUji, baru: cmdBaru, layani: cmdLayani, info: cmdInfo };
+  const peta = { repl: cmdRepl, rapikan: cmdRapikan, uji: cmdUji, bangun: cmdBangun, baru: cmdBaru, layani: cmdLayani, info: cmdInfo };
   if (!Object.prototype.hasOwnProperty.call(peta, cmd)) return false;
   const kode = await peta[cmd](sisa);
   if (kode !== null && kode !== undefined) process.exitCode = kode;
