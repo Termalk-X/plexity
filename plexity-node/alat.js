@@ -142,7 +142,7 @@ function ringkasCss(c) { return c.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/
 function cmdBangun(args) {
   const zlib = require("zlib");
   const opsi = { keluar: "dist", ringkas: true, timpa: false }, pos = [];
-  for (let i = 0; i < args.length; i++) { if (args[i] === "--keluar") opsi.keluar = args[++i]; else if (args[i] === "--url") opsi.url = String(args[++i] || "").replace(/\/+$/, ""); else if (args[i] === "--tanpa-ringkas") opsi.ringkas = false; else if (args[i] === "--timpa") opsi.timpa = true; else if (!args[i].startsWith("--")) pos.push(args[i]); }
+  for (let i = 0; i < args.length; i++) { if (args[i] === "--keluar") opsi.keluar = args[++i]; else if (args[i] === "--url") opsi.url = String(args[++i] || "").replace(/\/+$/, ""); else if (args[i] === "--pwa") opsi.pwa = String(args[++i] || ""); else if (args[i] === "--tanpa-ringkas") opsi.ringkas = false; else if (args[i] === "--timpa") opsi.timpa = true; else if (!args[i].startsWith("--")) pos.push(args[i]); }
   if (opsi.url !== undefined && !/^https?:\/\/[^\s]+$/.test(opsi.url)) { console.error("--url harus berupa alamat lengkap, misalnya https://situsku.id"); return 1; }
   const src = path.resolve(pos[0] || "situs"), out = path.resolve(opsi.keluar || "dist");
   if (!fs.existsSync(src) || !fs.statSync(src).isDirectory()) { console.error("Folder sumber tidak ditemukan: " + (pos[0] || "situs") + "\nPemakaian: plexity bangun <folder> [--keluar dist] [--url https://situsku.id] [--tanpa-ringkas] [--timpa]"); return 1; }
@@ -151,7 +151,9 @@ function cmdBangun(args) {
   if (fs.existsSync(out) && fs.readdirSync(out).length && !fs.existsSync(tanda) && !opsi.timpa) { console.error("Folder keluaran '" + opsi.keluar + "' sudah berisi berkas lain. Pakai --timpa jika memang ingin ditimpa."); return 1; }
   if (fs.existsSync(out) && (fs.existsSync(tanda) || opsi.timpa)) fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true }); fs.writeFileSync(tanda, "dibuat oleh plexity bangun\n");
-  let awal = 0, akhir = 0, gz = 0, n = 0; const halaman = [];
+  if (opsi.pwa !== undefined && !/^[a-z0-9-]{2,30}$/i.test(opsi.pwa)) { console.error("--pwa membutuhkan nama 2-30 huruf, angka, atau tanda hubung, misalnya --pwa situsku"); return 1; }
+  if (opsi.pwa !== undefined && fs.existsSync(path.join(src, "sw.js"))) { console.error("Folder sumber sudah punya sw.js; pindahkan atau hapus dulu agar tidak tertimpa."); return 1; }
+  let awal = 0, akhir = 0, gz = 0, n = 0; const halaman = [], semua = [];
   const salin = (d, rel) => {
     for (const nm of fs.readdirSync(d).sort()) {
       if (ABAI.has(nm) || nm.startsWith(".")) continue;
@@ -161,12 +163,27 @@ function cmdBangun(args) {
       if (opsi.ringkas && /\.html?$/i.test(nm)) buf = Buffer.from(ringkasHtml(buf.toString("utf8")), "utf8");
       else if (opsi.ringkas && /\.css$/i.test(nm)) buf = Buffer.from(ringkasCss(buf.toString("utf8")), "utf8");
       const tujuan = path.join(out, r); fs.mkdirSync(path.dirname(tujuan), { recursive: true }); fs.writeFileSync(tujuan, buf);
+      semua.push(r.split(path.sep).join("/"));
       if (/\.html?$/i.test(nm) && !/^404\.html?$/i.test(nm)) halaman.push(r.split(path.sep).join("/"));
       akhir += buf.length; if (/\.(html?|css|js|json|svg|txt|xml)$/i.test(nm)) gz += zlib.gzipSync(buf).length; else gz += buf.length; n++;
       if (/\.(html?|css)$/i.test(nm)) console.log("  " + r.padEnd(32) + st.size + " -> " + buf.length + " bayt");
     }
   };
   salin(src, "");
+  if (opsi.pwa) {
+    const daftar = ["./"].concat(semua.filter((f) => /\.(html?|css|js|json|svg|png|jpe?g|webp|gif|ico|webmanifest|txt|xml)$/i.test(f) && f !== "sitemap.xml"));
+    const v = opsi.pwa + "-v1";
+    const sw = "/* dibuat oleh plexity bangun --pwa */\nconst VERSI = " + JSON.stringify(v) + ";\nconst BERKAS = " + JSON.stringify(daftar) + ";\nself.addEventListener(\"install\", (e) => { e.waitUntil(caches.open(VERSI).then((c) => c.addAll(BERKAS)).then(() => self.skipWaiting())); });\nself.addEventListener(\"activate\", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSI && k.indexOf(" + JSON.stringify(opsi.pwa + "-") + ") === 0).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });\nself.addEventListener(\"fetch\", (e) => {\n  if (e.request.method !== \"GET\") return;\n  e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request).then((res) => { const salinan = res.clone(); caches.open(VERSI).then((c) => c.put(e.request, salinan)); return res; }).catch(() => caches.match(BERKAS[0]))));\n});\n";
+    fs.writeFileSync(path.join(out, "sw.js"), sw);
+    let sisip = 0;
+    for (const h of semua.filter((f) => /\.html?$/i.test(f))) {
+      const p = path.join(out, h); let t = fs.readFileSync(p, "utf8");
+      if (/serviceWorker\.register/.test(t)) continue;
+      const naik = "../".repeat(h.split("/").length - 1), tag = '<script>if("serviceWorker"in navigator)navigator.serviceWorker.register(' + JSON.stringify(naik + "sw.js") + ")</script>";
+      const i = t.toLowerCase().lastIndexOf("</body>"); t = i >= 0 ? t.slice(0, i) + tag + t.slice(i) : t + tag; fs.writeFileSync(p, t); sisip++;
+    }
+    console.log("  sw.js                           " + daftar.length + " berkas di-cache, pendaftaran dipasang di " + sisip + " halaman");
+  }
   if (opsi.url) {
     const esc = (x) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;");
     const loc = (h) => opsi.url + "/" + (h === "index.html" ? "" : h.replace(/\/index\.html$/, "/"));
