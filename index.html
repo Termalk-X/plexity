@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dokumentasi PleXity 13.2 zTz</title>
+<title>Dokumentasi PleXity 13.3 zTz</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
-<meta name="description" content="Dokumentasi bahasa pemrograman PleXity 13.2 zTz (.pxy): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
+<meta name="description" content="Dokumentasi bahasa pemrograman PleXity 13.3 zTz (.pxy): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
 <style>
 :root {
   --bg: #f8fafc; --panel: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
@@ -129,7 +129,7 @@ table { display: block; max-width: 100%; overflow-x: auto; }
 <body>
 <header class="topbar">
   <button class="icon-btn" id="menu-btn" aria-label="Menu">&#9776;</button>
-  <a class="brand" href="#pengantar"><span class="logo"><img src="/logo-emblem.png" alt="" width="30" height="30" style="width:100%;height:100%;display:block"></span> Ple<i class="xx">X</i>ity <small>v13.2 zTz</small></a>
+  <a class="brand" href="#pengantar"><span class="logo"><img src="/logo-emblem.png" alt="" width="30" height="30" style="width:100%;height:100%;display:block"></span> Ple<i class="xx">X</i>ity <small>v13.3 zTz</small></a>
   <span class="spacer"></span>
   <input class="search" id="search" type="search" placeholder="Cari kata kunci atau metode ( / )" aria-label="Cari">
   <a class="icon-btn cmp-btn" aria-label="Compiler" id="cmp-top" href="/plexity-compiler/" target="_blank" rel="noopener">&#9654;<span class="lbl"> Compiler</span></a>
@@ -140,7 +140,7 @@ table { display: block; max-width: 100%; overflow-x: auto; }
 <h4>Belajar dan komunitas</h4>
 <a href="/plexity-belajar/" target="_blank" rel="noopener">Belajar (tutorial)</a>
 <a href="/plexity-galeri/" target="_blank" rel="noopener">Galeri contoh</a>
-<a href="/plexity-tantangan/" target="_blank" rel="noopener">Tantangan harian</a>
+<a href="/plexity-tantangan/" target="_blank" rel="noopener">Tantangan harian</a> <a href="/plexity-terminal/" target="_blank" rel="noopener">Terminal</a>
 <h4>Mulai</h4>
 <a href="/plexity-compiler/" target="_blank" rel="noopener" style="color:#16a34a;font-weight:700">&#9654; Compiler Online</a>
 <a href="#pengantar">Pengantar</a>
@@ -254,6 +254,7 @@ table { display: block; max-width: 100%; overflow-x: auto; }
 <a href="#versi13">Baru di 13 zTz</a>
 <a href="#versi131">Baru di 13.1 zTz</a>
 <a href="#versi132">Baru di 13.2 zTz</a>
+<a href="#versi133">Baru di 13.3 zTz</a>
 <a href="#tinyurzscript">TinyurzScript di web</a>
 <a href="#modul-bawaan">Modul bawaan</a>
 <h4>Referensi</h4>
@@ -4709,6 +4710,49 @@ git push</code></pre></div>
   <div class="note"><b>Pengujian:</b> <code>--plexweb</code> diuji dengan nama valid, huruf besar, spasi, awalan tanda hubung, garis miring, nama kosong, <code>--keluar</code> dan <code>--url</code> sendiri, dan gabungan dengan <code>--pwa</code>. Halaman 404 diuji di Chromium untuk nama valid, nama bercampur huruf besar, alamat bersarang, nama tidak valid, nama berisi HTML, dan alamat biasa. Belum kuuji di HP-mu (Termux).</div>
 </section>
 
+<section id="versi133">
+  <h2>Baru di Ple<i class="xx">X</i>ity 13.3 zTz: terminal PleXity</h2>
+  <p>PleXity kini punya terminal sendiri di peramban, di halaman <b>/plexity-terminal/</b> (menu Terminal). Tidak ada yang perlu dipasang: terminalnya menjalankan mesin PleXity yang sama dengan compiler dan baris perintah.</p>
+  <h3>Yang bisa dilakukan</h3>
+<div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">jalankan halo.pxy
+halo.pxy                  # nama berkas .pxy saja juga jalan
+sunting tes.pxy           # ketik beberapa baris, akhiri dengan baris berisi satu titik
+uji                       # jalankan semua blok uji
+repl                      # mode interaktif (.keluar untuk keluar)
+pratinjau situs/index.html</code></pre></div>
+  <table><thead><tr><th>Perintah</th><th>Fungsi</th></tr></thead><tbody>
+  <tr><td><code>bantuan</code>, <code>versi</code>, <code>riwayat</code>, <code>bersih</code></td><td>bantuan, versi mesin, riwayat perintah, bersihkan layar</td></tr>
+  <tr><td><code>ls</code>, <code>cat</code>, <code>tulis</code>, <code>tambah</code>, <code>sunting</code>, <code>baru</code></td><td>melihat dan menulis berkas</td></tr>
+  <tr><td><code>cp</code>, <code>mv</code>, <code>rm</code> (<code>rm -r</code> untuk folder)</td><td>menyalin, memindah, menghapus</td></tr>
+  <tr><td><code>jalankan</code>, <code>uji</code>, <code>repl</code></td><td>menjalankan program, blok uji, dan REPL dengan variabel yang bertahan</td></tr>
+  <tr><td><code>pratinjau</code></td><td>membuka halaman .html (termasuk yang memakai <code>plexity-runtime.js</code> dan berkas CSS atau JS buatanmu) di tab baru</td></tr>
+  <tr><td><code>unduh</code>, <code>impor</code></td><td>menyimpan berkas ke perangkat atau mengambilnya dari perangkat</td></tr>
+  <tr><td><code>bangun folder --plexweb nama</code></td><td>sama dengan <code>plexity bangun</code> di baris perintah (<code>--plexweb</code>, <code>--pwa</code>, <code>--url</code>, <code>--keluar</code>, <code>--timpa</code>), tetapi berjalan di berkas terminal</td></tr>
+  <tr><td><code>git add -A</code>, <code>git commit -m</code>, <code>git push</code>, <code>git status</code>, <code>git log</code>, <code>git reset</code></td><td>mengirim isi folder <code>plexweb/</code> ke repo GitHub lewat API</td></tr>
+  <tr><td><code>git token</code>, <code>git remote</code></td><td>mengatur token dan repo tujuan (bawaan: <code>Termalk-X/plexity</code>, cabang <code>main</code>)</td></tr>
+  <tr><td><code>terbitkan folder nama</code></td><td>bangun, add, commit, dan push sekaligus</td></tr>
+  <tr><td><code>opensc nama</code></td><td>menampilkan alamat PlexWeb, sama dengan <code>situs.opensc</code></td></tr>
+  <tr><td><code>reset ya</code></td><td>mengembalikan berkas ke contoh awal</td></tr></tbody></table>
+  <p>Pintasan: panah atas dan bawah untuk riwayat, Tab untuk melengkapi perintah atau nama berkas, Ctrl+C untuk menghentikan program yang berjalan, dan Ctrl+L untuk membersihkan layar. Di HP tersedia tombol Tab, panah, Ctrl+C, dan Bersih di bawah layar. Program yang memakai <code>masukan()</code> bertanya langsung di terminal.</p>
+  <h3>Menerbitkan situs dari terminal</h3>
+<div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">bangun situs --plexweb plek
+git add -A
+git commit -m "situs plek"
+git push
+
+# atau sekaligus:
+terbitkan situs plek</code></pre></div>
+  <p>Urutannya sama dengan yang kamu ketik di Termux. Sebelum <code>git push</code> pertama, ketik <code>git token &lt;token&gt;</code> sekali per sesi. Pakai <b>fine-grained personal access token</b> GitHub yang hanya diberi izin <i>Contents: Read and write</i> untuk satu repo PleXity. Token disimpan di <code>sessionStorage</code> (hilang saat tab ditutup, tidak ikut tersimpan di riwayat, dan tampil sebagai titik-titik di layar), bukan di <code>localStorage</code>, supaya halaman PlexWeb lain di situs yang sama tidak bisa membacanya. Hapus kapan saja dengan <code>git token hapus</code>.</p>
+  <p><code>git add -A</code> hanya memasukkan perubahan di folder <code>plexweb/</code>, sehingga berkas latihanmu tidak ikut terkirim; berkas lain bisa ditambahkan dengan <code>git add jalur</code>. <code>git push</code> membuat satu commit baru di atas cabang tujuan (blob, tree, commit, lalu memperbarui cabang), tanpa menghapus berkas lain di repo, dan berkas yang kamu hapus di terminal ikut terhapus di commit itu.</p>
+  <h3>Menerbitkan dari Termux: plexity terbitkan</h3>
+<div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">cd ~/plexity
+plexity terbitkan ~/situsku/situs --plexweb plek</code></pre></div>
+  <p>Perintah <code>plexity terbitkan &lt;folder&gt; --plexweb &lt;nama&gt;</code> membangun situs ke <code>plexweb/&lt;nama&gt;</code> di repo git tempatmu berada (atau repo dari <code>--repo</code>), lalu menjalankan <code>git add</code> untuk folder itu saja, <code>git commit</code> (pesan bawaan <code>situs &lt;nama&gt;</code>, ubah dengan <code>--pesan</code>), dan <code>git push</code>. Kalau tidak ada perubahan, ia melewati commit. <code>--tanpa-push</code> berhenti sebelum push, dan bila push gagal, commit lokal tetap ada.</p>
+  <div class="note"><b>Belum diuji ke GitHub sungguhan:</b> alur API di terminal diuji dengan peladen tiruan (urutan permintaan, isi blob, tree, commit, penghapusan berkas, token ditolak, dan percobaan ulang), dan <code>plexity terbitkan</code> diuji dengan repo git lokal. Aku tidak punya token atau akses ke repo-mu, jadi uji pertama ke GitHub asli sebaiknya kamu lakukan dengan situs kecil dan token berizin terbatas.</div>
+  <div class="note"><b>Batasan:</b> berkas disimpan di peramban ini (<code>localStorage</code>), bukan di server atau di folder HP, jadi tidak muncul di Termux; pakai <code>unduh</code> dan <code>impor</code> untuk memindahkannya. Terminal ini bukan shell sungguhan: ia hanya mengenal perintah yang tercantum, hanya menjalankan berkas <code>.pxy</code>, dan tidak punya <code>layani</code> atau perintah sistem. Perintah <code>git</code>-nya hanya subset kecil yang bicara langsung ke GitHub lewat API.</div>
+  <div class="note"><b>Pengujian:</b> semua perintah dicoba di Chromium: menulis, menjalankan, membaca masukan lewat <code>masukan()</code>, menghentikan perulangan tak berhingga dengan Ctrl+C, uji lulus dan gagal, REPL satu baris dan banyak baris, pratinjau halaman dengan berkas buatan, serta berkas yang bertahan setelah memuat ulang halaman. Belum kuuji di HP-mu (Termux).</div>
+</section>
+
 <section id="tinyurzscript">
   <h2>Skrip halaman dengan TinyurzScript</h2>
   <p>PleXity web memakai skrip dari <b>Tinyurz</b> (TinyurzSc) untuk membuat halaman interaktif. Tinyurz adalah bahasa terpisah dengan dokumentasinya sendiri di situs Tinyurz; di sini hanya cara memasang skripnya di halaman PleXity.</p>
@@ -5713,13 +5757,13 @@ Halo Alkha!</pre>
 </section>
 </main>
 
-<footer>Dokumentasi PleXity 13.2 zTz &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter PleXity.</footer>
+<footer>Dokumentasi PleXity 13.3 zTz &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter PleXity.</footer>
 
 <script>
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "13.2 zTz";
+const VERSION = "13.3 zTz";
 const MAX_DEPTH = 5000;
 const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'", "tetap": "Konstanta yang tidak bisa diubah: tetap PI2 = 6.28", "uji": "Blok uji otomatis: uji \"nama\" { pastikan 1 + 1 adalah 2 }"};
 const SOFT_DOCS = {"akhir": "Penutup blok tanpa kurung kurawal: jika x > 5 ... akhir", "hapuskan": "Hapus (del): hapuskan x, hapuskan daftar[0], hapuskan kamus[\"a\"]", "umum": "Variabel global (global): umum total, di dalam fungsi", "luar": "Variabel fungsi pembungkus (nonlocal): luar hitung", "dari": "Ambil sebagian berkas (from): dari \"alat.pxy\" ambil sapa, pamit", "lambda": "Fungsi kecil gaya Python: lambda x, y => x + y", "ataujika": "Sama dengan 'lain jika' (elif): ataujika kondisi { }", "sukses": "Blok try-else: jalan jika 'coba' tidak error: sukses { }", "hasilkan_dari": "Hasilkan semua isi (yield from): hasilkan_dari daftar", "ketika": "Peristiwa di halaman web: ketika klik \"#tombol\" { ... }, juga ketika setiap 1000 { ... } dan ketika setelah 2000 { ... }", "cetak": "Fungsi cetak (print): cetak(\"halo\", 5)", "adalah bukan": "Bukan sama dengan (is not): x adalah bukan kosong"};

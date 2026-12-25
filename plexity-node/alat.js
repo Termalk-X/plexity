@@ -197,7 +197,33 @@ function cmdBangun(args) {
     console.log("  sitemap.xml                     " + halaman.length + " alamat");
   }
   console.log("\n" + n + " berkas ke '" + path.relative(process.cwd(), out) + "'. Ukuran " + awal + " -> " + akhir + " bayt (perkiraan terkompres gzip: " + gz + ").");
-  if (opsi.plexweb) console.log("\nAlamat situs: https://plexity.podu.dev/plexweb/" + opsi.plexweb + "\nSitus baru tayang setelah folder '" + path.relative(process.cwd(), out) + "' diunggah ke repo PleXity (git add, commit, push); sebelum itu alamatnya masih 404.");
+  if (opsi.plexweb) console.log("\nAlamat situs: https://plexity.podu.dev/plexweb/" + opsi.plexweb + "\nSitus baru tayang setelah folder '" + path.relative(process.cwd(), out) + "' diunggah ke repo PleXity (git add, commit, push, atau cukup: plexity terbitkan " + (pos[0] || "situs") + " --plexweb " + opsi.plexweb + "); sebelum itu alamatnya masih 404.");
+  return 0;
+}
+
+
+/* ---------- terbitkan: bangun ke PlexWeb lalu git add, commit, push ---------- */
+function cmdTerbitkan(args) {
+  const cp = require("child_process");
+  const pos = []; let nama, pesan, repo, tanpaPush = false, pwa;
+  for (let i = 0; i < args.length; i++) { const x = args[i]; if (x === "--plexweb") nama = String(args[++i] || "").trim().toLowerCase(); else if (x === "--pesan") pesan = String(args[++i] || ""); else if (x === "--repo") repo = args[++i]; else if (x === "--pwa") pwa = args[++i]; else if (x === "--tanpa-push") tanpaPush = true; else if (!x.startsWith("--")) pos.push(x); }
+  if (nama === undefined && pos.length > 1) nama = pos[1].toLowerCase();
+  if (!nama || !/^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/.test(nama)) { console.error("Pemakaian: plexity terbitkan <folder> --plexweb <nama> [--pesan \"teks\"] [--repo folder] [--pwa nama] [--tanpa-push]\nContoh: plexity terbitkan situs --plexweb plek\nNama berisi 1-40 huruf, angka, atau tanda hubung."); return 1; }
+  const git = (a, o) => cp.spawnSync("git", a, Object.assign({ encoding: "utf8" }, o || {}));
+  let top = repo ? path.resolve(repo) : null;
+  if (!top) { const r = git(["rev-parse", "--show-toplevel"]); if (r.error || r.status !== 0) { console.error("Jalankan perintah ini di dalam folder repo git PleXity, atau tambahkan --repo <folder repo>."); return 1; } top = r.stdout.trim(); }
+  else if (!fs.existsSync(path.join(top, ".git"))) { console.error("Folder bukan repo git: " + top); return 1; }
+  const keluar = path.join(top, "plexweb", nama), arg = [pos[0] || "situs", "--plexweb", nama, "--keluar", keluar]; if (pwa) arg.push("--pwa", pwa);
+  const k = cmdBangun(arg); if (k) return k;
+  const rel = path.join("plexweb", nama);
+  let r = git(["-C", top, "add", "-A", "--", rel]); if (r.status !== 0) { console.error("git add gagal: " + (r.stderr || "").trim()); return 1; }
+  const diff = git(["-C", top, "diff", "--cached", "--quiet", "--", rel]);
+  if (diff.status === 0) { console.log("\nTidak ada perubahan untuk di-commit; situs sudah sama dengan yang ada di repo."); }
+  else { r = git(["-C", top, "commit", "-m", pesan || ("situs " + nama), "--", rel], { stdio: "inherit" }); if (r.status !== 0) { console.error("git commit gagal."); return 1; } }
+  if (tanpaPush) { console.log("\nDilewati: git push (--tanpa-push). Jalankan sendiri: git -C " + top + " push"); return 0; }
+  console.log("\nMengirim ke GitHub (git push)...");
+  r = git(["-C", top, "push"], { stdio: "inherit" }); if (r.status !== 0) { console.error("git push gagal. Situs sudah di-commit lokal; perbaiki masalahnya lalu jalankan: git -C " + top + " push"); return 1; }
+  console.log("\nSelesai. GitHub Pages butuh sekitar 1-2 menit untuk memperbarui situs:\nhttps://plexity.podu.dev/plexweb/" + nama);
   return 0;
 }
 
@@ -302,7 +328,7 @@ async function cmdRepl() {
 
 module.exports = async function (args) {
   const cmd = args[0], sisa = args.slice(1);
-  const peta = { repl: cmdRepl, rapikan: cmdRapikan, uji: cmdUji, bangun: cmdBangun, baru: cmdBaru, layani: cmdLayani, info: cmdInfo };
+  const peta = { repl: cmdRepl, rapikan: cmdRapikan, uji: cmdUji, bangun: cmdBangun, terbitkan: cmdTerbitkan, baru: cmdBaru, layani: cmdLayani, info: cmdInfo };
   if (!Object.prototype.hasOwnProperty.call(peta, cmd)) return false;
   const kode = await peta[cmd](sisa);
   if (kode !== null && kode !== undefined) process.exitCode = kode;
