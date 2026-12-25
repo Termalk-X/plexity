@@ -5,7 +5,7 @@
 .b{max-width:460px}.logo{width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,#2563eb,#7c3aed);display:grid;place-items:center;font-size:34px;font-weight:800;margin:0 auto 16px;color:#fff}
 h1{margin:0 0 6px;font-size:28px}p{color:#94a3b8}pre{background:#050a14;border-radius:10px;padding:12px;text-align:left;color:#86efac;overflow:auto}
 a{display:inline-block;margin:6px 4px;padding:9px 16px;border-radius:10px;background:#16a34a;color:#fff;text-decoration:none;font-weight:600}a.s{background:#1e293b}</style></head>
-<body><div class="b"><div class="logo">P</div><h1>Error 404</h1><p>Halaman ini tidak ditemukan.</p>
-<pre>tulis "Halaman tidak ada"
+<body><div class="b"><div class="logo">P</div><h1>Error 404</h1><p id="t">Halaman ini tidak ditemukan.</p>
+<pre id="g">tulis "Halaman tidak ada"
 tulis 404</pre>
-<a href="/plexity-compiler">Buka Compiler</a><a class="s" href="/">Dokumentasi</a><a class="s" href="/plexity-belajar">Belajar</a></div></body></html>
+<a href="/plexity-compiler">Buka Compiler</a><a class="s" href="/">Dokumentasi</a><a class="s" href="/plexity-belajar">Belajar</a></div><script>(function(){var m=location.pathname.match(/^\/plexweb\/([^\/]+)/);if(!m)return;var n;try{n=decodeURIComponent(m[1]).toLowerCase()}catch(e){return}var t=document.getElementById("t"),g=document.getElementById("g");if(!/^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/.test(n)){t.textContent="Nama situs pada alamat ini tidak valid. Nama PlexWeb berisi huruf kecil, angka, dan tanda hubung.";g.textContent="situs.opensc(\"plek\")";return}document.title="Situs "+n+" belum ada - PlexWeb";var dalam=/^\/plexweb\/[^\/]+\/[^\/]+/.test(location.pathname);t.textContent=dalam?"Halaman ini tidak ada di situs \u201c"+n+"\u201d, atau situs itu belum diterbitkan di PlexWeb.":"Situs \u201c"+n+"\u201d belum diterbitkan di PlexWeb.";g.textContent="# pemilik situs, jalankan:\nplexity bangun situs --plexweb "+n+"\ngit add -A\ngit commit -m \"situs "+n+"\"\ngit push"})()</script></body></html>

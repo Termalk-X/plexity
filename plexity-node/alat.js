@@ -142,10 +142,15 @@ function ringkasCss(c) { return c.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/
 function cmdBangun(args) {
   const zlib = require("zlib");
   const opsi = { keluar: "dist", ringkas: true, timpa: false }, pos = [];
-  for (let i = 0; i < args.length; i++) { if (args[i] === "--keluar") opsi.keluar = args[++i]; else if (args[i] === "--url") opsi.url = String(args[++i] || "").replace(/\/+$/, ""); else if (args[i] === "--pwa") opsi.pwa = String(args[++i] || ""); else if (args[i] === "--tanpa-ringkas") opsi.ringkas = false; else if (args[i] === "--timpa") opsi.timpa = true; else if (!args[i].startsWith("--")) pos.push(args[i]); }
+  for (let i = 0; i < args.length; i++) { if (args[i] === "--keluar") { opsi.keluar = args[++i]; opsi.keluarDiberi = true; } else if (args[i] === "--url") opsi.url = String(args[++i] || "").replace(/\/+$/, ""); else if (args[i] === "--pwa") opsi.pwa = String(args[++i] || ""); else if (args[i] === "--plexweb") opsi.plexweb = String(args[++i] || "").trim().toLowerCase(); else if (args[i] === "--tanpa-ringkas") opsi.ringkas = false; else if (args[i] === "--timpa") opsi.timpa = true; else if (!args[i].startsWith("--")) pos.push(args[i]); }
+  if (opsi.plexweb !== undefined) {
+    if (!/^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/.test(opsi.plexweb)) { console.error("--plexweb membutuhkan nama 1-40 huruf, angka, atau tanda hubung (tidak diawali atau diakhiri tanda hubung), misalnya --plexweb plek"); return 1; }
+    if (!opsi.keluarDiberi) opsi.keluar = path.join("plexweb", opsi.plexweb);
+    if (opsi.url === undefined) opsi.url = "https://plexity.podu.dev/plexweb/" + opsi.plexweb;
+  }
   if (opsi.url !== undefined && !/^https?:\/\/[^\s]+$/.test(opsi.url)) { console.error("--url harus berupa alamat lengkap, misalnya https://situsku.id"); return 1; }
   const src = path.resolve(pos[0] || "situs"), out = path.resolve(opsi.keluar || "dist");
-  if (!fs.existsSync(src) || !fs.statSync(src).isDirectory()) { console.error("Folder sumber tidak ditemukan: " + (pos[0] || "situs") + "\nPemakaian: plexity bangun <folder> [--keluar dist] [--url https://situsku.id] [--tanpa-ringkas] [--timpa]"); return 1; }
+  if (!fs.existsSync(src) || !fs.statSync(src).isDirectory()) { console.error("Folder sumber tidak ditemukan: " + (pos[0] || "situs") + "\nPemakaian: plexity bangun <folder> [--keluar dist] [--url https://situsku.id] [--pwa nama] [--plexweb nama] [--tanpa-ringkas] [--timpa]"); return 1; }
   if (out === src || out.startsWith(src + path.sep) || src.startsWith(out + path.sep)) { console.error("Folder keluaran tidak boleh sama dengan, di dalam, atau membungkus folder sumber."); return 1; }
   const tanda = path.join(out, ".plexity-bangun");
   if (fs.existsSync(out) && fs.readdirSync(out).length && !fs.existsSync(tanda) && !opsi.timpa) { console.error("Folder keluaran '" + opsi.keluar + "' sudah berisi berkas lain. Pakai --timpa jika memang ingin ditimpa."); return 1; }
@@ -162,6 +167,7 @@ function cmdBangun(args) {
       let buf = fs.readFileSync(p); awal += buf.length;
       if (opsi.ringkas && /\.html?$/i.test(nm)) buf = Buffer.from(ringkasHtml(buf.toString("utf8")), "utf8");
       else if (opsi.ringkas && /\.css$/i.test(nm)) buf = Buffer.from(ringkasCss(buf.toString("utf8")), "utf8");
+      if (opsi.plexweb && /\.html?$/i.test(nm)) buf = Buffer.from(buf.toString("utf8").replace(/(\bsrc=)(["'])(?:\.\/|(?:\.\.\/)*)?plexity-runtime\.js\2/gi, "$1$2/plexity-runtime.js$2"), "utf8");
       const tujuan = path.join(out, r); fs.mkdirSync(path.dirname(tujuan), { recursive: true }); fs.writeFileSync(tujuan, buf);
       semua.push(r.split(path.sep).join("/"));
       if (/\.html?$/i.test(nm) && !/^404\.html?$/i.test(nm)) halaman.push(r.split(path.sep).join("/"));
@@ -191,6 +197,7 @@ function cmdBangun(args) {
     console.log("  sitemap.xml                     " + halaman.length + " alamat");
   }
   console.log("\n" + n + " berkas ke '" + path.relative(process.cwd(), out) + "'. Ukuran " + awal + " -> " + akhir + " bayt (perkiraan terkompres gzip: " + gz + ").");
+  if (opsi.plexweb) console.log("\nAlamat situs: https://plexity.podu.dev/plexweb/" + opsi.plexweb + "\nSitus baru tayang setelah folder '" + path.relative(process.cwd(), out) + "' diunggah ke repo PleXity (git add, commit, push); sebelum itu alamatnya masih 404.");
   return 0;
 }
 

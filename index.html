@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dokumentasi PleXity 13.1 zTz</title>
+<title>Dokumentasi PleXity 13.2 zTz</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
-<meta name="description" content="Dokumentasi bahasa pemrograman PleXity 13.1 zTz (.pxy): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
+<meta name="description" content="Dokumentasi bahasa pemrograman PleXity 13.2 zTz (.pxy): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
 <style>
 :root {
   --bg: #f8fafc; --panel: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
@@ -129,7 +129,7 @@ table { display: block; max-width: 100%; overflow-x: auto; }
 <body>
 <header class="topbar">
   <button class="icon-btn" id="menu-btn" aria-label="Menu">&#9776;</button>
-  <a class="brand" href="#pengantar"><span class="logo"><img src="/logo-emblem.png" alt="" width="30" height="30" style="width:100%;height:100%;display:block"></span> Ple<i class="xx">X</i>ity <small>v13.1 zTz</small></a>
+  <a class="brand" href="#pengantar"><span class="logo"><img src="/logo-emblem.png" alt="" width="30" height="30" style="width:100%;height:100%;display:block"></span> Ple<i class="xx">X</i>ity <small>v13.2 zTz</small></a>
   <span class="spacer"></span>
   <input class="search" id="search" type="search" placeholder="Cari kata kunci atau metode ( / )" aria-label="Cari">
   <a class="icon-btn cmp-btn" aria-label="Compiler" id="cmp-top" href="/plexity-compiler/" target="_blank" rel="noopener">&#9654;<span class="lbl"> Compiler</span></a>
@@ -253,6 +253,7 @@ table { display: block; max-width: 100%; overflow-x: auto; }
 <a href="#versi129">Baru di 12.9 ZX</a>
 <a href="#versi13">Baru di 13 zTz</a>
 <a href="#versi131">Baru di 13.1 zTz</a>
+<a href="#versi132">Baru di 13.2 zTz</a>
 <a href="#tinyurzscript">TinyurzScript di web</a>
 <a href="#modul-bawaan">Modul bawaan</a>
 <h4>Referensi</h4>
@@ -4691,6 +4692,23 @@ tulis_file("index.html", situs.halaman("Situs Plek", [situs.judul("Halo", 1)], "
   <div class="note"><b>Pengujian:</b> nama yang valid, huruf besar, spasi di pinggir, nama kosong, dengan spasi, diawali tanda hubung, dengan <code>/</code> atau <code>..</code>, bukan teks, dan lebih dari 40 karakter semuanya diuji. Belum kuuji di HP-mu (Termux).</div>
 </section>
 
+<section id="versi132">
+  <h2>Baru di Ple<i class="xx">X</i>ity 13.2 zTz: menerbitkan ke PlexWeb</h2>
+  <p>Rilis ini menutup celah dari 13.1: <code>situs.opensc("plek")</code> hanya menyusun alamat, sedangkan situsnya baru ada kalau folder <code>plexweb/plek/</code> ikut diunggah ke repo PleXity. Sekarang ada alat untuk itu, dan halaman 404 yang lebih jelas.</p>
+  <h3>plexity bangun --plexweb</h3>
+<div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">plexity bangun situs --plexweb plek
+cd ~/plexity    # folder repo PleXity
+git add -A
+git commit -m "situs plek"
+git push</code></pre></div>
+  <p>Opsi <code>--plexweb nama</code> membangun situs ke folder <code>plexweb/nama</code> (kecuali kamu memberi <code>--keluar</code> sendiri), mengisi <code>--url</code> dengan <code>https://plexity.podu.dev/plexweb/nama</code> untuk <code>sitemap.xml</code>, dan menulis ulang jalur <code>plexity-runtime.js</code> pada tag <code>script</code> menjadi <code>/plexity-runtime.js</code> (jalur dari akar situs) supaya halaman yang memakai skrip tetap jalan di dalam folder itu. Alamat di luar situsmu, seperti <code>https://x.dev/plexity-runtime.js</code>, tidak diubah. Nama mengikuti aturan yang sama dengan <code>situs.opensc</code> dan diubah ke huruf kecil. Bisa digabung dengan <code>--pwa</code>.</p>
+  <p>Setelah selesai, perintah menampilkan alamat situsnya dan mengingatkan bahwa alamat itu baru tayang setelah folder diunggah (<code>git push</code>); sebelum itu hasilnya masih 404.</p>
+  <h3>Halaman 404 untuk PlexWeb</h3>
+  <p>Alamat <code>/plexweb/nama</code> yang belum ada kini menampilkan "Situs &ldquo;nama&rdquo; belum diterbitkan di PlexWeb" beserta perintah untuk menerbitkannya. Bila alamatnya lebih dalam (<code>/plexweb/nama/halaman</code>), pesannya menyebut dua kemungkinan: halamannya tidak ada, atau situsnya belum diterbitkan. Nama yang tidak valid mendapat pesan sendiri, dan nama ditampilkan sebagai teks biasa. Alamat di luar <code>/plexweb/</code> tetap memakai 404 umum.</p>
+  <div class="note"><b>Batasan:</b> PlexWeb di sini adalah folder statis di repo PleXity. Pendaftaran nama, pengecekan nama yang sudah dipakai, dan unggah otomatis dari browser masih butuh layanan peladen, yang belum ada.</div>
+  <div class="note"><b>Pengujian:</b> <code>--plexweb</code> diuji dengan nama valid, huruf besar, spasi, awalan tanda hubung, garis miring, nama kosong, <code>--keluar</code> dan <code>--url</code> sendiri, dan gabungan dengan <code>--pwa</code>. Halaman 404 diuji di Chromium untuk nama valid, nama bercampur huruf besar, alamat bersarang, nama tidak valid, nama berisi HTML, dan alamat biasa. Belum kuuji di HP-mu (Termux).</div>
+</section>
+
 <section id="tinyurzscript">
   <h2>Skrip halaman dengan TinyurzScript</h2>
   <p>PleXity web memakai skrip dari <b>Tinyurz</b> (TinyurzSc) untuk membuat halaman interaktif. Tinyurz adalah bahasa terpisah dengan dokumentasinya sendiri di situs Tinyurz; di sini hanya cara memasang skripnya di halaman PleXity.</p>
@@ -5695,13 +5713,13 @@ Halo Alkha!</pre>
 </section>
 </main>
 
-<footer>Dokumentasi PleXity 13.1 zTz &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter PleXity.</footer>
+<footer>Dokumentasi PleXity 13.2 zTz &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter PleXity.</footer>
 
 <script>
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "13.1 zTz";
+const VERSION = "13.2 zTz";
 const MAX_DEPTH = 5000;
 const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'", "tetap": "Konstanta yang tidak bisa diubah: tetap PI2 = 6.28", "uji": "Blok uji otomatis: uji \"nama\" { pastikan 1 + 1 adalah 2 }"};
 const SOFT_DOCS = {"akhir": "Penutup blok tanpa kurung kurawal: jika x > 5 ... akhir", "hapuskan": "Hapus (del): hapuskan x, hapuskan daftar[0], hapuskan kamus[\"a\"]", "umum": "Variabel global (global): umum total, di dalam fungsi", "luar": "Variabel fungsi pembungkus (nonlocal): luar hitung", "dari": "Ambil sebagian berkas (from): dari \"alat.pxy\" ambil sapa, pamit", "lambda": "Fungsi kecil gaya Python: lambda x, y => x + y", "ataujika": "Sama dengan 'lain jika' (elif): ataujika kondisi { }", "sukses": "Blok try-else: jalan jika 'coba' tidak error: sukses { }", "hasilkan_dari": "Hasilkan semua isi (yield from): hasilkan_dari daftar", "ketika": "Peristiwa di halaman web: ketika klik \"#tombol\" { ... }, juga ketika setiap 1000 { ... } dan ketika setelah 2000 { ... }", "cetak": "Fungsi cetak (print): cetak(\"halo\", 5)", "adalah bukan": "Bukan sama dengan (is not): x adalah bukan kosong"};
