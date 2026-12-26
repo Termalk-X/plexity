@@ -1,4 +1,4 @@
-# Alat baris perintah PleXity 14.1 GE
+# Alat baris perintah PleXity 14.2 GE
 
 Tanpa dependensi, butuh Node.js 18 atau lebih baru.
 

@@ -236,7 +236,7 @@ async function ajukanKeGitHub({ nama, sumber, ke, pwa }) {
     };
     const tidur = (ms) => new Promise((res) => setTimeout(res, ms));
     const login = (await gh("GET", "/user")).login;
-    if (login.toLowerCase() === uo.toLowerCase()) { console.log("Kamu pemilik repo " + up + ", jadi tidak perlu pull request. Pakai: plexity terbitkan " + sumber + " --plexweb " + nama); return 0; }
+    if (login.toLowerCase() === uo.toLowerCase()) { module.exports.ajukanDilewati = true; console.log("Kamu pemilik repo " + up + ", jadi tidak perlu pull request. Pakai: plexity terbitkan " + sumber + " --plexweb " + nama); return 0; }
     if (await gh("GET", "/repos/" + up + "/contents/plexweb/" + nama + "?ref=" + encodeURIComponent(cab), null, true)) { console.error("Nama '" + nama + "' sudah dipakai di PlexWeb. Pilih nama lain."); return 1; }
     console.log("Nama '" + nama + "' tersedia. Menyiapkan fork di akunmu (" + login + ") ...");
     const fk = await gh("POST", "/repos/" + up + "/forks", { default_branch_only: true }), forkFull = fk.full_name;
@@ -247,7 +247,7 @@ async function ajukanKeGitHub({ nama, sumber, ke, pwa }) {
     const tr = await gh("POST", "/repos/" + forkFull + "/git/trees", { base_tree: cm.tree.sha, tree: entri }), judul = "Situs PlexWeb: " + nama;
     const nc = await gh("POST", "/repos/" + forkFull + "/git/commits", { message: judul, tree: tr.sha, parents: [induk] }), cabangPR = "plexweb-" + nama;
     try { await gh("POST", "/repos/" + forkFull + "/git/refs", { ref: "refs/heads/" + cabangPR, sha: nc.sha }); } catch (e) { if (e.status === 422) await gh("PATCH", "/repos/" + forkFull + "/git/refs/heads/" + cabangPR, { sha: nc.sha, force: true }); else throw e; }
-    const badan = "Mengajukan situs baru di PlexWeb.\n\n- Alamat setelah digabung: https://plexity.podu.dev/plexweb/" + nama + "\n- Jumlah berkas: " + berkas.length + "\n- Ukuran: " + total + " bita\n- Dibuat dengan `plexity terbitkan " + sumber + " --plexweb " + nama + " --ajukan`\n\nPemilik repo: tinjau isi `plexweb/" + nama + "/` sebelum menggabungkan.";
+    const badan = "Mengajukan situs baru di PlexWeb.\n\n- Alamat setelah digabung: https://plexity.podu.dev/plexweb/" + nama + "\n- Jumlah berkas: " + berkas.length + "\n- Ukuran: " + total + " bita\n- Dibuat dengan `plexity terbitkan " + path.basename(sumber) + " --plexweb " + nama + " --ajukan`\n\nPemilik repo: tinjau isi `plexweb/" + nama + "/` sebelum menggabungkan.";
     let pr; try { pr = await gh("POST", "/repos/" + up + "/pulls", { title: judul, head: login + ":" + cabangPR, base: cab, body: badan, maintainer_can_modify: true }); }
     catch (e) { if (e.status === 422 && /already exists/i.test(e.message)) { const l = await gh("GET", "/repos/" + up + "/pulls?state=open&head=" + encodeURIComponent(login + ":" + cabangPR)); pr = l && l[0]; if (!pr) throw e; console.log("Pull request untuk nama ini sudah ada; isinya diperbarui dengan versi terbaru."); } else throw e; }
     console.log("\nPull request siap: " + pr.html_url + "\nSitusmu tayang di https://plexity.podu.dev/plexweb/" + nama + " setelah pemilik repo menggabungkannya dan GitHub Pages selesai membangun (sekitar 1-2 menit).");
@@ -390,3 +390,4 @@ module.exports = async function (args) {
   return true;
 };
 module.exports.rapikanTeks = rapikanTeks;
+module.exports.terbitkan = cmdTerbitkan;

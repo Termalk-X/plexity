@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dokumentasi PleXity 14.1 GE</title>
+<title>Dokumentasi PleXity 14.2 GE</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
-<meta name="description" content="Dokumentasi bahasa pemrograman PleXity 14.1 GE (.pxy): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
+<meta name="description" content="Dokumentasi bahasa pemrograman PleXity 14.2 GE (.pxy): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
 <style>
 :root {
   --bg: #f8fafc; --panel: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
@@ -191,7 +191,7 @@ html[data-theme="dark"] .sidebar a[style*="16a34a"]{color:#4ade80!important}
 <body>
 <header class="topbar">
   <button class="icon-btn" id="menu-btn" aria-label="Menu">&#9776;</button>
-  <a class="brand" href="#pengantar"><span class="logo"><img src="/logo-emblem.png" alt="" width="30" height="30" style="width:100%;height:100%;display:block"></span> Ple<i class="xx">X</i>ity <small>v14.1 GE</small></a>
+  <a class="brand" href="#pengantar"><span class="logo"><img src="/logo-emblem.png" alt="" width="30" height="30" style="width:100%;height:100%;display:block"></span> Ple<i class="xx">X</i>ity <small>v14.2 GE</small></a>
   <span class="spacer"></span>
   <input class="search" id="search" type="search" placeholder="Cari kata kunci atau metode ( / )" aria-label="Cari">
   <a class="icon-btn cmp-btn" aria-label="Compiler" id="cmp-top" href="/plexity-compiler/" target="_blank" rel="noopener">&#9654;<span class="lbl"> Compiler</span></a>
@@ -223,7 +223,7 @@ html[data-theme="dark"] .sidebar a[style*="16a34a"]{color:#4ade80!important}
 <a href="#python">Python ke PleXity</a>
 <a href="#lanjutan">Fungsi kecil dan comprehension</a>
 <a href="#kelas">Kelas</a>
-<details class="versi-grup" id="grupVersi"><summary>Catatan versi <small>(102)</small></summary><div class="versi-daftar">
+<details class="versi-grup" id="grupVersi"><summary>Catatan versi <small>(103)</small></summary><div class="versi-daftar">
 <a style="order:-1" href="#lanjutan2">Fitur lanjutan 4.1</a>
 <a style="order:-2" href="#fitur42">Fitur baru 4.2</a>
 <a style="order:-3" href="#fitur43">Fitur baru 4.3</a>
@@ -326,6 +326,7 @@ html[data-theme="dark"] .sidebar a[style*="16a34a"]{color:#4ade80!important}
 <a style="order:-100" href="#versi139">Baru di 13.9 zTz (tantangan)</a>
 <a style="order:-101" href="#versi140">Baru di 14 GE (situs di localhost)</a>
 <a style="order:-102" href="#versi141">Baru di 14.1 GE (terminal)</a>
+<a style="order:-103" href="#versi142">Baru di 14.2 GE (terbitkan)</a>
 </div></details>
 <a href="#tinyurzscript">TinyurzScript di web</a>
 <a href="#modul-bawaan">Modul bawaan</a>
@@ -4959,6 +4960,25 @@ Situs berjalan di https://plexity.podu.dev/lokal/7262/  (folder 'situs', dilayan
   <div class="note"><b>Pengujian:</b> alurnya diuji di Chromium dengan service worker sungguhan: perintah <code>runlocal</code> dan program yang memanggil <code>situs.runlocal</code>, halaman, CSS, folder, 404, dan berkas tersembunyi lewat alamat <code>/lokal/&lt;port&gt;/</code> di tab lain, pembaruan otomatis saat berkas berubah, <code>lokal</code>, <code>buka</code>, <code>hentikan</code>, bertahan setelah muat ulang, serta pesan galat untuk port dan folder yang salah. Belum diuji di HP-mu dan di server PleXity yang sebenarnya.</div>
 </section>
 
+<section id="versi142">
+  <h2>Baru di Ple<i class="xx">X</i>ity 14.2 GE: menerbitkan dari program</h2>
+  <p><code>situs.terbitkan(folder, nama, opsi)</code> menerbitkan situsmu ke PlexWeb langsung dari programmu, lewat alur yang sama dengan <code>plexity terbitkan</code>. Ia mengembalikan alamat situsnya, <code>https://plexity.podu.dev/plexweb/&lt;nama&gt;</code>. Dengan begitu satu program bisa membuat situs, mengujinya di <code>situs.runlocal</code>, lalu menerbitkannya.</p>
+<div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">tulis_file("situs/index.html", situs.halaman("Situsku", [situs.judul("Halo", 1)], "terang"))
+alamat = situs.terbitkan("situs", "plek")
+tulis alamat      # https://plexity.podu.dev/plexweb/plek
+
+# untuk repo orang lain: fork + pull request
+situs.terbitkan("situs", "plek", {ajukan: benar})</code></pre></div>
+  <ul>
+    <li><b>Tanpa opsi</b> berarti membangun ke <code>plexweb/&lt;nama&gt;</code>, lalu <code>git add</code>, <code>commit</code>, dan <code>push</code> di repo git tempat programmu berada. Kamu butuh akses tulis ke repo itu.</li>
+    <li><b>Opsi <code>ajukan: benar</code></b> membuat fork dan pull request ke <code>Termalk-X/plexity@main</code>. Di Termux, token ada di <code>GITHUB_TOKEN</code>; di terminal, ketik <code>git token &lt;token&gt;</code> lebih dulu. Pemilik repo menggabungkannya secara manual.</li>
+    <li><b>Opsi lain (hanya Termux atau komputer):</b> <code>pesan</code> (pesan commit), <code>tanpa_push</code> (commit saja, <code>benar</code> atau <code>salah</code>), <code>repo</code> (folder repo), dan <code>ke</code> (<code>pemilik/repo@cabang</code> untuk <code>ajukan</code>). Opsi yang tidak dikenal ditolak dengan pesan yang jelas.</li>
+    <li><b>Di Terminal PleXity</b> fungsi ini memakai commit dan push lewat token GitHub yang sudah ada (atau fork dan pull request bila <code>ajukan: benar</code>).</li>
+    <li><b>Galat</b> (token belum ada, push ditolak, nama dicadangkan, folder tidak ditemukan, atau kamu pemilik repo saat memakai <code>ajukan</code>) menghentikan programmu dengan pesan; alamat hanya dikembalikan bila penerbitan berhasil. GitHub Pages butuh sekitar 1-2 menit sebelum situsnya tayang. Compiler tidak bisa menjalankan fungsi ini.</li>
+  </ul>
+  <div class="note"><b>Pengujian:</b> di pelari Node dengan repo git dan remote lokal yang sungguhan: commit dan push ke remote, repo yang dideteksi dari folder program (bukan folder kerja), <code>tanpa_push</code>, <code>pesan</code>, nama dan opsi yang tidak valid, folder tidak ada, di luar repo, dan <code>ajukan</code> terhadap peladen GitHub tiruan (termasuk akun pemilik repo). Di Terminal PleXity diuji dengan GitHub tiruan: push berhasil, tanpa token, nama dicadangkan, dan pull request. Belum diuji ke GitHub sungguhan dan di HP-mu.</div>
+</section>
+
 <section id="tinyurzscript">
   <h2>Skrip halaman dengan TinyurzScript</h2>
   <p>PleXity web memakai skrip dari <b>Tinyurz</b> (TinyurzSc) untuk membuat halaman interaktif. Tinyurz adalah bahasa terpisah dengan dokumentasinya sendiri di situs Tinyurz; di sini hanya cara memasang skripnya di halaman PleXity.</p>
@@ -5963,13 +5983,13 @@ Halo Alkha!</pre>
 </section>
 </main>
 
-<footer>Dokumentasi PleXity 14.1 GE &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter PleXity.</footer>
+<footer>Dokumentasi PleXity 14.2 GE &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter PleXity.</footer>
 
 <script>
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "14.1 GE";
+const VERSION = "14.2 GE";
 const MAX_DEPTH = 5000;
 const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'", "tetap": "Konstanta yang tidak bisa diubah: tetap PI2 = 6.28", "uji": "Blok uji otomatis: uji \"nama\" { pastikan 1 + 1 adalah 2 }"};
 const SOFT_DOCS = {"akhir": "Penutup blok tanpa kurung kurawal: jika x > 5 ... akhir", "hapuskan": "Hapus (del): hapuskan x, hapuskan daftar[0], hapuskan kamus[\"a\"]", "umum": "Variabel global (global): umum total, di dalam fungsi", "luar": "Variabel fungsi pembungkus (nonlocal): luar hitung", "dari": "Ambil sebagian berkas (from): dari \"alat.pxy\" ambil sapa, pamit", "lambda": "Fungsi kecil gaya Python: lambda x, y => x + y", "ataujika": "Sama dengan 'lain jika' (elif): ataujika kondisi { }", "sukses": "Blok try-else: jalan jika 'coba' tidak error: sukses { }", "hasilkan_dari": "Hasilkan semua isi (yield from): hasilkan_dari daftar", "ketika": "Peristiwa di halaman web: ketika klik \"#tombol\" { ... }, juga ketika setiap 1000 { ... } dan ketika setelah 2000 { ... }", "cetak": "Fungsi cetak (print): cetak(\"halo\", 5)", "adalah bukan": "Bukan sama dengan (is not): x adalah bukan kosong"};
@@ -8154,6 +8174,23 @@ class Interpreter {
         const url = "http://localhost:" + port;
         catat("Situs berjalan di " + url + " (Ctrl+C untuk berhenti)");
         return url;
+      },
+      terbitkan: async (a) => {
+        needN("terbitkan", a, 2, 3);
+        const folder = S2("terbitkan", a[0]).trim(), nama = S2("terbitkan", a[1]).trim().toLowerCase();
+        if (!folder) throw new PlexityError("folder situs 'terbitkan' tidak boleh kosong.");
+        if (!/^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/.test(nama)) throw new PlexityError("nama situs 'terbitkan' berisi 1-40 huruf, angka, atau tanda hubung, tidak diawali atau diakhiri tanda hubung, misalnya \"plek\".");
+        const op = a.length > 2 && a[2] !== null ? a[2] : new Map();
+        if (!(op instanceof Map)) throw new PlexityError("opsi 'terbitkan' berupa kamus, misalnya {ajukan: benar, pesan: \"situs baru\"}.");
+        const OK = ["ajukan", "pesan", "tanpa_push", "repo", "ke"];
+        for (const k of op.keys()) if (!OK.includes(k)) throw bad91("Opsi", k, OK, "terbitkan");
+        const flag = (k) => { if (!op.has(k)) return false; if (op.get(k) !== true && op.get(k) !== false) throw new PlexityError("opsi '" + k + "' pada 'terbitkan' harus benar atau salah."); return op.get(k); };
+        const o = { folder, nama, ajukan: flag("ajukan"), tanpa_push: flag("tanpa_push") };
+        for (const k of ["pesan", "repo", "ke"]) if (op.has(k)) o[k] = S2("terbitkan", op.get(k));
+        const H = I.host && I.host.terbitkan;
+        if (typeof H !== "function") throw new PlexityError("'situs.terbitkan' hanya bisa lewat pelari Node (Termux atau komputer): node plexity-node/plexity.js berkas.pxy, atau lewat Terminal PleXity di peramban (/plexity-terminal/). Compiler tidak bisa mengirim ke GitHub.");
+        try { await H(o, I.baseDir || ""); } catch (e) { throw new PlexityError(e && e.message ? e.message : String(e)); }
+        return "https://plexity.podu.dev/plexweb/" + nama;
       },
       spanduk: (a) => { needN("spanduk", a, 1, 3); const ln = a.length > 1 && toText(a[1]) !== "" ? ' <a href="' + esc88(url88("spanduk", a[1])) + '">' + piece88(a.length > 2 ? a[2] : "Selengkapnya") + "</a>" : ""; return '<div class="spanduk" role="region" aria-label="Pengumuman"><span>' + piece88(a[0]) + "</span>" + ln + "</div>"; },
       langkah_proses: (a) => { needN("langkah_proses", a, 1, 2); const it = L2("langkah_proses", a[0]); if (it.length < 2) throw new PlexityError("'langkah_proses' membutuhkan minimal dua langkah."); const ak = a.length > 1 ? a[1] : 1; if (typeof ak !== "number" || !Number.isInteger(ak) || ak < 1 || ak > it.length) throw new PlexityError("langkah aktif 'langkah_proses' harus bilangan bulat 1 sampai " + it.length + "."); return '<ol class="langkah-proses">\n' + it.map((x, i) => '<li class="' + (i + 1 < ak ? "selesai" : i + 1 === ak ? "aktif" : "menunggu") + '"' + (i + 1 === ak ? ' aria-current="step"' : "") + "><span>" + (i + 1) + "</span> " + piece88(x) + "</li>").join("\n") + "\n</ol>"; },
