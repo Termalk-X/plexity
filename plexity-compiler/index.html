@@ -283,7 +283,7 @@ html[data-theme=light] .qt button{background:#0f172a0d}
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "13.9 zTz";
+const VERSION = "14 GE";
 const MAX_DEPTH = 5000;
 const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'", "tetap": "Konstanta yang tidak bisa diubah: tetap PI2 = 6.28", "uji": "Blok uji otomatis: uji \"nama\" { pastikan 1 + 1 adalah 2 }"};
 const SOFT_DOCS = {"akhir": "Penutup blok tanpa kurung kurawal: jika x > 5 ... akhir", "hapuskan": "Hapus (del): hapuskan x, hapuskan daftar[0], hapuskan kamus[\"a\"]", "umum": "Variabel global (global): umum total, di dalam fungsi", "luar": "Variabel fungsi pembungkus (nonlocal): luar hitung", "dari": "Ambil sebagian berkas (from): dari \"alat.pxy\" ambil sapa, pamit", "lambda": "Fungsi kecil gaya Python: lambda x, y => x + y", "ataujika": "Sama dengan 'lain jika' (elif): ataujika kondisi { }", "sukses": "Blok try-else: jalan jika 'coba' tidak error: sukses { }", "hasilkan_dari": "Hasilkan semua isi (yield from): hasilkan_dari daftar", "ketika": "Peristiwa di halaman web: ketika klik \"#tombol\" { ... }, juga ketika setiap 1000 { ... } dan ketika setelah 2000 { ... }", "cetak": "Fungsi cetak (print): cetak(\"halo\", 5)", "adalah bukan": "Bukan sama dengan (is not): x adalah bukan kosong"};
@@ -2418,6 +2418,53 @@ class Interpreter {
       tampilan: (a) => { needN("tampilan", a, 1); return css91(a[0]); },
       gaya: (a) => { needN("gaya", a, 1); const m = a[0]; if (!(m instanceof Map)) throw new PlexityError("'gaya' membutuhkan kamus {pemilih: {properti: nilai}}."); return Array.from(m.entries()).map(([sel, props]) => { if (!(props instanceof Map)) throw new PlexityError("'gaya' membutuhkan nilai berupa kamus {properti: nilai} untuk pemilih '" + sel + "'."); return sel + "{" + Array.from(props.entries()).map(([k, v]) => String(k).replace(/_/g, "-") + ":" + toText(v)).join(";") + "}"; }).join("\n"); },
       opensc: (a) => { needN("opensc", a, 1); const n = S2("opensc", a[0]).trim().toLowerCase(); if (!/^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/.test(n)) throw new PlexityError("nama situs 'opensc' berisi 1-40 huruf, angka, atau tanda hubung, tidak diawali atau diakhiri tanda hubung, misalnya \"plek\"."); return "https://plexity.podu.dev/plexweb/" + n; },
+      runlocal: async (a) => {
+        needN("runlocal", a, 1, 2);
+        const nd = I.host && I.host.node;
+        if (!nd || !nd.http || !nd.fs) throw new PlexityError("'situs.runlocal' hanya bisa lewat pelari Node (Termux atau komputer): node plexity-node/plexity.js berkas.pxy. Compiler di peramban tidak bisa membuka port lokal.");
+        const p0 = a[0], ps = typeof p0 === "number" ? String(p0) : S2("runlocal", p0).trim();
+        if (!/^\d{1,5}$/.test(ps) || Number(ps) < 1 || Number(ps) > 65535) throw new PlexityError("port 'runlocal' harus bilangan bulat 1 sampai 65535, misalnya \"7262\".");
+        const port = Number(ps);
+        const akar = nd.path.resolve(I.baseDir || process.cwd(), a.length > 1 ? S2("runlocal", a[1]) : ".");
+        let akarNyata; try { akarNyata = nd.fs.realpathSync(akar); if (!nd.fs.statSync(akarNyata).isDirectory()) throw new Error("bukan folder"); } catch (_) { throw new PlexityError("folder situs tidak ditemukan: " + akar); }
+        const reg = I.situsLokal || (I.situsLokal = new Map());
+        if (reg.has(port)) throw new PlexityError("situs sudah berjalan di port " + port + " pada program ini.");
+        const MIME = { ".html": "text/html; charset=utf-8", ".htm": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".webmanifest": "application/manifest+json; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".md": "text/plain; charset=utf-8", ".xml": "application/xml; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".avif": "image/avif", ".ico": "image/x-icon", ".woff": "font/woff", ".woff2": "font/woff2", ".ttf": "font/ttf", ".mp3": "audio/mpeg", ".mp4": "video/mp4", ".webm": "video/webm", ".pdf": "application/pdf", ".wasm": "application/wasm" };
+        const catat = (m) => { if (I.io && I.io.print) I.io.print(m); };
+        const srv = nd.http.createServer((rq, rs) => {
+          try {
+            const head = rq.method === "HEAD";
+            const balas = (kode, jenis, isi) => { rs.writeHead(kode, { "Content-Type": jenis, "Content-Length": Buffer.byteLength(isi), "Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff" }); rs.end(head ? undefined : isi); };
+            if (rq.method !== "GET" && !head) { rs.writeHead(405, { Allow: "GET, HEAD" }); rs.end(); return; }
+            let rel; try { rel = decodeURIComponent(String(rq.url).split("?")[0].split("#")[0]); } catch (_) { balas(400, "text/plain; charset=utf-8", "Alamat tidak valid."); return; }
+            const bagian = rel.split("/").filter(Boolean);
+            let fp = null, alih = null;
+            if (rel.indexOf("\0") < 0 && !bagian.some((s) => s.charAt(0) === ".")) {
+              try {
+                let p = nd.path.join(akarNyata, ...bagian), st = nd.fs.statSync(p);
+                if (st.isDirectory()) { if (rel.slice(-1) !== "/" && bagian.length) { alih = "/" + bagian.map(encodeURIComponent).join("/") + "/"; throw new Error("alih"); } p = nd.path.join(p, "index.html"); st = nd.fs.statSync(p); }
+                if (st.isFile()) { const nyata = nd.fs.realpathSync(p); if ((nyata === akarNyata || nyata.startsWith(akarNyata + nd.path.sep)) && !/\.(pxy|tyz)$/i.test(nyata)) fp = nyata; }
+              } catch (_) { fp = null; }
+            }
+            if (alih) { const q = String(rq.url).indexOf("?"); rs.writeHead(301, { Location: alih + (q >= 0 ? String(rq.url).slice(q).split("#")[0] : ""), "Content-Length": 0 }); rs.end(); catat(rq.method + " " + rel.replace(/[^\x20-\x7e]/g, "?") + " 301"); return; }
+            let kode = 200;
+            if (!fp) { kode = 404; const f404 = nd.path.join(akarNyata, "404.html"); if (nd.fs.existsSync(f404)) fp = f404; }
+            catat(rq.method + " " + rel.replace(/[^\x20-\x7e]/g, "?") + " " + kode);
+            if (!fp) { balas(404, "text/plain; charset=utf-8", "404: halaman tidak ditemukan."); return; }
+            const isi = nd.fs.readFileSync(fp);
+            rs.writeHead(kode, { "Content-Type": MIME[nd.path.extname(fp).toLowerCase()] || "application/octet-stream", "Content-Length": isi.length, "Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff" });
+            rs.end(head ? undefined : isi);
+          } catch (e) { try { rs.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" }); rs.end("Galat peladen."); } catch (_) {} }
+        });
+        await new Promise((res, rej) => {
+          srv.once("error", (e) => rej(new PlexityError(e && e.code === "EADDRINUSE" ? "port " + port + " sudah dipakai program lain." : e && e.code === "EACCES" ? "tidak diizinkan memakai port " + port + " (port di bawah 1024 butuh izin khusus)." : "situs lokal gagal berjalan: " + (e && e.message))));
+          srv.listen(port, "127.0.0.1", res);
+        });
+        reg.set(port, srv);
+        const url = "http://localhost:" + port;
+        catat("Situs berjalan di " + url + " (Ctrl+C untuk berhenti)");
+        return url;
+      },
       spanduk: (a) => { needN("spanduk", a, 1, 3); const ln = a.length > 1 && toText(a[1]) !== "" ? ' <a href="' + esc88(url88("spanduk", a[1])) + '">' + piece88(a.length > 2 ? a[2] : "Selengkapnya") + "</a>" : ""; return '<div class="spanduk" role="region" aria-label="Pengumuman"><span>' + piece88(a[0]) + "</span>" + ln + "</div>"; },
       langkah_proses: (a) => { needN("langkah_proses", a, 1, 2); const it = L2("langkah_proses", a[0]); if (it.length < 2) throw new PlexityError("'langkah_proses' membutuhkan minimal dua langkah."); const ak = a.length > 1 ? a[1] : 1; if (typeof ak !== "number" || !Number.isInteger(ak) || ak < 1 || ak > it.length) throw new PlexityError("langkah aktif 'langkah_proses' harus bilangan bulat 1 sampai " + it.length + "."); return '<ol class="langkah-proses">\n' + it.map((x, i) => '<li class="' + (i + 1 < ak ? "selesai" : i + 1 === ak ? "aktif" : "menunggu") + '"' + (i + 1 === ak ? ' aria-current="step"' : "") + "><span>" + (i + 1) + "</span> " + piece88(x) + "</li>").join("\n") + "\n</ol>"; },
       peta: (a) => { needN("peta", a, 3, 4); const la = a[0], lo = a[1]; if (typeof la !== "number" || typeof lo !== "number" || la < -90 || la > 90 || lo < -180 || lo > 180) throw new PlexityError("'peta' membutuhkan lintang -90 sampai 90 dan bujur -180 sampai 180."); const zm = a.length > 3 ? a[3] : 16; if (typeof zm !== "number" || !Number.isInteger(zm) || zm < 3 || zm > 19) throw new PlexityError("zoom 'peta' berupa bilangan bulat 3 sampai 19."); const d = 360 / Math.pow(2, zm), f = (n) => n.toFixed(6), bb = [lo - d, la - d, lo + d, la + d].map(f).join("%2C"); return '<!--mentah-->\n<div class="peta"><iframe title="' + esc88(toText(a[2])) + '" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=' + bb + "&amp;layer=mapnik&amp;marker=" + f(la) + "%2C" + f(lo) + '"></iframe><p><a href="https://www.openstreetmap.org/?mlat=' + f(la) + "&amp;mlon=" + f(lo) + "#map=" + zm + "/" + f(la) + "/" + f(lo) + '" target="_blank" rel="noopener noreferrer">Lihat peta lebih besar</a></p></div>'; },

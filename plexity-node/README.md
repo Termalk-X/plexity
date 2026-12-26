@@ -1,4 +1,4 @@
-# Alat baris perintah PleXity 13.9 zTz
+# Alat baris perintah PleXity 14 GE
 
 Tanpa dependensi, butuh Node.js 18 atau lebih baru.
 
@@ -26,3 +26,5 @@ Tanpa pemasangan, jalankan langsung dengan `node plexity-node/plexity.js ...`.
 | `plexity baru <jenis> <nama>` | membuat proyek: konsol, web, peladen |
 | `plexity layani [folder] [--port 8080] [--host 127.0.0.1]` | peladen pratinjau dengan muat ulang otomatis |
 | `plexity info` | versi dan ringkasan |
+
+Di dalam program, `situs.runlocal("7262")` menjalankan situs di `http://localhost:7262` (argumen kedua: folder situs, bawaan folder program) dan terus berjalan sampai Ctrl+C.
