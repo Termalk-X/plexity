@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dokumentasi PleXity 13.3 zTz</title>
+<title>Dokumentasi PleXity 13.9 zTz</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
-<meta name="description" content="Dokumentasi bahasa pemrograman PleXity 13.3 zTz (.pxy): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
+<meta name="description" content="Dokumentasi bahasa pemrograman PleXity 13.9 zTz (.pxy): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
 <style>
 :root {
   --bg: #f8fafc; --panel: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
@@ -125,11 +125,73 @@ table { display: block; max-width: 100%; overflow-x: auto; }
 <style>.xx{font-style:normal;font-weight:800;background:linear-gradient(135deg,#60a5fa,#c084fc);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#a78bfa}</style>
 <link rel="stylesheet" href="/plexity-ui.css">
 <script src="/plexity-ui.js" defer></script>
+<style id="tampilan135">
+/* ===== Tampilan 13.5 zTz ===== */
+:root{--on-accent:#ffffff;--ring:rgba(109,40,217,.35);--shadow:0 1px 2px rgba(22,26,51,.06),0 8px 24px rgba(22,26,51,.06);--radius:16px;--side:292px}
+html[data-theme="dark"]{--on-accent:#0a0c1a;--ring:rgba(167,139,250,.45);--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35)}
+body{letter-spacing:.005em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+::selection{background:var(--accent);color:var(--on-accent)}
+#progres135{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#6d5efc,#c084fc);z-index:80;pointer-events:none}
+.topbar{background:var(--panel);background:color-mix(in srgb,var(--panel) 86%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border);box-shadow:0 1px 0 var(--border),0 6px 20px rgba(22,26,51,.04)}
+.brand small{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 9px;font-weight:600}
+.search{border-radius:12px;background:var(--bg);transition:border-color .15s,box-shadow .15s}
+.search:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--ring)}
+.icon-btn{border-radius:12px;background:var(--panel);transition:border-color .15s,background .15s}
+.icon-btn:hover{background:var(--accent-soft)}
+.sidebar{background:var(--panel);padding:14px 12px 56px;scrollbar-width:thin}
+.sidebar h4{margin:22px 10px 6px;font-size:11px;letter-spacing:.09em;color:var(--muted)}
+.sidebar a{padding:7px 12px;border-radius:10px;color:var(--text);transition:background .15s,color .15s}
+.sidebar a:hover{background:var(--accent-soft);text-decoration:none}
+.sidebar a.active{background:var(--accent-soft);color:var(--accent);font-weight:600;box-shadow:inset 3px 0 0 var(--accent)}
+.versi-grup{margin:6px 0 8px;border:1px solid var(--border);border-radius:14px;background:var(--bg)}
+.versi-grup>summary{cursor:pointer;list-style:none;padding:10px 14px;font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px;border-radius:14px;color:var(--text)}
+.versi-grup>summary::-webkit-details-marker{display:none}
+.versi-grup>summary small{color:var(--muted);font-weight:500}
+.versi-grup>summary::after{content:"\25BE";color:var(--muted);transition:transform .2s;margin-left:auto}
+.versi-grup[open]>summary::after{transform:rotate(180deg)}
+.versi-daftar{display:flex;flex-direction:column;max-height:340px;overflow:auto;padding:4px 6px 8px;scrollbar-width:thin}
+main{max-width:calc(var(--side) + 960px)}
+h1{font-size:clamp(30px,5vw,44px);letter-spacing:-.02em;font-weight:800}
+h2{font-size:26px;letter-spacing:-.01em;border-bottom:0;padding:0 0 0 14px;position:relative;margin-bottom:14px}
+h2::before{content:"";position:absolute;left:0;top:.18em;bottom:.18em;width:4px;border-radius:4px;background:linear-gradient(var(--accent),#c084fc)}
+h3{letter-spacing:-.005em}
+.lead{color:var(--muted)}
+.hero{background:radial-gradient(900px 320px at 100% -30%,color-mix(in srgb,var(--accent) 24%,transparent),transparent),linear-gradient(135deg,var(--accent-soft),var(--panel));border:1px solid var(--border);border-radius:24px;padding:34px;box-shadow:var(--shadow)}
+.badge{background:var(--panel);color:var(--muted);border-color:var(--border);font-weight:500}
+.cards{gap:16px}
+.card{border-radius:var(--radius);box-shadow:var(--shadow);transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:var(--accent)}
+section[id^="versi"],section[id^="fitur"]{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:22px 26px;margin-bottom:20px;box-shadow:var(--shadow)}
+section[id^="versi"] h2,section[id^="fitur"] h2{font-size:21px}
+section[id^="versi"]>:last-child,section[id^="fitur"]>:last-child{margin-bottom:0}
+code{background:var(--accent-soft);color:var(--text)}
+.example{border-radius:14px;box-shadow:var(--shadow);border-color:var(--border);background:var(--code-bg)}
+.example .bar::before{content:"";width:10px;height:10px;border-radius:50%;background:#ff5f57;box-shadow:16px 0 0 #febc2e,32px 0 0 #28c840;margin-right:40px;flex:none}
+.example button{transition:background .15s}
+.example button:hover{background:var(--accent);color:var(--on-accent)}
+.note{border-radius:0 12px 12px 0;color:var(--text)}
+table{border-radius:14px;box-shadow:none;border-color:var(--border)}
+th{background:var(--accent-soft);color:var(--text)}
+tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--accent-soft) 32%,transparent)}
+tbody tr:hover td{background:var(--accent-soft)}
+footer{background:transparent}
+#atas135{position:fixed;left:calc(var(--side) + 18px);bottom:18px;width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--panel);color:var(--accent);box-shadow:var(--shadow);cursor:pointer;font-size:20px;line-height:1;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:55}
+#atas135.tampil{opacity:1;pointer-events:auto}
+#atas135:hover{transform:translateY(-2px)}
+@media (max-width:900px){.sidebar{width:min(86vw,340px)}#atas135{left:16px}.hero{padding:22px}section[id^="versi"],section[id^="fitur"]{padding:18px 16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media print{.topbar,.sidebar,#progres135,#atas135{display:none!important}main,footer{margin:0!important;max-width:none}section[id^="versi"],section[id^="fitur"],.card,.example{box-shadow:none}}
+.hero-cta{background:#15803d}
+.sidebar a[style*="16a34a"]{color:#15803d!important}
+html[data-theme="dark"] .sidebar a[style*="16a34a"]{color:#4ade80!important}
+.sidebar a[style*="16a34a"]:hover{color:var(--accent)!important}
+</style>
 </head>
 <body>
 <header class="topbar">
   <button class="icon-btn" id="menu-btn" aria-label="Menu">&#9776;</button>
-  <a class="brand" href="#pengantar"><span class="logo"><img src="/logo-emblem.png" alt="" width="30" height="30" style="width:100%;height:100%;display:block"></span> Ple<i class="xx">X</i>ity <small>v13.3 zTz</small></a>
+  <a class="brand" href="#pengantar"><span class="logo"><img src="/logo-emblem.png" alt="" width="30" height="30" style="width:100%;height:100%;display:block"></span> Ple<i class="xx">X</i>ity <small>v13.9 zTz</small></a>
   <span class="spacer"></span>
   <input class="search" id="search" type="search" placeholder="Cari kata kunci atau metode ( / )" aria-label="Cari">
   <a class="icon-btn cmp-btn" aria-label="Compiler" id="cmp-top" href="/plexity-compiler/" target="_blank" rel="noopener">&#9654;<span class="lbl"> Compiler</span></a>
@@ -161,100 +223,108 @@ table { display: block; max-width: 100%; overflow-x: auto; }
 <a href="#python">Python ke PleXity</a>
 <a href="#lanjutan">Fungsi kecil dan comprehension</a>
 <a href="#kelas">Kelas</a>
-<a href="#lanjutan2">Fitur lanjutan 4.1</a>
-<a href="#fitur42">Fitur baru 4.2</a>
-<a href="#fitur43">Fitur baru 4.3</a>
-<a href="#fitur44">Fitur baru 4.4</a>
-<a href="#fitur45">Fitur baru 4.5</a>
-<a href="#fitur46">Fitur baru 4.6</a>
-<a href="#fitur47">Fitur baru 4.7</a>
-<a href="#fitur48">Fitur baru 4.8</a>
-<a href="#fitur49">Fitur baru 4.9</a>
-<a href="#fitur5">Baru di 5 Rz</a>
-<a href="#fitur51">Baru di 5.1 Rz</a>
-<a href="#fitur52">Baru di 5.2 Rz</a>
-<a href="#fitur53">Baru di 5.3 Rz</a>
-<a href="#fitur54">Baru di 5.4 Rz</a>
-<a href="#fitur55">Baru di 5.5 Rz</a>
-<a href="#fitur56">Baru di 5.6 Rz</a>
-<a href="#fitur57">Baru di 5.7 Rz</a>
-<a href="#fitur58">Baru di 5.8 Rz</a>
-<a href="#fitur59">Baru di 5.9 Rz</a>
-<a href="#fitur6">Baru di 6 Ty</a>
-<a href="#fitur61">Baru di 6.1 Ty</a>
-<a href="#fitur62">Baru di 6.2 Ty</a>
-<a href="#fitur63">Baru di 6.3 Ty</a>
-<a href="#fitur64">Baru di 6.4 Ty</a>
-<a href="#fitur65">Baru di 6.5 Ty</a>
-<a href="#fitur66">Baru di 6.6 Ty</a>
-<a href="#fitur67">Baru di 6.7 Ty</a>
-<a href="#fitur68">Baru di 6.8 Ty</a>
-<a href="#fitur69">Baru di 6.9 Ty</a>
-<a href="#fitur7">Baru di 7 VR4C4</a>
-<a href="#fitur71">Baru di 7.1 VR4C4</a>
-<a href="#fitur72">Baru di 7.2 VR4C4</a>
-<a href="#fitur73">Baru di 7.3 VR4C4</a>
-<a href="#fitur74">Baru di 7.4 VR4C4</a>
-<a href="#fitur75">Baru di 7.5 VR4C4</a>
-<a href="#fitur76">Baru di 7.6 VR4C4</a>
-<a href="#fitur77">Baru di 7.7 VR4C4</a>
-<a href="#fitur78">Baru di 7.8 VR4C4</a>
-<a href="#fitur79">Baru di 7.9 VR4C4</a>
-<a href="#fitur8">Baru di 8 FG5</a>
-<a href="#fitur81">Baru di 8.1 FG5</a>
-<a href="#fitur82">Baru di 8.2 FG5</a>
-<a href="#fitur83">Baru di 8.3 FG5</a>
-<a href="#fitur84">Baru di 8.4 FG5</a>
-<a href="#fitur85">Baru di 8.5 FG5</a>
-<a href="#fitur86">Baru di 8.6 FG5</a>
-<a href="#fitur87">Baru di 8.7 FG5</a>
-<a href="#fitur88">Baru di 8.8 FG5</a>
-<a href="#fitur89">Baru di 8.9 FG5</a>
-<a href="#versi9">Baru di 9 TYU</a>
-<a href="#versi91">Baru di 9.1 TYU</a>
-<a href="#versi92">Baru di 9.2 TYU</a>
-<a href="#versi93">Baru di 9.3 TYU</a>
-<a href="#versi94">Baru di 9.4 TYU</a>
-<a href="#versi95">Baru di 9.5 TYU</a>
-<a href="#versi96">Baru di 9.6 TYU</a>
-<a href="#versi97">Baru di 9.7 TYU</a>
-<a href="#versi98">Baru di 9.8 TYU</a>
-<a href="#versi99">Baru di 9.9 TYU</a>
-<a href="#versi10">Baru di 10 RUNZ</a>
-<a href="#versi101">Baru di 10.1 RUNZ</a>
-<a href="#versi102">Baru di 10.2 RUNZ</a>
-<a href="#versi103">Baru di 10.3 RUNZ</a>
-<a href="#versi104">Baru di 10.4 RUNZ</a>
-<a href="#versi105">Baru di 10.5 RUNZ</a>
-<a href="#versi106">Baru di 10.6 RUNZ</a>
-<a href="#versi107">Baru di 10.7 RUNZ</a>
-<a href="#versi108">Baru di 10.8 RUNZ</a>
-<a href="#versi109">Baru di 10.9 RUNZ</a>
-<a href="#versi1091">Baru di 10.9.1 RUNZ</a>
-<a href="#versi11">Baru di 11 DF5</a>
-<a href="#versi111">Baru di 11.1 DF5</a>
-<a href="#versi112">Baru di 11.2 DF5</a>
-<a href="#versi113">Baru di 11.3 DF5</a>
-<a href="#versi114">Baru di 11.4 DF5</a>
-<a href="#versi115">Baru di 11.5 DF5</a>
-<a href="#versi116">Baru di 11.6 DF5</a>
-<a href="#versi117">Baru di 11.7 DF5</a>
-<a href="#versi118">Baru di 11.8 DF5</a>
-<a href="#versi119">Baru di 11.9 DF5</a>
-<a href="#versi12">Baru di 12 ZX</a>
-<a href="#versi121">Baru di 12.1 ZX</a>
-<a href="#versi122">Baru di 12.2 ZX</a>
-<a href="#versi123">Baru di 12.3 ZX</a>
-<a href="#versi124">Baru di 12.4 ZX</a>
-<a href="#versi125">Baru di 12.5 ZX</a>
-<a href="#versi126">Baru di 12.6 ZX</a>
-<a href="#versi127">Baru di 12.7 ZX</a>
-<a href="#versi128">Baru di 12.8 ZX</a>
-<a href="#versi129">Baru di 12.9 ZX</a>
-<a href="#versi13">Baru di 13 zTz</a>
-<a href="#versi131">Baru di 13.1 zTz</a>
-<a href="#versi132">Baru di 13.2 zTz</a>
-<a href="#versi133">Baru di 13.3 zTz</a>
+<details class="versi-grup" id="grupVersi"><summary>Catatan versi <small>(100)</small></summary><div class="versi-daftar">
+<a style="order:-1" href="#lanjutan2">Fitur lanjutan 4.1</a>
+<a style="order:-2" href="#fitur42">Fitur baru 4.2</a>
+<a style="order:-3" href="#fitur43">Fitur baru 4.3</a>
+<a style="order:-4" href="#fitur44">Fitur baru 4.4</a>
+<a style="order:-5" href="#fitur45">Fitur baru 4.5</a>
+<a style="order:-6" href="#fitur46">Fitur baru 4.6</a>
+<a style="order:-7" href="#fitur47">Fitur baru 4.7</a>
+<a style="order:-8" href="#fitur48">Fitur baru 4.8</a>
+<a style="order:-9" href="#fitur49">Fitur baru 4.9</a>
+<a style="order:-10" href="#fitur5">Baru di 5 Rz</a>
+<a style="order:-11" href="#fitur51">Baru di 5.1 Rz</a>
+<a style="order:-12" href="#fitur52">Baru di 5.2 Rz</a>
+<a style="order:-13" href="#fitur53">Baru di 5.3 Rz</a>
+<a style="order:-14" href="#fitur54">Baru di 5.4 Rz</a>
+<a style="order:-15" href="#fitur55">Baru di 5.5 Rz</a>
+<a style="order:-16" href="#fitur56">Baru di 5.6 Rz</a>
+<a style="order:-17" href="#fitur57">Baru di 5.7 Rz</a>
+<a style="order:-18" href="#fitur58">Baru di 5.8 Rz</a>
+<a style="order:-19" href="#fitur59">Baru di 5.9 Rz</a>
+<a style="order:-20" href="#fitur6">Baru di 6 Ty</a>
+<a style="order:-21" href="#fitur61">Baru di 6.1 Ty</a>
+<a style="order:-22" href="#fitur62">Baru di 6.2 Ty</a>
+<a style="order:-23" href="#fitur63">Baru di 6.3 Ty</a>
+<a style="order:-24" href="#fitur64">Baru di 6.4 Ty</a>
+<a style="order:-25" href="#fitur65">Baru di 6.5 Ty</a>
+<a style="order:-26" href="#fitur66">Baru di 6.6 Ty</a>
+<a style="order:-27" href="#fitur67">Baru di 6.7 Ty</a>
+<a style="order:-28" href="#fitur68">Baru di 6.8 Ty</a>
+<a style="order:-29" href="#fitur69">Baru di 6.9 Ty</a>
+<a style="order:-30" href="#fitur7">Baru di 7 VR4C4</a>
+<a style="order:-31" href="#fitur71">Baru di 7.1 VR4C4</a>
+<a style="order:-32" href="#fitur72">Baru di 7.2 VR4C4</a>
+<a style="order:-33" href="#fitur73">Baru di 7.3 VR4C4</a>
+<a style="order:-34" href="#fitur74">Baru di 7.4 VR4C4</a>
+<a style="order:-35" href="#fitur75">Baru di 7.5 VR4C4</a>
+<a style="order:-36" href="#fitur76">Baru di 7.6 VR4C4</a>
+<a style="order:-37" href="#fitur77">Baru di 7.7 VR4C4</a>
+<a style="order:-38" href="#fitur78">Baru di 7.8 VR4C4</a>
+<a style="order:-39" href="#fitur79">Baru di 7.9 VR4C4</a>
+<a style="order:-40" href="#fitur8">Baru di 8 FG5</a>
+<a style="order:-41" href="#fitur81">Baru di 8.1 FG5</a>
+<a style="order:-42" href="#fitur82">Baru di 8.2 FG5</a>
+<a style="order:-43" href="#fitur83">Baru di 8.3 FG5</a>
+<a style="order:-44" href="#fitur84">Baru di 8.4 FG5</a>
+<a style="order:-45" href="#fitur85">Baru di 8.5 FG5</a>
+<a style="order:-46" href="#fitur86">Baru di 8.6 FG5</a>
+<a style="order:-47" href="#fitur87">Baru di 8.7 FG5</a>
+<a style="order:-48" href="#fitur88">Baru di 8.8 FG5</a>
+<a style="order:-49" href="#fitur89">Baru di 8.9 FG5</a>
+<a style="order:-50" href="#versi9">Baru di 9 TYU</a>
+<a style="order:-51" href="#versi91">Baru di 9.1 TYU</a>
+<a style="order:-52" href="#versi92">Baru di 9.2 TYU</a>
+<a style="order:-53" href="#versi93">Baru di 9.3 TYU</a>
+<a style="order:-54" href="#versi94">Baru di 9.4 TYU</a>
+<a style="order:-55" href="#versi95">Baru di 9.5 TYU</a>
+<a style="order:-56" href="#versi96">Baru di 9.6 TYU</a>
+<a style="order:-57" href="#versi97">Baru di 9.7 TYU</a>
+<a style="order:-58" href="#versi98">Baru di 9.8 TYU</a>
+<a style="order:-59" href="#versi99">Baru di 9.9 TYU</a>
+<a style="order:-60" href="#versi10">Baru di 10 RUNZ</a>
+<a style="order:-61" href="#versi101">Baru di 10.1 RUNZ</a>
+<a style="order:-62" href="#versi102">Baru di 10.2 RUNZ</a>
+<a style="order:-63" href="#versi103">Baru di 10.3 RUNZ</a>
+<a style="order:-64" href="#versi104">Baru di 10.4 RUNZ</a>
+<a style="order:-65" href="#versi105">Baru di 10.5 RUNZ</a>
+<a style="order:-66" href="#versi106">Baru di 10.6 RUNZ</a>
+<a style="order:-67" href="#versi107">Baru di 10.7 RUNZ</a>
+<a style="order:-68" href="#versi108">Baru di 10.8 RUNZ</a>
+<a style="order:-69" href="#versi109">Baru di 10.9 RUNZ</a>
+<a style="order:-70" href="#versi1091">Baru di 10.9.1 RUNZ</a>
+<a style="order:-71" href="#versi11">Baru di 11 DF5</a>
+<a style="order:-72" href="#versi111">Baru di 11.1 DF5</a>
+<a style="order:-73" href="#versi112">Baru di 11.2 DF5</a>
+<a style="order:-74" href="#versi113">Baru di 11.3 DF5</a>
+<a style="order:-75" href="#versi114">Baru di 11.4 DF5</a>
+<a style="order:-76" href="#versi115">Baru di 11.5 DF5</a>
+<a style="order:-77" href="#versi116">Baru di 11.6 DF5</a>
+<a style="order:-78" href="#versi117">Baru di 11.7 DF5</a>
+<a style="order:-79" href="#versi118">Baru di 11.8 DF5</a>
+<a style="order:-80" href="#versi119">Baru di 11.9 DF5</a>
+<a style="order:-81" href="#versi12">Baru di 12 ZX</a>
+<a style="order:-82" href="#versi121">Baru di 12.1 ZX</a>
+<a style="order:-83" href="#versi122">Baru di 12.2 ZX</a>
+<a style="order:-84" href="#versi123">Baru di 12.3 ZX</a>
+<a style="order:-85" href="#versi124">Baru di 12.4 ZX</a>
+<a style="order:-86" href="#versi125">Baru di 12.5 ZX</a>
+<a style="order:-87" href="#versi126">Baru di 12.6 ZX</a>
+<a style="order:-88" href="#versi127">Baru di 12.7 ZX</a>
+<a style="order:-89" href="#versi128">Baru di 12.8 ZX</a>
+<a style="order:-90" href="#versi129">Baru di 12.9 ZX</a>
+<a style="order:-91" href="#versi13">Baru di 13 zTz</a>
+<a style="order:-92" href="#versi131">Baru di 13.1 zTz</a>
+<a style="order:-93" href="#versi132">Baru di 13.2 zTz</a>
+<a style="order:-94" href="#versi133">Baru di 13.3 zTz</a>
+<a style="order:-95" href="#versi134">Baru di 13.4 zTz (perbaikan bug)</a>
+<a style="order:-96" href="#versi135">Baru di 13.5 zTz (tampilan)</a>
+<a style="order:-97" href="#versi136">Baru di 13.6 zTz (compiler)</a>
+<a style="order:-98" href="#versi137">Baru di 13.7 zTz (galeri)</a>
+<a style="order:-99" href="#versi138">Baru di 13.8 zTz (belajar)</a>
+<a style="order:-100" href="#versi139">Baru di 13.9 zTz (tantangan)</a>
+</div></details>
 <a href="#tinyurzscript">TinyurzScript di web</a>
 <a href="#modul-bawaan">Modul bawaan</a>
 <h4>Referensi</h4>
@@ -4731,6 +4801,7 @@ pratinjau situs/index.html</code></pre></div>
   <tr><td><code>git add -A</code>, <code>git commit -m</code>, <code>git push</code>, <code>git status</code>, <code>git log</code>, <code>git reset</code></td><td>mengirim isi folder <code>plexweb/</code> ke repo GitHub lewat API</td></tr>
   <tr><td><code>git token</code>, <code>git remote</code></td><td>mengatur token dan repo tujuan (bawaan: <code>Termalk-X/plexity</code>, cabang <code>main</code>)</td></tr>
   <tr><td><code>terbitkan folder nama</code></td><td>bangun, add, commit, dan push sekaligus</td></tr>
+  <tr><td><code>terbitkan folder nama --ajukan</code></td><td>untuk repo orang lain: fork dan pull request (lihat bagian di bawah)</td></tr>
   <tr><td><code>opensc nama</code></td><td>menampilkan alamat PlexWeb, sama dengan <code>situs.opensc</code></td></tr>
   <tr><td><code>reset ya</code></td><td>mengembalikan berkas ke contoh awal</td></tr></tbody></table>
   <p>Pintasan: panah atas dan bawah untuk riwayat, Tab untuk melengkapi perintah atau nama berkas, Ctrl+C untuk menghentikan program yang berjalan, dan Ctrl+L untuk membersihkan layar. Di HP tersedia tombol Tab, panah, Ctrl+C, dan Bersih di bawah layar. Program yang memakai <code>masukan()</code> bertanya langsung di terminal.</p>
@@ -4749,8 +4820,105 @@ terbitkan situs plek</code></pre></div>
 plexity terbitkan ~/situsku/situs --plexweb plek</code></pre></div>
   <p>Perintah <code>plexity terbitkan &lt;folder&gt; --plexweb &lt;nama&gt;</code> membangun situs ke <code>plexweb/&lt;nama&gt;</code> di repo git tempatmu berada (atau repo dari <code>--repo</code>), lalu menjalankan <code>git add</code> untuk folder itu saja, <code>git commit</code> (pesan bawaan <code>situs &lt;nama&gt;</code>, ubah dengan <code>--pesan</code>), dan <code>git push</code>. Kalau tidak ada perubahan, ia melewati commit. <code>--tanpa-push</code> berhenti sebelum push, dan bila push gagal, commit lokal tetap ada.</p>
   <div class="note"><b>Belum diuji ke GitHub sungguhan:</b> alur API di terminal diuji dengan peladen tiruan (urutan permintaan, isi blob, tree, commit, penghapusan berkas, token ditolak, dan percobaan ulang), dan <code>plexity terbitkan</code> diuji dengan repo git lokal. Aku tidak punya token atau akses ke repo-mu, jadi uji pertama ke GitHub asli sebaiknya kamu lakukan dengan situs kecil dan token berizin terbatas.</div>
+  <h3>Pengguna lain: fork dan pull request</h3>
+  <p>Hanya pemilik repo yang punya izin tulis, jadi <code>git push</code> tidak bisa dipakai orang lain. Untuk mereka ada <code>--ajukan</code>: ia membangun situs ke <code>plexweb/namamu/</code>, memeriksa nama dan isinya, mengecek bahwa <code>plexweb/namamu</code> belum ada di repo tujuan (kalau sudah, berhenti sebelum membuat apa pun), membuat fork di akun pengirim, satu commit di fork itu, lalu membuka pull request ke repo tujuan. Pull request itu dibuat otomatis oleh perintahnya; pemilik repo yang meninjau dan menggabungkannya. Kalau pull request dengan nama itu sudah ada, isinya diperbarui, dan bila pengirimnya pemilik repo, perintah menyarankan jalur langsung.</p>
+<div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy"># Termux (token di variabel lingkungan, bukan di baris perintah)
+export GITHUB_TOKEN=ghp_xxx
+plexity terbitkan situs --plexweb namamu --ajukan
+
+# terminal PleXity di peramban
+git token ghp_xxx
+terbitkan situs namamu --ajukan</code></pre></div>
+  <p>Repo tujuan bawaan adalah <code>Termalk-X/plexity</code> cabang <code>main</code>; ubah dengan <code>--ke pemilik/repo@cabang</code> di Termux atau <code>git remote pemilik/repo cabang</code> di terminal peramban. Di sisi pengirim, nama diperiksa (1 sampai 40 huruf kecil, angka, atau tanda hubung; nama seperti <code>admin</code>, <code>api</code>, <code>www</code>, <code>plexity</code>, <code>terminal</code>, dan <code>compiler</code> dicadangkan), jenis berkas dibatasi (html, css, js, json, svg, txt, xml, md, webmanifest, dan gambar), dan situs maksimal 200 berkas serta 5 MB. Terminal peramban hanya menyimpan berkas teks, jadi gambar biner hanya bisa dikirim dari Termux.</p>
+  <p>Paket ini juga membawa <code>.github/workflows/cek-plexweb.yml</code> dan <code>.github/cek-plexweb.js</code>, yang memeriksa setiap pull request di GitHub Actions: semua perubahan harus di <code>plexweb/&lt;nama&gt;/</code>, satu situs per pull request, nama valid dan tidak dicadangkan, jenis berkas diizinkan, tanpa symlink atau submodule, berkas maksimal 2 MB, serta batas jumlah dan ukuran total. Mengubah, menghapus, atau menambah berkas pada situs yang sudah ada hanya diberi peringatan. <code>plexweb/README.md</code> memuat aturan untuk penerbit. Penggabungan tetap manual: kamu yang menekan tombol <i>merge</i> setelah meninjau.</p>
+  <div class="note"><b>Yang tidak dijaga pemeriksaan otomatis:</b> isi situs (phishing, malware, konten terlarang) tetap harus kamu tinjau sebelum menggabungkan. Pull request yang mengubah berkas workflow bisa melewati pemeriksaan, jadi jangan gabungkan pull request yang menyentuh <code>.github/</code> tanpa memeriksanya, dan aktifkan <i>branch protection</i>.</div>
+  <div class="note"><b>Keamanan domain:</b> situs di <code>plexity.podu.dev/plexweb/nama</code> berjalan di domain yang sama dengan dokumentasi, compiler, dan terminalmu, sehingga skrip situs orang lain bisa membaca <code>localStorage</code> di domain itu (berkas terminal, progres belajar) dan menyamar sebagai halaman PleXity. Sebelum PlexWeb dibuka untuk banyak orang, sebaiknya pindahkan situs pengguna ke subdomain atau domain terpisah.</div>
+  <div class="note"><b>Pengujian:</b> alur <code>--ajukan</code> diuji dengan peladen GitHub tiruan (terminal peramban dan Termux): sukses, nama sudah dipakai, pemilik repo, token ditolak, tanpa token, pull request sudah ada, cabang sudah ada, nama dicadangkan, dan jenis berkas terlarang. Skrip pemeriksa diuji di repo git lokal dengan 14 skenario. Belum diuji ke GitHub sungguhan dan workflow belum dijalankan di GitHub Actions. Token klasik dengan scope <code>public_repo</code> paling pasti untuk membuat fork dan pull request; izin minimal untuk fine-grained token belum bisa kupastikan.</div>
   <div class="note"><b>Batasan:</b> berkas disimpan di peramban ini (<code>localStorage</code>), bukan di server atau di folder HP, jadi tidak muncul di Termux; pakai <code>unduh</code> dan <code>impor</code> untuk memindahkannya. Terminal ini bukan shell sungguhan: ia hanya mengenal perintah yang tercantum, hanya menjalankan berkas <code>.pxy</code>, dan tidak punya <code>layani</code> atau perintah sistem. Perintah <code>git</code>-nya hanya subset kecil yang bicara langsung ke GitHub lewat API.</div>
   <div class="note"><b>Pengujian:</b> semua perintah dicoba di Chromium: menulis, menjalankan, membaca masukan lewat <code>masukan()</code>, menghentikan perulangan tak berhingga dengan Ctrl+C, uji lulus dan gagal, REPL satu baris dan banyak baris, pratinjau halaman dengan berkas buatan, serta berkas yang bertahan setelah memuat ulang halaman. Belum kuuji di HP-mu (Termux).</div>
+</section>
+
+<section id="versi134">
+  <h2>Baru di Ple<i class="xx">X</i>ity 13.4 zTz: perbaikan bug</h2>
+  <p>Rilis ini hanya berisi perbaikan, tanpa fitur baru.</p>
+  <ul>
+    <li><b><code>plexity terbitkan</code> tidak lagi meng-commit berkas penanda <code>.plexity-bangun</code></b> ke repo. Penanda itu hanya alat bantu lokal untuk <code>plexity bangun</code>, dan sebelumnya ikut terkirim ke GitHub.</li>
+    <li><b><code>plexity terbitkan</code> tidak lagi menolak menimpa <code>plexweb/&lt;nama&gt;</code> di klon repo lain.</b> Karena penanda tidak ikut di-commit, klon baru di komputer lain tidak punya penanda, sehingga <code>bangun</code> menganggap folder itu "berisi berkas lain" dan berhenti. <code>terbitkan</code> kini selalu memakai <code>--timpa</code> untuk folder <code>plexweb/&lt;nama&gt;</code> miliknya sendiri.</li>
+    <li><b>Petunjuk yang berulang dihapus.</b> Setelah <code>bangun --plexweb</code>, perintah menyuruh melakukan <code>git push</code> manual. Di <code>terbitkan</code> dan <code>terbitkan --ajukan</code> (Termux dan terminal peramban), langkah itu dikerjakan perintahnya sendiri, jadi petunjuknya tidak lagi tampil. <code>bangun</code> yang dijalankan sendiri tetap menampilkannya.</li>
+    <li><b>Judul halaman 404 PlexWeb.</b> Untuk alamat bersarang seperti <code>/plexweb/nama/halaman</code>, judul tab tidak lagi berbunyi "Situs nama belum ada" padahal yang tidak ada hanya halamannya.</li>
+  </ul>
+  <div class="note"><b>Pengujian:</b> perbaikan <code>terbitkan</code> diuji dengan repo git lokal (penerbitan pertama, lalu dari klon segar tanpa penanda, lalu memastikan <code>bangun</code> biasa tetap menampilkan petunjuknya). Terminal peramban dan halaman 404 diuji di Chromium. Belum kuuji di HP-mu (Termux).</div>
+</section>
+
+<section id="versi135">
+  <h2>Baru di Ple<i class="xx">X</i>ity 13.5 zTz: tampilan dokumentasi baru</h2>
+  <p>Halaman dokumentasi mendapat tampilan baru. Isi dan alamat bagiannya tidak berubah, jadi tautan lama tetap bekerja.</p>
+  <ul>
+    <li><b>Huruf, jarak, dan bentuk baru.</b> Judul lebih tegas, sudut lebih bulat, bayangan halus, dan batas lebar teks yang nyaman dibaca. Warna tetap memakai palet bersama PleXity, jadi pilihan tema terang atau gelap dan pilihan warna aksen di pengaturan tetap bekerja dan serasi dengan halaman Compiler, Belajar, dan lainnya. Tombol hijau diperbaiki agar teks putihnya terbaca jelas.</li>
+    <li><b>Menu samping lebih ringkas.</b> Sekitar 95 tautan catatan versi (dari "Fitur lanjutan 4.1" sampai versi terbaru) kini ada di satu kelompok lipat bernama "Catatan versi", dengan versi terbaru di atas. Kelompok itu terbuka sendiri saat kamu membaca bagian versi, saat memilih tautan versi dari alamat, atau saat mencari di kolom cari.</li>
+    <li><b>Kartu untuk catatan versi.</b> Tiap bagian catatan versi tampil sebagai kartu dengan bayangan halus, dan judul bagian diberi garis aksen.</li>
+    <li><b>Blok kode dan tabel.</b> Blok kode berpenampilan jendela dengan tiga titik di bilahnya, tabel bergaris selang-seling dengan sorotan baris, dan tombol Coba serta Compiler tetap ada.</li>
+    <li><b>Penanda bacaan.</b> Garis kemajuan di bagian atas layar dan tombol kembali ke atas yang muncul setelah menggulir jauh.</li>
+    <li><b>Bilah atas.</b> Latar buram yang tembus pandang dan lencana versi di samping nama.</li>
+    <li><b>Pengaturan peramban.</b> Gerak dan transisi dimatikan bila peramban meminta pengurangan gerak, dan versi cetak menyembunyikan menu dan bilah atas.</li>
+  </ul>
+  <div class="note"><b>Pengujian:</b> halaman diuji di Chromium pada lebar 1280, 768, dan 360 px untuk kedua tema: tidak ada gulir mendatar, tautan menu dan kelompok lipat bekerja, pencarian membuka kelompok, garis kemajuan dan tombol ke atas bekerja, tombol Coba tetap ada, dan tidak ada galat skrip. Rasio kontras teks, tautan, menu, tabel, dan tombol dihitung dari warna yang benar-benar dipakai. Aku tidak bisa melihat tampilannya dengan mata, jadi soal selera warna dan jarak, nilailah sendiri di layarmu. Belum kuuji di HP-mu (Termux).</div>
+</section>
+
+<section id="versi136">
+  <h2>Baru di Ple<i class="xx">X</i>ity 13.6 zTz: tampilan compiler baru</h2>
+  <p>Compiler online mendapat tampilan baru. Cara pakainya, tombol, dan pintasannya tidak berubah; yang berubah hanya penampilan dan beberapa kenyamanan kecil.</p>
+  <ul>
+    <li><b>Tombol Jalankan.</b> Di layar lebar tombol jalan menjadi tombol bertulisan "Jalankan" (berubah merah dan bertulisan "Hentikan" saat program berjalan). Warna hijau dan merahnya diperdalam supaya teks putihnya terbaca jelas, dan di HP tetap berupa ikon.</li>
+    <li><b>Tab berkas.</b> Tab berbentuk kartu dengan garis aksen di bawah tab yang aktif dan sorotan saat disentuh.</li>
+    <li><b>Editor.</b> Nomor baris lebih terbaca, garis aksen di baris yang sedang dipakai, serta kursor dan pilihan teks berwarna aksen.</li>
+    <li><b>Tombol cepat.</b> Tombol Ctrl, Alt, dan Shift serta simbol di bawah editor berbentuk tombol bulat dengan jarak, bukan kotak rapat, dan mengikuti area aman layar berlekuk.</li>
+    <li><b>Output.</b> Panel output punya bilah judul dengan penanda status, tombol bulat, dan pegangan geser di HP. Baris galat ditandai garis merah di sisi kiri.</li>
+    <li><b>Menu dan dialog.</b> Menu samping, menu titik tiga, dan dialog punya sudut lebih bulat, bayangan, dan latar buram; item aktif ditandai garis aksen.</li>
+    <li><b>Aksesibilitas.</b> Cincin fokus yang jelas untuk navigasi papan ketik, dan gerak dimatikan bila peramban meminta pengurangan gerak (selain pengaturan "kurangi gerak" yang sudah ada).</li>
+  </ul>
+  <div class="note"><b>Pengujian:</b> compiler diuji di Chromium pada lebar 1280, 768, dan 360 px untuk tema terang dan gelap: menulis kode, menjalankan, membaca keluaran, panel output di HP, menu samping, menu titik tiga, cari dan ganti, berkas baru, dan dialog pengaturan semuanya tetap bekerja. Tidak ada gulir mendatar atau galat skrip, dan rasio kontras teks yang diubah dihitung dari warna yang benar-benar dipakai. Aku tidak bisa melihat tampilannya dengan mata, jadi soal selera warna dan jarak, nilailah sendiri di layarmu. Belum kuuji di HP-mu (Termux).</div>
+</section>
+
+<section id="versi137">
+  <h2>Baru di Ple<i class="xx">X</i>ity 13.7 zTz: tampilan galeri baru</h2>
+  <p>Halaman Galeri contoh mendapat tampilan baru. Isi contoh dan cara menjalankannya tidak berubah.</p>
+  <ul>
+    <li><b>Kepala halaman.</b> Judul besar dengan ringkasan jumlah contoh dan kategori (saat ini 93 contoh dalam 10 kategori).</li>
+    <li><b>Penyaring yang menempel.</b> Kolom cari dan kategori tetap terlihat saat kamu menggulir. Tiap kategori menampilkan jumlah contohnya, dan penghitung di samping kolom cari menunjukkan berapa contoh yang cocok. Pintasan: tekan <code>/</code> untuk mencari dan <code>Esc</code> untuk mengosongkan pencarian atau menutup jendela jalan.</li>
+    <li><b>Kartu contoh.</b> Setiap kartu punya garis dan label berwarna menurut kategorinya, deskripsi maksimal tiga baris, dan cuplikan beberapa baris kode pertama (tanpa komentar) supaya kamu bisa menilai isinya sebelum membuka.</li>
+    <li><b>Jendela jalan.</b> Sudut lebih bulat, latar buram, dan judul dipisah garis. Di HP jendelanya naik dari bawah seperti lembar, dengan tombol Jalankan, Stop, dan Tutup tetap terjangkau.</li>
+    <li><b>Keadaan kosong.</b> Bila tidak ada contoh yang cocok, muncul kotak penjelasan dengan saran, bukan satu baris teks.</li>
+    <li><b>Pengaturan bersama.</b> Pilihan warna aksen, tema, kerapatan, dan bentuk sudut dari panel pengaturan PleXity tetap berlaku di galeri.</li>
+  </ul>
+  <div class="note"><b>Pengujian:</b> galeri diuji di Chromium pada lebar 1280, 768, dan 360 px untuk tema terang dan gelap: tidak ada gulir mendatar atau galat skrip, ke-93 kartu muncul, kategori dan pencarian menyaring dengan benar (termasuk keadaan kosong), pintasan <code>/</code> dan <code>Esc</code> bekerja, contoh dijalankan dan keluarannya tampil, tombol Salin mengirim kode, dan penyaring menempel saat menggulir. Kontras teks, deskripsi, label, kode cuplikan, dan tombol dihitung dari warna yang benar-benar dipakai dan semuanya minimal 4,5:1. Aku tidak bisa melihat tampilannya dengan mata, jadi soal selera warna dan jarak, nilailah sendiri di layarmu. Belum kuuji di HP-mu (Termux).</div>
+</section>
+
+<section id="versi138">
+  <h2>Baru di Ple<i class="xx">X</i>ity 13.8 zTz: tampilan belajar baru</h2>
+  <p>Halaman Belajar mendapat tampilan baru. Isi pelajaran, tes jawaban, dan penyimpanan kemajuan tidak berubah, jadi progres lamamu tetap ada.</p>
+  <ul>
+    <li><b>Daftar pelajaran bernama.</b> Deretan tombol bernomor diganti daftar vertikal yang memuat nomor dan judul tiap pelajaran, dengan tanda centang untuk yang selesai dan sorotan untuk yang sedang dibuka. Di layar lebar daftar menempel di sisi kiri selagi kamu menggulir; di HP ia berupa daftar lipat "Daftar pelajaran" yang menutup sendiri setelah kamu memilih.</li>
+    <li><b>Kepala halaman dengan progres.</b> Bilah kemajuan yang lebih besar, hitungan "x dari N pelajaran selesai", dan tombol <i>Mulai</i> atau <i>Lanjut ke pelajaran N</i> yang membawamu ke pelajaran berikutnya yang belum selesai. Saat semuanya selesai, muncul ucapan selamat.</li>
+    <li><b>Jumlah pelajaran yang benar.</b> Kalimat pembuka sebelumnya masih menyebut "lima belas pelajaran" padahal halaman ini sudah memuat 65. Angkanya kini dihitung otomatis dari isi halaman.</li>
+    <li><b>Kartu pelajaran.</b> Status "Belum selesai" atau "Selesai ✓" di atas judul, kotak tugas yang lebih menonjol, tombol Jalankan dan Periksa jawaban di kiri dengan tombol bantu di kanan, dan editor yang lebih tinggi.</li>
+    <li><b>Navigasi antar pelajaran.</b> Tombol Sebelumnya dan Berikutnya menampilkan judul pelajaran tujuan.</li>
+    <li><b>Pintasan papan ketik.</b> <code>Ctrl+Enter</code> menjalankan kode dan <code>Ctrl+Shift+Enter</code> memeriksa jawaban, langsung dari editor.</li>
+  </ul>
+  <div class="note"><b>Pengujian:</b> tampilan belajar diuji di Chromium pada lebar 1280, 768, dan 360 px untuk tema terang dan gelap: tidak ada gulir mendatar atau galat skrip, memilih pelajaran, memakai solusi lalu memeriksa jawaban (pelajaran ditandai selesai dan progres bertambah), tombol Lanjut, kedua pintasan, Sebelumnya dan Berikutnya, penyimpanan setelah muat ulang, keadaan semua selesai, dan daftar lipat di HP semuanya bekerja. Kontras teks, status, tugas, dan tombol dihitung dari warna yang benar-benar dipakai. Aku tidak bisa melihat tampilannya dengan mata, jadi soal selera warna dan jarak, nilailah sendiri di layarmu. Belum kuuji di HP-mu (Termux).</div>
+</section>
+
+<section id="versi139">
+  <h2>Baru di Ple<i class="xx">X</i>ity 13.9 zTz: tampilan tantangan baru</h2>
+  <p>Halaman Tantangan harian mendapat tampilan baru. Soal, tes jawaban, dan perhitungan rentetan tidak berubah, jadi progres lamamu tetap ada.</p>
+  <ul>
+    <li><b>Kepala halaman dengan statistik.</b> Tiga kotak ringkas: tanggal hari ini, rentetan hari beruntun disertai strip 14 hari terakhir (hijau untuk hari yang kamu selesaikan), dan jumlah soal terselesaikan dengan bilah kemajuan.</li>
+    <li><b>Kartu soal.</b> Tingkat soal berupa label berwarna, ada status "Belum dikerjakan" atau "Terselesaikan ✓" yang langsung berubah setelah jawabanmu benar, penanda "Soal hari ini", dan contoh masukan dan keluaran dalam kotak tersendiri. Editornya lebih tinggi dan tombol dikelompokkan.</li>
+    <li><b>Daftar soal lainnya bisa disaring.</b> Pilih tingkat (dengan jumlah soal tiap tingkat) dan status (semua, belum selesai, selesai); penghitung menunjukkan berapa soal yang cocok. Tiap soal tampil sebagai kartu bernomor dengan tanda centang bila selesai, garis warna menurut tingkatnya, dan sorotan pada soal yang sedang dibuka.</li>
+    <li><b>Pindah soal lebih nyaman.</b> Memilih soal dari daftar menggulir halaman kembali ke kartu soal.</li>
+    <li><b>Pintasan papan ketik.</b> <code>Ctrl+Enter</code> menjalankan contoh dan <code>Ctrl+Shift+Enter</code> mengirim jawaban.</li>
+  </ul>
+  <div class="note"><b>Pengujian:</b> halaman tantangan diuji di Chromium pada lebar 1280, 768, dan 360 px untuk tema terang dan gelap: tidak ada gulir mendatar atau galat skrip, memilih soal, menjalankan contoh, memakai solusi lalu mengirim (status berubah, rentetan dan strip hari bertambah, hitungan dan bilah kemajuan naik), penyaring tingkat dan status termasuk keadaan kosong, kedua pintasan, dan penyimpanan setelah muat ulang bekerja. Kontras teks, label, kartu, dan tombol dihitung dari warna yang benar-benar dipakai. Aku tidak bisa melihat tampilannya dengan mata, jadi soal selera warna dan jarak, nilailah sendiri di layarmu. Belum kuuji di HP-mu (Termux).</div>
 </section>
 
 <section id="tinyurzscript">
@@ -5757,13 +5925,13 @@ Halo Alkha!</pre>
 </section>
 </main>
 
-<footer>Dokumentasi PleXity 13.3 zTz &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter PleXity.</footer>
+<footer>Dokumentasi PleXity 13.9 zTz &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter PleXity.</footer>
 
 <script>
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "13.3 zTz";
+const VERSION = "13.9 zTz";
 const MAX_DEPTH = 5000;
 const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'", "tetap": "Konstanta yang tidak bisa diubah: tetap PI2 = 6.28", "uji": "Blok uji otomatis: uji \"nama\" { pastikan 1 + 1 adalah 2 }"};
 const SOFT_DOCS = {"akhir": "Penutup blok tanpa kurung kurawal: jika x > 5 ... akhir", "hapuskan": "Hapus (del): hapuskan x, hapuskan daftar[0], hapuskan kamus[\"a\"]", "umum": "Variabel global (global): umum total, di dalam fungsi", "luar": "Variabel fungsi pembungkus (nonlocal): luar hitung", "dari": "Ambil sebagian berkas (from): dari \"alat.pxy\" ambil sapa, pamit", "lambda": "Fungsi kecil gaya Python: lambda x, y => x + y", "ataujika": "Sama dengan 'lain jika' (elif): ataujika kondisi { }", "sukses": "Blok try-else: jalan jika 'coba' tidak error: sukses { }", "hasilkan_dari": "Hasilkan semua isi (yield from): hasilkan_dari daftar", "ketika": "Peristiwa di halaman web: ketika klik \"#tombol\" { ... }, juga ketika setiap 1000 { ... } dan ketika setelah 2000 { ... }", "cetak": "Fungsi cetak (print): cetak(\"halo\", 5)", "adalah bukan": "Bukan sama dengan (is not): x adalah bukan kosong"};
@@ -11546,6 +11714,22 @@ if (typeof module !== "undefined" && module.exports) module.exports = PlexityCor
   });
 })();
 
+</script>
+<script>
+(function(){
+  var p=document.createElement("div");p.id="progres135";document.body.appendChild(p);
+  var b=document.createElement("button");b.id="atas135";b.type="button";b.setAttribute("aria-label","Kembali ke atas");b.textContent="\u2191";document.body.appendChild(b);
+  function u(){var h=document.documentElement,t=h.scrollHeight-h.clientHeight;p.style.width=(t>0?Math.min(100,h.scrollTop/t*100):0)+"%";b.classList.toggle("tampil",h.scrollTop>700)}
+  window.addEventListener("scroll",u,{passive:true});window.addEventListener("resize",u);u();
+  b.addEventListener("click",function(){window.scrollTo({top:0,behavior:window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})});
+  var g=document.getElementById("grupVersi");if(!g)return;
+  var s=document.getElementById("search"),sudah=false;
+  function buka(){if(!sudah&&g.querySelector("a.active")){g.open=true;sudah=true}}
+  window.addEventListener("scroll",buka,{passive:true});buka();
+  if(/^#(versi|fitur|lanjutan2)/.test(location.hash))g.open=true;
+  window.addEventListener("hashchange",function(){if(/^#(versi|fitur|lanjutan2)/.test(location.hash))g.open=true});
+  if(s)s.addEventListener("input",function(){if(s.value.trim()!=="")g.open=true});
+})();
 </script>
 </body>
 </html>

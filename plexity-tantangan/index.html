@@ -68,39 +68,117 @@ pre.code{margin:0;padding:12px 14px;background:#0b1324;color:#e2e8f0;border-radi
 <style>.xx{font-style:normal;font-weight:800;background:linear-gradient(135deg,#60a5fa,#c084fc);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#a78bfa}</style>
 <link rel="stylesheet" href="/plexity-ui.css">
 <script src="/plexity-ui.js" defer></script>
+<style id="tampilan139">
+/* ===== Tampilan 13.9 zTz (tantangan) ===== */
+:root{--r139:18px}
+[hidden]{display:none!important}
+.tc-wrap{max-width:1100px;padding:24px 18px 96px}
+.tc-hero{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px 28px;align-items:center;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--border));border-radius:24px;padding:26px 28px;background:linear-gradient(135deg,var(--accent-soft),transparent 75%),var(--panel);box-shadow:var(--px-shadow)}
+.tc-hero::after{content:"";position:absolute;right:-70px;top:-70px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--px2) 30%,transparent),transparent 68%);pointer-events:none}
+.tc-hero>*{position:relative;z-index:1}
+.tc-hero h1{margin:0 0 6px;font-size:clamp(28px,5vw,42px);letter-spacing:-.02em;font-weight:800}
+.tc-hero .lead{margin:0}
+.tc-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tc-stat{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:12px 14px;min-width:0}
+.tc-stat small{display:block;color:var(--muted);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.tc-stat b{display:block;font-size:16px;line-height:1.3;margin-top:2px;overflow-wrap:anywhere}
+.tc-stat:nth-child(2) b,.tc-stat:nth-child(3) b{font-size:22px}
+.tc-days{display:flex;gap:3px;margin-top:8px}
+.tc-days i{flex:1;height:8px;border-radius:3px;background:var(--panel2);border:1px solid var(--border)}
+.tc-days i.on{background:#15803d;border-color:#15803d}
+.tc-stat .bar{height:8px;margin-top:10px}
+.tc-card{margin-top:20px;padding:22px 24px;border-radius:var(--r139);box-shadow:var(--px-shadow);scroll-margin-top:72px}
+.tc-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tag.lv{display:inline-flex;align-items:center;background:hsl(var(--h,260) 70% 55%/.14);border-color:hsl(var(--h,260) 70% 55%/.38);color:var(--text)}
+.tc-badge{font-size:12.5px;padding:2px 10px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
+.tc-badge.ok{background:#15803d;border-color:#15803d;color:#fff}
+.tc-today{font-size:12.5px;padding:2px 10px;border-radius:999px;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 40%,var(--border));color:var(--text)}
+.tc-title{margin:8px 0 0;font-size:clamp(22px,3.4vw,28px);letter-spacing:-.01em}
+.tc-soal{margin:10px 0}
+.tc-ex{margin:6px 0 14px;padding:10px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--border);overflow-wrap:anywhere}
+.ed{height:290px;border-radius:14px;box-shadow:inset 0 1px 0 #ffffff0a}
+.tc-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.tc-tools .sp{flex:1}
+.tc-kbd{margin-top:8px;font-size:12.5px;color:var(--muted)}
+.tc-kbd kbd{font:inherit;font-size:12px;border:1px solid var(--border);border-radius:5px;padding:0 5px;background:var(--panel2)}
+.out{border:1px solid var(--border);border-radius:12px}
+.tc-more{margin-top:34px}
+.tc-more h2{margin-top:0}
+.tc-filter{position:static;margin:14px 0 16px}
+.tc-filter .sep{flex:none;width:1px;background:var(--border);margin:2px 4px}
+.grid{gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.tcq{position:relative;display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;padding:14px 16px;overflow:hidden;border-radius:var(--r139)}
+.tcq::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:hsl(var(--h) 75% 58%)}
+.tcq.on{border-color:var(--accent);background:var(--accent-soft)}
+.tcq .n{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;border:1px solid var(--border);color:var(--muted);background:var(--panel)}
+.tcq.done .n{background:#15803d;border-color:#15803d;color:#fff}
+.tcq .tx{flex:1;min-width:0}
+.tcq .tx b{display:block;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tcq .tx small{color:var(--muted);font-size:12.5px}
+.tcq .tag{display:inline-flex;align-items:center;gap:6px;flex:none;background:hsl(var(--h) 70% 55%/.14);border-color:hsl(var(--h) 70% 55%/.38);color:var(--text)}
+.tcq .tag i{width:7px;height:7px;border-radius:50%;background:hsl(var(--h) 75% 58%)}
+.tcq .tag u{text-decoration:none}
+.vacant{grid-column:1/-1;display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;padding:40px 16px;border:1px dashed var(--border);border-radius:var(--r139);color:var(--muted)}
+.vacant b{color:var(--text);font-size:17px}
+@media(max-width:820px){
+  .tc-hero{grid-template-columns:minmax(0,1fr);padding:22px 18px;border-radius:20px}
+}
+@media(max-width:520px){
+  .tc-wrap{padding:14px 10px 96px}
+  .tc-stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .tc-stats .tc-stat:first-child{grid-column:1/-1}
+  .tc-card{padding:16px 14px}
+  .ed{height:240px}
+  .tc-tools .sp{display:none}
+  .grid{grid-template-columns:minmax(0,1fr)}
+}
+@media print{.nav,.tc-tools,.tc-filter,.px-fab{display:none!important}}
+</style>
 </head>
 <body>
 <div id="nav"></div>
-<div class="wrap">
-  <h1>Tantangan harian</h1>
-  <p class="lead">Satu soal baru setiap hari. Tulis programnya, kirim, dan jaga rentetan harimu.</p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
-    <span class="tag" id="tdate"></span><span class="tag" id="tstreak"></span><span class="tag" id="tdone"></span>
-  </div>
-  <div class="card">
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0" id="ctitle"></h2><span class="tag" id="clevel"></span></div>
-    <p id="csoal" style="margin:8px 0"></p>
-    <div id="cex" style="margin:6px 0 10px"></div>
-    <div id="editor"></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-      <button class="btn pri" id="bRun">&#9654; Jalankan contoh</button>
-      <button class="btn blue" id="bSend">Kirim jawaban</button>
-      <button class="btn" id="bSol">Lihat solusi</button>
-      <button class="btn" id="bComp">Buka di Compiler &#8599;</button>
+<div class="wrap tc-wrap">
+  <header class="tc-hero">
+    <div class="tc-ht">
+      <h1>Tantangan harian</h1>
+      <p class="lead">Satu soal baru setiap hari. Tulis programnya, kirim, dan jaga rentetan harimu.</p>
     </div>
+    <div class="tc-stats">
+      <div class="tc-stat"><small>Hari ini</small><b id="tdate"></b></div>
+      <div class="tc-stat"><small>Rentetan</small><b id="tstreak"></b><span class="tc-days" id="tdays" aria-hidden="true"></span></div>
+      <div class="tc-stat"><small>Terselesaikan</small><b id="tdone"></b><div class="bar"><i id="tbar"></i></div></div>
+    </div>
+  </header>
+  <section class="card tc-card" id="chal">
+    <div class="tc-head"><span class="tag lv" id="clevel"></span><span class="tc-badge" id="cstat"></span><span class="tc-today" id="ctoday" hidden>Soal hari ini</span></div>
+    <h2 id="ctitle" class="tc-title"></h2>
+    <p id="csoal" class="tc-soal"></p>
+    <div id="cex" class="tc-ex"></div>
+    <div id="editor"></div>
+    <div class="tc-tools">
+      <button class="btn pri" id="bRun" type="button">&#9654; Jalankan contoh</button>
+      <button class="btn blue" id="bSend" type="button">Kirim jawaban</button>
+      <span class="sp"></span>
+      <button class="btn" id="bSol" type="button">Lihat solusi</button>
+      <button class="btn" id="bComp" type="button">Buka di Compiler &#8599;</button>
+    </div>
+    <div class="tc-kbd"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> menjalankan contoh, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> mengirim jawaban.</div>
     <div class="out" id="out"></div>
     <div class="res" id="res"></div>
+  </section>
+  <div class="tc-more">
+    <h2>Soal lainnya</h2>
+    <p class="lead">Berlatih dengan soal hari-hari lain. Selesai di sini tidak menambah rentetan.</p>
+    <div class="px-filter tc-filter"><div class="row"><span class="cnt" id="tcnt" aria-live="polite"></span></div><div class="px-chips" id="tfilter"></div></div>
+    <div id="list" class="grid"></div>
   </div>
-  <h2>Soal lainnya</h2>
-  <p class="lead">Berlatih dengan soal hari-hari lain. Selesai di sini tidak menambah rentetan.</p>
-  <div id="list" class="grid"></div>
 </div>
 <script>
 
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "13.3 zTz";
+const VERSION = "13.9 zTz";
 const MAX_DEPTH = 5000;
 const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'", "tetap": "Konstanta yang tidak bisa diubah: tetap PI2 = 6.28", "uji": "Blok uji otomatis: uji \"nama\" { pastikan 1 + 1 adalah 2 }"};
 const SOFT_DOCS = {"akhir": "Penutup blok tanpa kurung kurawal: jika x > 5 ... akhir", "hapuskan": "Hapus (del): hapuskan x, hapuskan daftar[0], hapuskan kamus[\"a\"]", "umum": "Variabel global (global): umum total, di dalam fungsi", "luar": "Variabel fungsi pembungkus (nonlocal): luar hitung", "dari": "Ambil sebagian berkas (from): dari \"alat.pxy\" ambil sapa, pamit", "lambda": "Fungsi kecil gaya Python: lambda x, y => x + y", "ataujika": "Sama dengan 'lain jika' (elif): ataujika kondisi { }", "sukses": "Blok try-else: jalan jika 'coba' tidak error: sukses { }", "hasilkan_dari": "Hasilkan semua isi (yield from): hasilkan_dari daftar", "ketika": "Peristiwa di halaman web: ketika klik \"#tombol\" { ... }, juga ketika setiap 1000 { ... } dan ketika setelah 2000 { ... }", "cetak": "Fungsi cetak (print): cetak(\"halo\", 5)", "adalah bukan": "Bukan sama dengan (is not): x adalah bukan kosong"};
@@ -5810,22 +5888,50 @@ let cur=idxFor(now);
 const ed=miniEditor($("#editor"),"");
 function streak(){let n=0;const d=new Date(now);if(!st.days[dayKey(d)])d.setDate(d.getDate()-1);while(st.days[dayKey(d)]){n++;d.setDate(d.getDate()-1);}return n;}
 function head(){
+  const n=Object.keys(st.solved).length;
   $("#tdate").textContent=now.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-  $("#tstreak").textContent="Rentetan: "+streak()+" hari";
-  $("#tdone").textContent="Terselesaikan: "+Object.keys(st.solved).length+"/"+CH.length;
+  $("#tstreak").textContent=streak()+" hari";
+  $("#tdone").textContent=n+" / "+CH.length;
+  $("#tbar").style.width=(n/CH.length*100)+"%";
+  const d=$("#tdays");d.innerHTML="";
+  for(let k=13;k>=0;k--){const x=new Date(now);x.setDate(x.getDate()-k);const e=document.createElement("i");if(st.days[dayKey(x)])e.className="on";e.title=dayKey(x);d.appendChild(e);}
 }
+let firstShow=true;
+function toTop(){if(firstShow){firstShow=false;return;}const t=$("#chal").getBoundingClientRect().top+window.scrollY-72;if(window.scrollY>t)window.scrollTo({top:t,behavior:"smooth"});}
+function lvHue(l){const f={Mudah:145,Sedang:38,Sulit:350};if(f[l]!==undefined)return f[l];let h=0;for(let k=0;k<l.length;k++)h=(h*31+l.charCodeAt(k))%360;return h;}
+function statUpd(){const s=$("#cstat");s.textContent=st.solved[cur]?"Terselesaikan \u2713":"Belum dikerjakan";s.className="tc-badge"+(st.solved[cur]?" ok":"");}
 function show(i){
-  cur=i;const c=CH[i];$("#ctitle").textContent=(i===idxFor(now)?"Hari ini: ":"")+c.judul;$("#clevel").textContent=c.tingkat+(st.solved[i]?" \u2713":"");
+  cur=i;const c=CH[i],isToday=i===idxFor(now);
+  $("#ctitle").textContent=(isToday?"Hari ini: ":"")+c.judul;
+  const lv=$("#clevel");lv.textContent=c.tingkat;lv.style.setProperty("--h",lvHue(c.tingkat));
+  statUpd();$("#ctoday").hidden=!isToday;
   $("#csoal").innerHTML=c.soal;
   const t=c.tests[0];$("#cex").innerHTML='<span class="tag">Contoh</span> <code>masukan: '+esc(t.input.join(" \u23ce ")||"(kosong)")+'</code> &rarr; <code>keluaran: '+esc(t.out.split("\n").join(" \u23ce "))+"</code>";
-  ed.set(c.starter);$("#out").textContent="";$("#res").innerHTML="";window.scrollTo({top:0,behavior:"smooth"});list();
+  ed.set(c.starter);$("#out").textContent="";$("#res").innerHTML="";toTop();list();
+}
+const FL={lv:"Semua",st:"Semua"};
+function filt(){
+  const c=$("#tfilter");c.innerHTML="";
+  const lvs=["Semua"].concat(Array.from(new Set(CH.map(function(x){return x.tingkat;}))));
+  const mk=function(txt,on,fn){const b=document.createElement("button");b.type="button";b.className=on?"on":"";b.setAttribute("aria-pressed",on?"true":"false");b.textContent=txt;b.onclick=fn;return b;};
+  lvs.forEach(function(l){const n=l==="Semua"?CH.length:CH.filter(function(x){return x.tingkat===l;}).length;c.appendChild(mk(l+" \u00b7 "+n,FL.lv===l,function(){FL.lv=l;list();}));});
+  const sep=document.createElement("span");sep.className="sep";c.appendChild(sep);
+  [["Semua","Semua status"],["Belum","Belum selesai"],["Selesai","Selesai"]].forEach(function(p){c.appendChild(mk(p[1],FL.st===p[0],function(){FL.st=p[0];list();}));});
 }
 function list(){
-  const l=$("#list");l.innerHTML="";
-  CH.forEach(function(c,i){const d=document.createElement("div");d.className="card";d.style.cursor="pointer";if(i===cur)d.style.borderColor="var(--accent)";
-    d.innerHTML='<div style="display:flex;justify-content:space-between;gap:8px"><b></b><span class="tag"></span></div><div style="color:var(--muted);font-size:13px;margin-top:6px"></div>';
-    $("b",d).textContent=(st.solved[i]?"\u2713 ":"")+c.judul;$(".tag",d).textContent=c.tingkat;$("div:last-child",d).textContent=i===idxFor(now)?"Soal hari ini":"Soal #"+(i+1);
-    d.onclick=function(){show(i);};l.appendChild(d);});
+  filt();
+  const l=$("#list");l.innerHTML="";let n=0;
+  CH.forEach(function(c,i){
+    if(FL.lv!=="Semua"&&c.tingkat!==FL.lv)return;
+    const done=!!st.solved[i];if(FL.st==="Belum"&&done)return;if(FL.st==="Selesai"&&!done)return;
+    n++;
+    const d=document.createElement("button");d.type="button";d.className="card tcq"+(i===cur?" on":"")+(done?" done":"");d.style.setProperty("--h",lvHue(c.tingkat));
+    d.innerHTML='<span class="n"></span><span class="tx"><b></b><small></small></span><span class="tag"><i></i><u></u></span>';
+    $(".n",d).textContent=done?"\u2713":(i+1);$("b",d).textContent=c.judul;$("small",d).textContent=i===idxFor(now)?"Soal hari ini":"Soal #"+(i+1);$(".tag u",d).textContent=c.tingkat;
+    d.onclick=function(){show(i);};l.appendChild(d);
+  });
+  $("#tcnt").textContent=n+" dari "+CH.length+" soal";
+  if(!n)l.innerHTML='<div class="vacant"><b>Tidak ada soal yang cocok.</b><span>Ubah filter tingkat atau status.</span></div>';
 }
 $("#bComp").onclick=function(){openInCompiler(ed.get());};
 $("#bSol").onclick=function(){if(confirm("Lihat solusi? Soal ini tidak akan menambah rentetan jika kamu menyalinnya sebelum menjawab.")){ed.set(CH[cur].solusi);}};
@@ -5847,10 +5953,11 @@ $("#bSend").onclick=async function(){
   if(rows.every(function(r){return r.ok;})){
     const fresh=!st.solved[cur];st.solved[cur]=true;
     if(cur===idxFor(now))st.days[today]=true;
-    save();head();list();$("#clevel").textContent=CH[cur].tingkat+" \u2713";
+    save();head();list();statUpd();
     toast(fresh?"Benar! Soal terselesaikan \u2713":"Benar lagi \u2713");
   }
 };
+document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&e.key==="Enter"&&!document.querySelector(".modal")){e.preventDefault();e.stopPropagation();(e.shiftKey?$("#bSend"):$("#bRun")).click();}},true);
 head();show(cur);
 
 })();

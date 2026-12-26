@@ -142,7 +142,7 @@ function ringkasCss(c) { return c.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/
 function cmdBangun(args) {
   const zlib = require("zlib");
   const opsi = { keluar: "dist", ringkas: true, timpa: false }, pos = [];
-  for (let i = 0; i < args.length; i++) { if (args[i] === "--keluar") { opsi.keluar = args[++i]; opsi.keluarDiberi = true; } else if (args[i] === "--url") opsi.url = String(args[++i] || "").replace(/\/+$/, ""); else if (args[i] === "--pwa") opsi.pwa = String(args[++i] || ""); else if (args[i] === "--plexweb") opsi.plexweb = String(args[++i] || "").trim().toLowerCase(); else if (args[i] === "--tanpa-ringkas") opsi.ringkas = false; else if (args[i] === "--timpa") opsi.timpa = true; else if (!args[i].startsWith("--")) pos.push(args[i]); }
+  for (let i = 0; i < args.length; i++) { if (args[i] === "--keluar") { opsi.keluar = args[++i]; opsi.keluarDiberi = true; } else if (args[i] === "--url") opsi.url = String(args[++i] || "").replace(/\/+$/, ""); else if (args[i] === "--pwa") opsi.pwa = String(args[++i] || ""); else if (args[i] === "--plexweb") opsi.plexweb = String(args[++i] || "").trim().toLowerCase(); else if (args[i] === "--tanpa-ringkas") opsi.ringkas = false; else if (args[i] === "--timpa") opsi.timpa = true; else if (args[i] === "--tanpa-petunjuk") opsi.tanpaPetunjuk = true; else if (!args[i].startsWith("--")) pos.push(args[i]); }
   if (opsi.plexweb !== undefined) {
     if (!/^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/.test(opsi.plexweb)) { console.error("--plexweb membutuhkan nama 1-40 huruf, angka, atau tanda hubung (tidak diawali atau diakhiri tanda hubung), misalnya --plexweb plek"); return 1; }
     if (!opsi.keluarDiberi) opsi.keluar = path.join("plexweb", opsi.plexweb);
@@ -197,29 +197,84 @@ function cmdBangun(args) {
     console.log("  sitemap.xml                     " + halaman.length + " alamat");
   }
   console.log("\n" + n + " berkas ke '" + path.relative(process.cwd(), out) + "'. Ukuran " + awal + " -> " + akhir + " bayt (perkiraan terkompres gzip: " + gz + ").");
-  if (opsi.plexweb) console.log("\nAlamat situs: https://plexity.podu.dev/plexweb/" + opsi.plexweb + "\nSitus baru tayang setelah folder '" + path.relative(process.cwd(), out) + "' diunggah ke repo PleXity (git add, commit, push, atau cukup: plexity terbitkan " + (pos[0] || "situs") + " --plexweb " + opsi.plexweb + "); sebelum itu alamatnya masih 404.");
+  if (opsi.plexweb && opsi.tanpaPetunjuk) console.log("\nAlamat situs: https://plexity.podu.dev/plexweb/" + opsi.plexweb);
+  else if (opsi.plexweb) console.log("\nAlamat situs: https://plexity.podu.dev/plexweb/" + opsi.plexweb + "\nSitus baru tayang setelah folder '" + path.relative(process.cwd(), out) + "' diunggah ke repo PleXity (git add, commit, push, atau cukup: plexity terbitkan " + (pos[0] || "situs") + " --plexweb " + opsi.plexweb + "); sebelum itu alamatnya masih 404.");
   return 0;
 }
 
 
 /* ---------- terbitkan: bangun ke PlexWeb lalu git add, commit, push ---------- */
-function cmdTerbitkan(args) {
+
+/* ---------- terbitkan --ajukan: fork + pull request ke repo orang lain ---------- */
+const NAMA_DICADANGKAN = ["admin", "api", "www", "plexweb", "plexity", "podu", "root", "index", "sw", "static", "assets", "login", "akun", "docs", "dokumentasi", "terminal", "compiler", "tinyurz"];
+const EKS_PLEXWEB = /\.(html?|css|js|json|svg|txt|xml|md|webmanifest|png|jpe?g|gif|webp|ico)$/i;
+async function ajukanKeGitHub({ nama, sumber, ke, pwa }) {
+  const os = require("os");
+  const m = /^([\w.-]+)\/([\w.-]+)(?:@([\w./-]+))?$/.exec(ke);
+  if (!m) { console.error("--ke berbentuk pemilik/repo atau pemilik/repo@cabang, misalnya Termalk-X/plexity@main"); return 1; }
+  const up = m[1] + "/" + m[2], cab = m[3] || "main", uo = m[1];
+  if (NAMA_DICADANGKAN.includes(nama)) { console.error("Nama '" + nama + "' dicadangkan. Pilih nama lain."); return 1; }
+  const token = process.env.GITHUB_TOKEN || process.env.PLEXITY_TOKEN;
+  if (!token) { console.error("Isi token GitHub lewat variabel lingkungan, jangan di baris perintah:\n  export GITHUB_TOKEN=ghp_xxx   (token klasik dengan scope public_repo)\nlalu jalankan perintah ini lagi."); return 1; }
+  const base = (process.env.PLEXITY_GITHUB_API || "https://api.github.com").replace(/\/+$/, "");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "plexweb-"));
+  try {
+    const keluar = path.join(tmp, "plexweb", nama), arg = [sumber, "--plexweb", nama, "--keluar", keluar, "--tanpa-petunjuk"]; if (pwa) arg.push("--pwa", pwa);
+    const k = cmdBangun(arg); if (k) return k;
+    const berkas = []; let total = 0;
+    const kumpul = (d, rel) => { for (const nm of fs.readdirSync(d).sort()) { if (nm === ".plexity-bangun") continue; const p = path.join(d, nm), r = rel ? rel + "/" + nm : nm; if (fs.statSync(p).isDirectory()) kumpul(p, r); else { const buf = fs.readFileSync(p); total += buf.length; berkas.push({ path: "plexweb/" + nama + "/" + r, buf }); } } };
+    kumpul(keluar, "");
+    const salah = berkas.filter((b) => !EKS_PLEXWEB.test(b.path));
+    if (salah.length) { console.error("Jenis berkas tidak diizinkan di PlexWeb: " + salah.slice(0, 5).map((b) => b.path).join(", ") + "\nDiizinkan: html, css, js, json, svg, txt, xml, md, webmanifest, dan gambar."); return 1; }
+    if (!berkas.length || berkas.length > 200 || total > 5 * 1024 * 1024) { console.error("Situs harus berisi 1-200 berkas dan tidak lebih dari 5 MB (sekarang " + berkas.length + " berkas, " + total + " bita)."); return 1; }
+    const gh = async (met, jalur, badan, boleh404) => {
+      const r = await fetch(base + jalur, { method: met, headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json", "User-Agent": "plexity-cli" }, body: badan ? JSON.stringify(badan) : undefined });
+      const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch (e) { /* bukan JSON */ }
+      if (r.status === 404 && boleh404) return null;
+      if (!r.ok) { let msg = j && j.message ? j.message : "HTTP " + r.status; if (j && j.errors && j.errors.length) msg += " (" + j.errors.map((x) => x.message || x.code || x).join("; ") + ")"; if (r.status === 401) msg = "token ditolak (tidak valid atau kedaluwarsa)"; const e = new Error(msg); e.status = r.status; throw e; }
+      return j;
+    };
+    const tidur = (ms) => new Promise((res) => setTimeout(res, ms));
+    const login = (await gh("GET", "/user")).login;
+    if (login.toLowerCase() === uo.toLowerCase()) { console.log("Kamu pemilik repo " + up + ", jadi tidak perlu pull request. Pakai: plexity terbitkan " + sumber + " --plexweb " + nama); return 0; }
+    if (await gh("GET", "/repos/" + up + "/contents/plexweb/" + nama + "?ref=" + encodeURIComponent(cab), null, true)) { console.error("Nama '" + nama + "' sudah dipakai di PlexWeb. Pilih nama lain."); return 1; }
+    console.log("Nama '" + nama + "' tersedia. Menyiapkan fork di akunmu (" + login + ") ...");
+    const fk = await gh("POST", "/repos/" + up + "/forks", { default_branch_only: true }), forkFull = fk.full_name;
+    let siap = false; for (let i = 0; i < 20; i++) { if (await gh("GET", "/repos/" + forkFull, null, true)) { siap = true; break; } await tidur(1500); }
+    if (!siap) { console.error("Fork belum siap setelah menunggu; coba lagi sebentar lagi."); return 1; }
+    const induk = (await gh("GET", "/repos/" + up + "/git/ref/heads/" + encodeURIComponent(cab))).object.sha, cm = await gh("GET", "/repos/" + up + "/git/commits/" + induk), entri = [];
+    for (const b of berkas) { const bl = await gh("POST", "/repos/" + forkFull + "/git/blobs", { content: b.buf.toString("base64"), encoding: "base64" }); entri.push({ path: b.path, mode: "100644", type: "blob", sha: bl.sha }); }
+    const tr = await gh("POST", "/repos/" + forkFull + "/git/trees", { base_tree: cm.tree.sha, tree: entri }), judul = "Situs PlexWeb: " + nama;
+    const nc = await gh("POST", "/repos/" + forkFull + "/git/commits", { message: judul, tree: tr.sha, parents: [induk] }), cabangPR = "plexweb-" + nama;
+    try { await gh("POST", "/repos/" + forkFull + "/git/refs", { ref: "refs/heads/" + cabangPR, sha: nc.sha }); } catch (e) { if (e.status === 422) await gh("PATCH", "/repos/" + forkFull + "/git/refs/heads/" + cabangPR, { sha: nc.sha, force: true }); else throw e; }
+    const badan = "Mengajukan situs baru di PlexWeb.\n\n- Alamat setelah digabung: https://plexity.podu.dev/plexweb/" + nama + "\n- Jumlah berkas: " + berkas.length + "\n- Ukuran: " + total + " bita\n- Dibuat dengan `plexity terbitkan " + sumber + " --plexweb " + nama + " --ajukan`\n\nPemilik repo: tinjau isi `plexweb/" + nama + "/` sebelum menggabungkan.";
+    let pr; try { pr = await gh("POST", "/repos/" + up + "/pulls", { title: judul, head: login + ":" + cabangPR, base: cab, body: badan, maintainer_can_modify: true }); }
+    catch (e) { if (e.status === 422 && /already exists/i.test(e.message)) { const l = await gh("GET", "/repos/" + up + "/pulls?state=open&head=" + encodeURIComponent(login + ":" + cabangPR)); pr = l && l[0]; if (!pr) throw e; console.log("Pull request untuk nama ini sudah ada; isinya diperbarui dengan versi terbaru."); } else throw e; }
+    console.log("\nPull request siap: " + pr.html_url + "\nSitusmu tayang di https://plexity.podu.dev/plexweb/" + nama + " setelah pemilik repo menggabungkannya dan GitHub Pages selesai membangun (sekitar 1-2 menit).");
+    return 0;
+  } catch (e) { console.error("ajukan gagal: " + (e.message || e)); return 1; }
+  finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+}
+
+async function cmdTerbitkan(args) {
   const cp = require("child_process");
-  const pos = []; let nama, pesan, repo, tanpaPush = false, pwa;
-  for (let i = 0; i < args.length; i++) { const x = args[i]; if (x === "--plexweb") nama = String(args[++i] || "").trim().toLowerCase(); else if (x === "--pesan") pesan = String(args[++i] || ""); else if (x === "--repo") repo = args[++i]; else if (x === "--pwa") pwa = args[++i]; else if (x === "--tanpa-push") tanpaPush = true; else if (!x.startsWith("--")) pos.push(x); }
+  const pos = []; let nama, pesan, repo, tanpaPush = false, pwa, ajukan = false, ke = "Termalk-X/plexity@main";
+  for (let i = 0; i < args.length; i++) { const x = args[i]; if (x === "--plexweb") nama = String(args[++i] || "").trim().toLowerCase(); else if (x === "--pesan") pesan = String(args[++i] || ""); else if (x === "--repo") repo = args[++i]; else if (x === "--pwa") pwa = args[++i]; else if (x === "--tanpa-push") tanpaPush = true; else if (x === "--ajukan") ajukan = true; else if (x === "--ke") ke = String(args[++i] || ""); else if (!x.startsWith("--")) pos.push(x); }
   if (nama === undefined && pos.length > 1) nama = pos[1].toLowerCase();
-  if (!nama || !/^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/.test(nama)) { console.error("Pemakaian: plexity terbitkan <folder> --plexweb <nama> [--pesan \"teks\"] [--repo folder] [--pwa nama] [--tanpa-push]\nContoh: plexity terbitkan situs --plexweb plek\nNama berisi 1-40 huruf, angka, atau tanda hubung."); return 1; }
+  if (!nama || !/^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/.test(nama)) { console.error("Pemakaian: plexity terbitkan <folder> --plexweb <nama> [--pesan \"teks\"] [--repo folder] [--pwa nama] [--tanpa-push]\n        plexity terbitkan <folder> --plexweb <nama> --ajukan [--ke pemilik/repo@cabang]   (fork + pull request, token di GITHUB_TOKEN)\nContoh: plexity terbitkan situs --plexweb plek\nNama berisi 1-40 huruf, angka, atau tanda hubung."); return 1; }
+  if (ajukan) return ajukanKeGitHub({ nama, sumber: pos[0] || "situs", ke, pwa });
   const git = (a, o) => cp.spawnSync("git", a, Object.assign({ encoding: "utf8" }, o || {}));
   let top = repo ? path.resolve(repo) : null;
   if (!top) { const r = git(["rev-parse", "--show-toplevel"]); if (r.error || r.status !== 0) { console.error("Jalankan perintah ini di dalam folder repo git PleXity, atau tambahkan --repo <folder repo>."); return 1; } top = r.stdout.trim(); }
   else if (!fs.existsSync(path.join(top, ".git"))) { console.error("Folder bukan repo git: " + top); return 1; }
-  const keluar = path.join(top, "plexweb", nama), arg = [pos[0] || "situs", "--plexweb", nama, "--keluar", keluar]; if (pwa) arg.push("--pwa", pwa);
+  const keluar = path.join(top, "plexweb", nama), arg = [pos[0] || "situs", "--plexweb", nama, "--keluar", keluar, "--timpa", "--tanpa-petunjuk"]; if (pwa) arg.push("--pwa", pwa);
   const k = cmdBangun(arg); if (k) return k;
   const rel = path.join("plexweb", nama);
-  let r = git(["-C", top, "add", "-A", "--", rel]); if (r.status !== 0) { console.error("git add gagal: " + (r.stderr || "").trim()); return 1; }
-  const diff = git(["-C", top, "diff", "--cached", "--quiet", "--", rel]);
+  const penanda = ":(exclude)" + rel.split(path.sep).join("/") + "/.plexity-bangun", ruang = [rel.split(path.sep).join("/"), penanda];
+  let r = git(["-C", top, "add", "-A", "--", ...ruang]); if (r.status !== 0) { console.error("git add gagal: " + (r.stderr || "").trim()); return 1; }
+  const diff = git(["-C", top, "diff", "--cached", "--quiet", "--", ...ruang]);
   if (diff.status === 0) { console.log("\nTidak ada perubahan untuk di-commit; situs sudah sama dengan yang ada di repo."); }
-  else { r = git(["-C", top, "commit", "-m", pesan || ("situs " + nama), "--", rel], { stdio: "inherit" }); if (r.status !== 0) { console.error("git commit gagal."); return 1; } }
+  else { r = git(["-C", top, "commit", "-m", pesan || ("situs " + nama), "--", ...ruang], { stdio: "inherit" }); if (r.status !== 0) { console.error("git commit gagal."); return 1; } }
   if (tanpaPush) { console.log("\nDilewati: git push (--tanpa-push). Jalankan sendiri: git -C " + top + " push"); return 0; }
   console.log("\nMengirim ke GitHub (git push)...");
   r = git(["-C", top, "push"], { stdio: "inherit" }); if (r.status !== 0) { console.error("git push gagal. Situs sudah di-commit lokal; perbaiki masalahnya lalu jalankan: git -C " + top + " push"); return 1; }

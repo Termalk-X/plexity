@@ -68,31 +68,107 @@ pre.code{margin:0;padding:12px 14px;background:#0b1324;color:#e2e8f0;border-radi
 <style>.xx{font-style:normal;font-weight:800;background:linear-gradient(135deg,#60a5fa,#c084fc);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#a78bfa}</style>
 <link rel="stylesheet" href="/plexity-ui.css">
 <script src="/plexity-ui.js" defer></script>
+<style id="tampilan138">
+/* ===== Tampilan 13.8 zTz (belajar) ===== */
+:root{--r138:18px}
+[hidden]{display:none!important}
+.bl-wrap{max-width:1180px;padding:24px 18px 96px}
+.bl-hero{position:relative;overflow:hidden;display:grid;grid-template-columns:1.3fr 1fr;gap:18px 28px;align-items:center;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--border));border-radius:24px;padding:26px 28px;background:linear-gradient(135deg,var(--accent-soft),transparent 75%),var(--panel);box-shadow:var(--px-shadow)}
+.bl-hero::after{content:"";position:absolute;right:-70px;top:-70px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--px2) 30%,transparent),transparent 68%);pointer-events:none}
+.bl-hero>*{position:relative;z-index:1}
+.bl-hero h1{margin:0 0 6px;font-size:clamp(28px,5vw,42px);letter-spacing:-.02em;font-weight:800}
+.bl-hero .lead{margin:0}
+.bl-prog .bar{height:10px}
+.bl-progrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}
+.bl-all{grid-column:1/-1;padding:10px 16px;border-radius:12px;background:#15803d;color:#fff;font-weight:600}
+.bl-layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;margin-top:20px;align-items:start}
+.bl-side{min-width:0;position:sticky;top:72px;max-height:calc(100vh - 92px);overflow:auto;border:1px solid var(--border);border-radius:var(--r138);background:var(--panel);padding:8px;box-shadow:var(--px-shadow)}
+.bl-side>summary{display:none}
+.bl-list{display:flex;flex-direction:column;gap:2px}
+.bl-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border:0;background:transparent;border-radius:12px;cursor:pointer;color:var(--text);font-size:14px;line-height:1.3;transition:background .15s}
+.bl-item:hover{background:var(--panel2)}
+.bl-item .n{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;border:1px solid var(--border);color:var(--muted);background:var(--panel)}
+.bl-item.done .n{background:#15803d;border-color:#15803d;color:#fff}
+.bl-item.on{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--px1);font-weight:600}
+.bl-item.on .n{background:linear-gradient(135deg,var(--px1),var(--px2));border-color:transparent;color:#fff}
+.bl-item .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bl-item em{font-style:normal;font-weight:700;color:#166534}
+html[data-theme=dark] .bl-item em{color:#4ade80}
+#lesson{padding:22px 24px;border-radius:var(--r138);box-shadow:var(--px-shadow);scroll-margin-top:72px}
+.bl-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bl-stat{font-size:12.5px;padding:2px 10px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
+.bl-stat.ok{background:#15803d;border-color:#15803d;color:#fff}
+.bl-title{margin:8px 0 0;font-size:clamp(22px,3.4vw,28px);letter-spacing:-.01em}
+.bl-text{margin-top:10px}
+.bl-text pre.code{margin:10px 0}
+.bl-task{margin:14px 0 12px;padding:12px 16px;border-left:4px solid var(--px1);background:var(--accent-soft);border-radius:0 12px 12px 0}
+.ed{height:300px;border-radius:14px;box-shadow:inset 0 1px 0 #ffffff0a}
+.bl-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.bl-tools .sp{flex:1}
+.bl-kbd{margin-top:8px;font-size:12.5px;color:var(--muted)}
+.bl-kbd kbd{font:inherit;font-size:12px;border:1px solid var(--border);border-radius:5px;padding:0 5px;background:var(--panel2)}
+.out{border:1px solid var(--border);border-radius:12px}
+.bl-nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+.bl-nav .btn{flex:1 1 0;min-width:0;max-width:50%;flex-direction:column;align-items:flex-start;gap:0;white-space:normal;text-align:left;padding:10px 14px;line-height:1.35}
+.bl-nav #bNext{align-items:flex-end;text-align:right}
+.bl-nav .btn small{font-size:12px}
+.bl-nav .btn span{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}
+@media(max-width:899px){
+  .bl-hero{grid-template-columns:minmax(0,1fr);padding:22px 18px;border-radius:20px}
+  .bl-layout{grid-template-columns:minmax(0,1fr);gap:14px}
+  .bl-side{position:static;max-height:none;padding:0}
+  .bl-side>summary{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;list-style:none;padding:12px 16px;font-weight:600}
+  .bl-side>summary::-webkit-details-marker{display:none}
+  .bl-side>summary::after{content:"\25BE";margin-left:6px;color:var(--muted);transition:transform .2s}
+  .bl-side[open]>summary::after{transform:rotate(180deg)}
+  .bl-side>summary small{margin-left:auto;font-weight:500;color:var(--muted)}
+  .bl-list{max-height:50vh;overflow:auto;padding:0 8px 8px}
+  #lesson{padding:16px 14px}
+  .ed{height:250px}
+}
+@media(max-width:520px){.bl-wrap{padding:14px 10px 96px}.bl-tools .sp{display:none}}
+@media print{.nav,.bl-side,.bl-tools,.bl-nav,.px-fab{display:none!important}}
+</style>
 </head>
 <body>
 <div id="nav"></div>
-<div class="wrap">
-  <h1>Belajar Ple<i class="xx">X</i>ity</h1>
-  <p class="lead">Lima belas pelajaran singkat. Tulis kodenya, tekan <b>Periksa jawaban</b>, dan lihat langsung apakah programmu benar.</p>
-  <div class="bar" style="margin:14px 0 6px"><i id="prog"></i></div>
-  <div style="color:var(--muted);font-size:13px" id="progtxt"></div>
-  <div id="chips" style="display:flex;gap:6px;flex-wrap:wrap;margin:14px 0"></div>
-  <div class="card" id="lesson">
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="tag" id="lno"></span><h2 style="margin:0" id="ltitle"></h2></div>
-    <div id="ltext" style="margin-top:8px"></div>
-    <div style="margin:12px 0 8px;padding:10px 14px;border-left:4px solid var(--accent);background:var(--panel2);border-radius:0 10px 10px 0"><b>Tugas:</b> <span id="ltask"></span></div>
-    <div id="editor"></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-      <button class="btn pri" id="bRun">&#9654; Jalankan</button>
-      <button class="btn blue" id="bCheck">Periksa jawaban</button>
-      <button class="btn" id="bHint">Lihat solusi</button>
-      <button class="btn" id="bComp">Buka di Compiler &#8599;</button>
-      <button class="btn" id="bReset">Ulangi</button>
+<div class="wrap bl-wrap">
+  <header class="bl-hero">
+    <div>
+      <h1>Belajar Ple<i class="xx">X</i>ity</h1>
+      <p class="lead"><b id="bl-n">0</b> pelajaran singkat. Tulis kodenya, tekan <b>Periksa jawaban</b>, dan lihat langsung apakah programmu benar.</p>
     </div>
-    <div class="out" id="out"></div>
-    <div class="res" id="res"></div>
-    <div style="display:flex;justify-content:space-between;margin-top:16px;gap:8px">
-      <button class="btn" id="bPrev">&larr; Sebelumnya</button><button class="btn blue" id="bNext">Berikutnya &rarr;</button>
+    <div class="bl-prog">
+      <div class="bar"><i id="prog"></i></div>
+      <div class="bl-progrow"><span id="progtxt"></span><button class="btn blue sm" id="bl-go" type="button"></button></div>
+    </div>
+    <div class="bl-all" id="bl-all" hidden>Selamat! Semua pelajaran sudah selesai &#10003;</div>
+  </header>
+  <div class="bl-layout">
+    <details class="bl-side" id="side" open>
+      <summary><span>Daftar pelajaran</span><small id="bl-cur"></small></summary>
+      <div id="chips" class="bl-list"></div>
+    </details>
+    <div class="card" id="lesson">
+      <div class="bl-head"><span class="tag" id="lno"></span><span class="bl-stat" id="lstat"></span></div>
+      <h2 id="ltitle" class="bl-title"></h2>
+      <div id="ltext" class="bl-text"></div>
+      <div class="bl-task"><b>Tugas:</b> <span id="ltask"></span></div>
+      <div id="editor"></div>
+      <div class="bl-tools">
+        <button class="btn pri" id="bRun" type="button">&#9654; Jalankan</button>
+        <button class="btn blue" id="bCheck" type="button">Periksa jawaban</button>
+        <span class="sp"></span>
+        <button class="btn" id="bHint" type="button">Lihat solusi</button>
+        <button class="btn" id="bComp" type="button">Buka di Compiler &#8599;</button>
+        <button class="btn" id="bReset" type="button">Ulangi</button>
+      </div>
+      <div class="bl-kbd"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> menjalankan, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> memeriksa jawaban.</div>
+      <div class="out" id="out"></div>
+      <div class="res" id="res"></div>
+      <div class="bl-nav">
+        <button class="btn" id="bPrev" type="button"></button><button class="btn blue" id="bNext" type="button"></button>
+      </div>
     </div>
   </div>
 </div>
@@ -101,7 +177,7 @@ pre.code{margin:0;padding:12px 14px;background:#0b1324;color:#e2e8f0;border-radi
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "13.3 zTz";
+const VERSION = "13.9 zTz";
 const MAX_DEPTH = 5000;
 const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'", "tetap": "Konstanta yang tidak bisa diubah: tetap PI2 = 6.28", "uji": "Blok uji otomatis: uji \"nama\" { pastikan 1 + 1 adalah 2 }"};
 const SOFT_DOCS = {"akhir": "Penutup blok tanpa kurung kurawal: jika x > 5 ... akhir", "hapuskan": "Hapus (del): hapuskan x, hapuskan daftar[0], hapuskan kamus[\"a\"]", "umum": "Variabel global (global): umum total, di dalam fungsi", "luar": "Variabel fungsi pembungkus (nonlocal): luar hitung", "dari": "Ambil sebagian berkas (from): dari \"alat.pxy\" ambil sapa, pamit", "lambda": "Fungsi kecil gaya Python: lambda x, y => x + y", "ataujika": "Sama dengan 'lain jika' (elif): ataujika kondisi { }", "sukses": "Blok try-else: jalan jika 'coba' tidak error: sukses { }", "hasilkan_dari": "Hasilkan semua isi (yield from): hasilkan_dari daftar", "ketika": "Peristiwa di halaman web: ketika klik \"#tombol\" { ... }, juga ketika setiap 1000 { ... } dan ketika setelah 2000 { ... }", "cetak": "Fungsi cetak (print): cetak(\"halo\", 5)", "adalah bukan": "Bukan sama dengan (is not): x adalah bukan kosong"};
@@ -5807,15 +5883,28 @@ const ed=miniEditor($("#editor"),"");
 let cur=Math.min(st.cur||0,LESSONS.length-1);
 function chips(){
   const c=$("#chips");c.innerHTML="";
-  LESSONS.forEach(function(l,i){const b=document.createElement("button");b.className="btn sm"+(i===cur?" blue":"");b.textContent=(st.done[i]?"\u2713 ":"")+(i+1);b.title=l.judul;b.onclick=function(){go(i);};c.appendChild(b);});
+  LESSONS.forEach(function(l,i){const b=document.createElement("button");b.type="button";b.className="bl-item"+(i===cur?" on":"")+(st.done[i]?" done":"");b.setAttribute("aria-current",i===cur?"step":"false");b.title=l.judul;
+    b.innerHTML='<i class="n"></i><span class="t"></span><em aria-hidden="true"></em>';$(".n",b).textContent=i+1;$(".t",b).textContent=l.judul;$("em",b).textContent=st.done[i]?"\u2713":"";
+    b.onclick=function(){go(i);if(window.innerWidth<900){$("#side").open=false;$("#lesson").scrollIntoView({behavior:"smooth",block:"start"});}};c.appendChild(b);});
   const n=Object.keys(st.done).length;$("#prog").style.width=(n/LESSONS.length*100)+"%";$("#progtxt").textContent=n+" dari "+LESSONS.length+" pelajaran selesai";
+  $("#bl-n").textContent=LESSONS.length;$("#bl-cur").textContent="Pelajaran "+(cur+1)+" dari "+LESSONS.length;
+  $("#bl-all").hidden=n<LESSONS.length;
+  let nx=-1;for(let k=0;k<LESSONS.length;k++){const j=(cur+k)%LESSONS.length;if(!st.done[j]){nx=j;break;}}
+  const g=$("#bl-go");g.hidden=nx<0;g.dataset.i=nx;g.textContent=(n===0?"Mulai pelajaran ":"Lanjut ke pelajaran ")+(nx+1);
+  const stt=$("#lstat");stt.textContent=st.done[cur]?"Selesai \u2713":"Belum selesai";stt.className="bl-stat"+(st.done[cur]?" ok":"");
+  const sd=$("#side"),on=$(".bl-item.on",c);if(on&&sd.scrollHeight>sd.clientHeight)sd.scrollTop=Math.max(0,on.offsetTop-sd.clientHeight/2);
 }
+let firstGo=true;
+function toTop(){if(firstGo){firstGo=false;return;}const t=$("#lesson").getBoundingClientRect().top+window.scrollY-72;if(window.scrollY>t)window.scrollTo({top:t,behavior:"smooth"});}
 function go(i){
   st.code[cur]=ed.get();cur=Math.max(0,Math.min(LESSONS.length-1,i));st.cur=cur;save();
   const l=LESSONS[cur];$("#lno").textContent="Pelajaran "+(cur+1);$("#ltitle").textContent=l.judul;$("#ltext").innerHTML=l.teks;$("#ltask").innerHTML=l.tugas;
   $$("#ltext pre.code").forEach(function(p){p.innerHTML=hlCode(p.textContent);});
   ed.set(st.code[cur]!==undefined?st.code[cur]:l.starter);$("#out").textContent="";$("#res").innerHTML="";
-  $("#bPrev").disabled=cur===0;$("#bNext").textContent=cur===LESSONS.length-1?"Selesai \u2713":"Berikutnya \u2192";chips();window.scrollTo({top:0,behavior:"smooth"});
+  $("#bPrev").disabled=cur===0;
+  $("#bPrev").innerHTML='<small>\u2190 Sebelumnya</small><span></span>';$("#bPrev span").textContent=cur>0?LESSONS[cur-1].judul:"\u2014";
+  $("#bNext").innerHTML='<small></small><span></span>';$("#bNext small").textContent=cur===LESSONS.length-1?"Selesai \u2713":"Berikutnya \u2192";$("#bNext span").textContent=cur<LESSONS.length-1?LESSONS[cur+1].judul:"Periksa semua pelajaran";
+  chips();toTop();
 }
 $("#bPrev").onclick=function(){go(cur-1);};
 $("#bNext").onclick=function(){if(cur===LESSONS.length-1){toast(Object.keys(st.done).length===LESSONS.length?"Selamat, semua pelajaran selesai!":"Masih ada pelajaran yang belum selesai");}else go(cur+1);};
@@ -5840,6 +5929,9 @@ $("#bCheck").onclick=async function(){
   const all=rows.every(function(r){return r.ok;});
   if(all){st.done[cur]=true;st.code[cur]=ed.get();save();chips();toast("Benar! Pelajaran selesai \u2713");}
 };
+$("#bl-go").onclick=function(){const i=parseInt(this.dataset.i,10);if(i>=0){go(i);if(window.innerWidth<900){$("#lesson").scrollIntoView({behavior:"smooth",block:"start"});}}};
+(function(){const sd=$("#side"),mq=window.matchMedia("(min-width:900px)");function ap(){if(mq.matches)sd.open=true;}ap();if(!mq.matches)sd.open=false;if(mq.addEventListener)mq.addEventListener("change",ap);})();
+document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&e.key==="Enter"&&!document.querySelector(".modal")){e.preventDefault();e.stopPropagation();(e.shiftKey?$("#bCheck"):$("#bRun")).click();}},true);
 go(cur);
 
 })();
