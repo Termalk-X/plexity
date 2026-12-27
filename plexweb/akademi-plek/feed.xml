@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Akademi Plek</title>
+    <link>https://plexity.podu.dev/plexweb/akademi-plek/</link>
+    <description>Belajar pemrograman berbahasa Indonesia dari nol sampai bisa membuat situs sendiri.</description>
+    <item>
+      <title>Mulai belajar coding dari mana?</title>
+      <link>https://plexity.podu.dev/plexweb/akademi-plek/blog-mulai-dari-mana.html</link>
+      <guid>https://plexity.podu.dev/plexweb/akademi-plek/blog-mulai-dari-mana.html</guid>
+      <description>Mulai belajar coding dari mana?</description>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Mengolah data pertamamu</title>
+      <link>https://plexity.podu.dev/plexweb/akademi-plek/blog-data-pertama.html</link>
+      <guid>https://plexity.podu.dev/plexweb/akademi-plek/blog-data-pertama.html</guid>
+      <description>Mengolah data pertamamu</description>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Menerbitkan situs ke PlexWeb</title>
+      <link>https://plexity.podu.dev/plexweb/akademi-plek/blog-terbitkan-situs.html</link>
+      <guid>https://plexity.podu.dev/plexweb/akademi-plek/blog-terbitkan-situs.html</guid>
+      <description>Menerbitkan situs ke PlexWeb</description>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>
