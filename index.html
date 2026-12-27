@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dokumentasi PleXity 14.6 GE</title>
+<title>Dokumentasi PleXity 14.7 GE</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
-<meta name="description" content="Dokumentasi bahasa pemrograman PleXity 14.6 GE (.pxy): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
+<meta name="description" content="Dokumentasi bahasa pemrograman PleXity 14.7 GE (.pxy): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
 <style>
 :root {
   --bg: #f8fafc; --panel: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
@@ -191,7 +191,7 @@ html[data-theme="dark"] .sidebar a[style*="16a34a"]{color:#4ade80!important}
 <body>
 <header class="topbar">
   <button class="icon-btn" id="menu-btn" aria-label="Menu">&#9776;</button>
-  <a class="brand" href="#pengantar"><span class="logo"><img src="/logo-emblem.png" alt="" width="30" height="30" style="width:100%;height:100%;display:block"></span> Ple<i class="xx">X</i>ity <small>v14.6 GE</small></a>
+  <a class="brand" href="#pengantar"><span class="logo"><img src="/logo-emblem.png" alt="" width="30" height="30" style="width:100%;height:100%;display:block"></span> Ple<i class="xx">X</i>ity <small>v14.7 GE</small></a>
   <span class="spacer"></span>
   <input class="search" id="search" type="search" placeholder="Cari kata kunci atau metode ( / )" aria-label="Cari">
   <a class="icon-btn cmp-btn" aria-label="Compiler" id="cmp-top" href="/plexity-compiler/" target="_blank" rel="noopener">&#9654;<span class="lbl"> Compiler</span></a>
@@ -326,6 +326,7 @@ html[data-theme="dark"] .sidebar a[style*="16a34a"]{color:#4ade80!important}
 <a style="order:-100" href="#versi139">Baru di 13.9 zTz (tantangan)</a>
 <a style="order:-101" href="#versi140">Baru di 14 GE (situs di localhost)</a>
 <a style="order:-102" href="#versi141">Baru di 14.1 GE (terminal)</a>
+<a style="order:-108" href="#versi147">Baru di 14.7 GE (editor mikotor)</a>
 <a style="order:-107" href="#versi146">Baru di 14.6 GE (terminal lengkap)</a>
 <a style="order:-106" href="#versi145">Baru di 14.5 GE (semua sifat CSS)</a>
 <a style="order:-105" href="#versi144">Baru di 14.4 GE (29 metode situs)</a>
@@ -5087,6 +5088,24 @@ terbitkan plekz --folder situs --file main.pxy --ajukan</code></pre></div>
   <div class="note"><b>Pengujian:</b> di Chromium dengan GitHub tiruan: terbitkan dengan <code>--folder</code> dan <code>--file</code> (push dan pull request), program ikut dijalankan tapi tidak ikut terkirim, program rusak membatalkan penerbitan tanpa memanggil GitHub, nama dan opsi salah, sintaks lama, serta semua perintah baru dengan masukan benar dan salah. Belum diuji ke GitHub sungguhan dan di HP-mu.</div>
 </section>
 
+<section id="versi147">
+  <h2>Baru di Ple<i class="xx">X</i>ity 14.7 GE: editor kode mikotor</h2>
+  <p><code>mikotor</code> (minz kogx editor) adalah editor kode layar penuh di Terminal PleXity. Namanya memang agak aneh, tapi isinya serius.</p>
+  <div class="example"><div class="bar"><span class="grow">terminal</span></div><pre><code>mikotor main.pxy
+mikotor situs/index.html +25</code></pre></div>
+  <ul>
+    <li><b>Sorotan sintaks</b> untuk .pxy (kata kunci, modul, fungsi, string dengan interpolasi, komentar), .html, .css, .json, dan .md.</li>
+    <li><b>Cek sintaks langsung:</b> galat PleXity muncul di bilah status dan menandai barisnya; ketuk untuk melompat. Peringatan seperti variabel tak terpakai juga tampil.</li>
+    <li><b>Saran dan petunjuk:</b> ketik <code>situs.hal</code> untuk daftar metode modul; di dalam <code>situs.halaman(</code> tampil tanda tangan fungsi dan argumen yang sedang diisi.</li>
+    <li><b>Isi otomatis:</b> kurung dan kutip berpasangan, indentasi otomatis setelah <code>fungsi</code>, <code>jika</code>, <code>{</code>, dan sejenisnya; Backspace menghapus pasangan dan satu tingkat indentasi.</li>
+    <li><b>Jalankan di tempat:</b> keluaran dan <code>masukan()</code> tampil di panel bawah; ketuk galat untuk ke barisnya.</li>
+    <li><b>Ramah HP:</b> bilah tombol (Simpan, Jalan, Cari, simbol, undo), draf otomatis yang pulih bila tab tertutup sebelum disimpan, ukuran huruf dan bungkus baris yang diingat.</li>
+  </ul>
+  <h3>Pintasan</h3>
+  <table><thead><tr><th>Tombol</th><th>Fungsi</th></tr></thead><tbody><tr><td><code>Ctrl+S</code></td><td>Simpan</td></tr><tr><td><code>Ctrl+Enter</code></td><td>Simpan lalu jalankan (.pxy), atau pratinjau (.html)</td></tr><tr><td><code>Esc / Ctrl+Q</code></td><td>Keluar; kalau ada perubahan, tekan sekali lagi untuk membuang</td></tr><tr><td><code>Ctrl+F, Ctrl+H, F3</code></td><td>Cari, ganti, hasil berikutnya (Enter atau Shift+Enter di kolom cari; Ctrl+Enter di kolom ganti = ganti semua)</td></tr><tr><td><code>Ctrl+G</code></td><td>Ke baris nomor</td></tr><tr><td><code>Ctrl+Z, Ctrl+Y</code></td><td>Batalkan dan ulangi</td></tr><tr><td><code>Tab, Shift+Tab</code></td><td>Geser kanan dan kiri (satu atau banyak baris); Tab menerima saran bila ada</td></tr><tr><td><code>Ctrl+/</code></td><td>Komentar baris (# untuk .pxy, /* */ untuk .css, &lt;!-- --&gt; untuk .html)</td></tr><tr><td><code>Ctrl+D</code></td><td>Gandakan baris atau pilihan</td></tr><tr><td><code>Alt+Atas, Alt+Bawah</code></td><td>Pindahkan baris</td></tr><tr><td><code>Ctrl+Shift+K</code></td><td>Hapus baris</td></tr><tr><td><code>Ctrl+Shift+F</code></td><td>Rapikan kode .pxy (ditolak kalau makna program berubah)</td></tr><tr><td><code>Alt+Z</code></td><td>Bungkus baris</td></tr></tbody></table>
+  <div class="note"><b>Pengujian:</b> di Chromium desktop dan tampilan HP: ketik dengan indentasi dan pasangan otomatis, simpan, undo dan redo, cari dan ganti, komentar, gandakan, pindah baris, saran dan petunjuk argumen, jalankan dengan masukan dan galat, draf yang pulih setelah muat ulang, sorotan untuk html, css, json, dan md, serta berkas ratusan baris. <b>Belum diuji</b> dengan papan ketik layar Android (GBoard) dan di HP-mu; kalau Enter atau kurung otomatis tidak bereaksi di sana, pakai bilah tombol. Editor ini hanya ada di terminal peramban, belum di Termux.</div>
+</section>
+
 <section id="tinyurzscript">
   <h2>Skrip halaman dengan TinyurzScript</h2>
   <p>PleXity web memakai skrip dari <b>Tinyurz</b> (TinyurzSc) untuk membuat halaman interaktif. Tinyurz adalah bahasa terpisah dengan dokumentasinya sendiri di situs Tinyurz; di sini hanya cara memasang skripnya di halaman PleXity.</p>
@@ -6091,13 +6110,13 @@ Halo Alkha!</pre>
 </section>
 </main>
 
-<footer>Dokumentasi PleXity 14.6 GE &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter PleXity.</footer>
+<footer>Dokumentasi PleXity 14.7 GE &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter PleXity.</footer>
 
 <script>
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "14.6 GE";
+const VERSION = "14.7 GE";
 const MAX_DEPTH = 5000;
 const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'", "tetap": "Konstanta yang tidak bisa diubah: tetap PI2 = 6.28", "uji": "Blok uji otomatis: uji \"nama\" { pastikan 1 + 1 adalah 2 }"};
 const SOFT_DOCS = {"akhir": "Penutup blok tanpa kurung kurawal: jika x > 5 ... akhir", "hapuskan": "Hapus (del): hapuskan x, hapuskan daftar[0], hapuskan kamus[\"a\"]", "umum": "Variabel global (global): umum total, di dalam fungsi", "luar": "Variabel fungsi pembungkus (nonlocal): luar hitung", "dari": "Ambil sebagian berkas (from): dari \"alat.pxy\" ambil sapa, pamit", "lambda": "Fungsi kecil gaya Python: lambda x, y => x + y", "ataujika": "Sama dengan 'lain jika' (elif): ataujika kondisi { }", "sukses": "Blok try-else: jalan jika 'coba' tidak error: sukses { }", "hasilkan_dari": "Hasilkan semua isi (yield from): hasilkan_dari daftar", "ketika": "Peristiwa di halaman web: ketika klik \"#tombol\" { ... }, juga ketika setiap 1000 { ... } dan ketika setelah 2000 { ... }", "cetak": "Fungsi cetak (print): cetak(\"halo\", 5)", "adalah bukan": "Bukan sama dengan (is not): x adalah bukan kosong"};
@@ -11847,7 +11866,7 @@ function helpText() {
   return L.join("\n");
 }
 
-const api = { VERSION, PlexityError, Lexer, Parser, Interpreter, run, check, meta, helpText, toText, KEYWORD_DOCS, periksa(source) { return periksa8(tyzMaybe(source)); }, tyz: tyzKompilasi, TYZ_INTI, tyzBerkas: (s) => tyzKompilasi(s, tyzShebang(String(s)) ? undefined : "mandiri"), TYZ_VERSI, explain(source, message) { return buildHelp(source, message, new Interpreter({ io: {} })); } };
+const api = { VERSION, PlexityError, Lexer, Parser, Interpreter, run, check, meta, helpText, toText, KEYWORD_DOCS, sigs: SIG8, metodeSigs: METH8, periksa(source) { return periksa8(tyzMaybe(source)); }, tyz: tyzKompilasi, TYZ_INTI, tyzBerkas: (s) => tyzKompilasi(s, tyzShebang(String(s)) ? undefined : "mandiri"), TYZ_VERSI, explain(source, message) { return buildHelp(source, message, new Interpreter({ io: {} })); } };
 return api;
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = PlexityCore;
