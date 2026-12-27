@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://plexity.podu.dev/plexweb/akademi-plek/sitemap.xml
