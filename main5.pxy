@@ -1,0 +1,226 @@
+# akademi.pxy : situs multi-halaman "Akademi Plek" (kursus pemrograman)
+# Dibuat dari data: satu daftar kursus menghasilkan beranda, katalog, halaman tiap kursus, blog, dan feed.
+tetap NAMA = "akademi-plek"
+tetap JUDUL = "Akademi Plek"
+tetap DESKRIPSI = "Belajar pemrograman berbahasa Indonesia dari nol sampai bisa membuat situs sendiri."
+tetap URL_DASAR = "https://plexity.podu.dev/plexweb/akademi-plek"
+tetap TEMA = "ungu"
+
+# ---------- Data ----------
+kursus = [
+    {slug: "dasar", nama: "Dasar Pemrograman", level: "Pemula", jam: 12, harga: 150000,
+     ringkas: "Variabel, percabangan, perulangan, dan fungsi dengan PleXity.",
+     materi: ["Variabel dan tipe data", "Percabangan jika dan lain", "Perulangan untuk dan ulang", "Fungsi dan kembali"],
+     proyek: "Kalkulator tabungan"},
+    {slug: "data", nama: "Olah Data", level: "Menengah", jam: 16, harga: 250000,
+     ringkas: "Daftar, kamus, statistik, dan membuat laporan dari data nyata.",
+     materi: ["Daftar dan kamus", "Statistik dasar", "Membaca dan menulis berkas", "Laporan otomatis"],
+     proyek: "Laporan penjualan kedai"},
+    {slug: "situs", nama: "Bikin Situs", level: "Menengah", jam: 20, harga: 350000,
+     ringkas: "Merakit situs multi-halaman dan menerbitkannya ke PlexWeb.",
+     materi: ["Komponen situs", "Navigasi responsif", "Tema dan gaya", "Terbitkan ke PlexWeb"],
+     proyek: "Situs usaha sendiri"},
+    {slug: "mahir", nama: "Kelas dan Pengujian", level: "Mahir", jam: 18, harga: 450000,
+     ringkas: "Kelas, penanganan galat, dan pengujian otomatis dengan blok uji.",
+     materi: ["Kelas dan pewarisan", "Coba dan tangkap", "Blok uji", "Merapikan kode"],
+     proyek: "Pustaka kecil bertes"}
+]
+
+artikel = [
+    {slug: "mulai-dari-mana", judul: "Mulai belajar coding dari mana?", tanggal: "2026-12-01",
+     isi: "## Mulai kecil\n\nPilih satu masalah **kecil** yang kamu temui sehari-hari, lalu selesaikan dengan kode.\n\n- Catat pengeluaran\n- Hitung diskon\n- Buat daftar belanja\n\n> Konsisten sepuluh menit sehari mengalahkan sepuluh jam sekali sebulan."},
+    {slug: "data-pertama", judul: "Mengolah data pertamamu", tanggal: "2026-12-10",
+     isi: "## Langkahnya\n\n1. Kumpulkan data dalam daftar\n2. Hitung ringkasan dengan `statistik`\n3. Tampilkan sebagai tabel\n\nContoh sederhana: rata-rata nilai satu kelas dihitung dalam tiga baris."},
+    {slug: "terbitkan-situs", judul: "Menerbitkan situs ke PlexWeb", tanggal: "2026-12-20",
+     isi: "## Satu perintah\n\nJalankan `plexity terbitkan situs --plexweb namamu --ajukan`.\n\nPull request diperiksa otomatis; kalau lolos, situsmu tayang dalam beberapa menit."}
+]
+
+# ---------- Fungsi bantu ----------
+fungsi rupiah(n) {
+    kembali uang.rupiah(n)
+}
+
+fungsi cari_kursus(slug) {
+    untuk k dalam kursus {
+        jika k.slug adalah slug {
+            kembali k
+        }
+    }
+    lempar "Kursus tidak ditemukan: " + slug
+}
+
+fungsi label_level(level) {
+    pilih level {
+        kasus "Pemula" { kembali "🟢 Pemula" }
+        kasus "Menengah" { kembali "🟡 Menengah" }
+        bawaan { kembali "🔴 " + level }
+    }
+}
+
+fungsi jejak_kursus(nama) {
+    j = {Beranda: "index.html", Kursus: "kursus.html"}
+    j[nama] = ""
+    kembali j
+}
+
+fungsi jejak_blog(judul) {
+    j = {Beranda: "index.html", Blog: "blog.html"}
+    j[judul] = ""
+    kembali j
+}
+
+fungsi jumlah_jam() {
+    total = 0
+    untuk k dalam kursus {
+        total = total + k.jam
+    }
+    kembali total
+}
+
+# ---------- Gaya ----------
+gaya_khusus = situs.gaya({
+    ".kartu": {border_radius: "16px", transition: "transform .15s"},
+    ".kartu:hover": {transform: "translateY(-3px)"},
+    ".lencana": {display: "inline-block", padding: "2px 10px", border_radius: "999px", background: "#ede9fe", font_size: ".85rem"},
+    ".gulir": {overflow_x: "auto"},
+    ".meta-artikel": {color: "#6b7280", font_size: ".9rem"}
+})
+
+# ---------- Bagian bersama ----------
+menu = situs.navigasi_responsif(JUDUL, {Beranda: "index.html", Kursus: "kursus.html", Blog: "blog.html", Kontak: "kontak.html"})
+kaki = situs.kaki("&copy; 2026 " + JUDUL + ". Dibuat dengan PleXity.")
+
+fungsi bungkus(judul, isi, deskripsi) {
+    kembali situs.halaman(judul + " - " + JUDUL, [menu] + isi + [kaki], TEMA, {deskripsi: deskripsi, gaya: gaya_khusus})
+}
+
+# ---------- Beranda ----------
+kartu_kursus = []
+tab_kursus = []
+untuk k dalam kursus {
+    kartu_kursus = kartu_kursus + [situs.kartu(k.nama, situs.render([
+        situs.sebaris(label_level(k.level), {class: "lencana"}),
+        situs.paragraf(k.ringkas),
+        situs.paragraf(rupiah(k.harga) + " · " + teks(k.jam) + " jam"),
+        situs.tombol("Lihat kursus", "kursus-" + k.slug + ".html")
+    ]))]
+    tab_kursus = tab_kursus + [[k.nama, situs.render([situs.paragraf(k.ringkas), situs.daftar(k.materi, salah)])]]
+}
+
+paket = []
+untuk k dalam kursus {
+    paket = paket + [{nama: k.nama, harga: rupiah(k.harga), periode: teks(k.jam) + " jam", fitur: k.materi, tombol: "Daftar", tujuan: "kontak.html", sorot: k.slug adalah "situs"}]
+}
+
+beranda = [
+    situs.hero(JUDUL, DESKRIPSI, "Lihat kursus", "kursus.html"),
+    situs.statistik({teks(panjang(kursus)): "kursus", teks(jumlah_jam()) + " jam": "materi", "4,9": "rating peserta"}),
+    situs.fitur([
+        {ikon: "🧭", judul: "Terarah", teks: "Jalur belajar jelas dari pemula sampai mahir."},
+        {ikon: "🛠️", judul: "Praktik", teks: "Setiap kursus berakhir dengan proyek nyata."},
+        {ikon: "🤝", judul: "Ditemani", teks: "Tanya jawab dengan mentor tiap pekan."}
+    ]),
+    situs.bagian("Kursus unggulan", situs.kolom(kartu_kursus)),
+    situs.bagian("Intip materinya", situs.tab(tab_kursus)),
+    situs.bagian("Cara belajarnya", situs.tahap([
+        ["Daftar", "Pilih kursus dan isi formulir singkat."],
+        ["Belajar", "Ikuti materi dan kerjakan latihan."],
+        ["Bangun", "Selesaikan proyek akhir bersama mentor."],
+        ["Terbitkan", "Tayangkan karyamu ke PlexWeb."]
+    ])),
+    situs.bagian("Biaya", situs.harga(paket)),
+    situs.testimoni([
+        {isi: "Dari nol, dua bulan kemudian situs usaha saya tayang.", nama: "Rina", peran: "Pemilik toko kain"},
+        {isi: "Bahasanya Indonesia, jadi tidak takut salah paham.", nama: "Bima", peran: "Mahasiswa"}
+    ]),
+    situs.bagian("Pertanyaan umum", situs.faq({
+        "Perlu bisa coding dulu?": "Tidak. Kursus Dasar mulai dari nol.",
+        "Berapa lama tiap kursus?": "Antara 12 dan 20 jam, bebas diatur sendiri.",
+        "Ada sertifikat?": "Ada, setelah proyek akhir disetujui mentor."
+    })),
+    situs.cta("Siap mulai?", "Pendaftaran dibuka sepanjang tahun.", "Daftar sekarang", "kontak.html")
+]
+
+# ---------- Katalog ----------
+baris_tabel = []
+untuk k dalam kursus {
+    baris_tabel = baris_tabel + [{Kursus: k.nama, Level: k.level, Durasi: teks(k.jam) + " jam", Harga: rupiah(k.harga)}]
+}
+halaman_kursus = [
+    situs.remah({Beranda: "index.html", Kursus: ""}),
+    situs.judul("Semua kursus", 1),
+    situs.paragraf("Total " + teks(panjang(kursus)) + " kursus dengan " + teks(jumlah_jam()) + " jam materi."),
+    situs.kotak(situs.tabel_data(baris_tabel, ["Kursus", "Level", "Durasi", "Harga"]), {class: "gulir"}),
+    situs.kolom(kartu_kursus)
+]
+
+# ---------- Halaman tiap kursus (dibuat dari data) ----------
+halaman = {}
+untuk k dalam kursus {
+    isi = [
+        situs.remah(jejak_kursus(k.nama)),
+        situs.judul(k.nama, 1),
+        situs.paragraf(situs.sebaris(label_level(k.level), {class: "lencana"})),
+        situs.paragraf(k.ringkas),
+        situs.bagian("Materi", situs.daftar(k.materi, benar)),
+        situs.bagian("Proyek akhir", situs.paragraf(k.proyek)),
+        situs.bagian("Biaya", situs.paragraf(rupiah(k.harga) + " untuk " + teks(k.jam) + " jam materi.")),
+        situs.tombol("Daftar kursus ini", "kontak.html")
+    ]
+    halaman["kursus-" + k.slug + ".html"] = bungkus(k.nama, isi, k.ringkas)
+}
+
+# ---------- Blog (Markdown) ----------
+kartu_blog = []
+untuk a dalam artikel {
+    kartu_blog = kartu_blog + [situs.kartu(a.judul, situs.render([
+        situs.paragraf(a.tanggal),
+        situs.tautan("Baca selengkapnya", "blog-" + a.slug + ".html")
+    ]))]
+    halaman["blog-" + a.slug + ".html"] = bungkus(a.judul, [
+        situs.remah(jejak_blog(a.judul)),
+        situs.judul(a.judul, 1),
+        situs.paragraf(a.tanggal),
+        situs.markdown(a.isi)
+    ], a.judul)
+}
+halaman_blog = [situs.judul("Blog", 1), situs.paragraf("Catatan singkat untuk yang baru belajar."), situs.kolom(kartu_blog)]
+
+# ---------- Kontak ----------
+halaman_kontak = [
+    situs.judul("Kontak", 1),
+    situs.paragraf("Tanya apa saja atau daftar lewat formulir ini."),
+    situs.formulir_kontak("https://formspree.io/f/contoh", {}),
+    situs.bagian("Jam layanan", situs.jam_buka({"Senin - Jumat": "09.00 - 17.00", Sabtu: "09.00 - 13.00"})),
+    situs.lipat("Syarat pendaftaran", situs.daftar(["Usia minimal 13 tahun", "Punya laptop atau HP", "Semangat belajar"], salah)),
+    situs.tombol_wa("0812-3456-7890", "Halo Akademi Plek, saya mau daftar.")
+]
+
+halaman["index.html"] = bungkus("Beranda", beranda, DESKRIPSI)
+halaman["kursus.html"] = bungkus("Kursus", halaman_kursus, "Daftar kursus " + JUDUL)
+halaman["blog.html"] = bungkus("Blog", halaman_blog, "Catatan belajar pemrograman")
+halaman["kontak.html"] = bungkus("Kontak", halaman_kontak, "Daftar dan tanya " + JUDUL)
+
+proyek = situs.proyek(JUDUL, halaman, {url: URL_DASAR})
+
+# ---------- Feed RSS ----------
+daftar_rss = []
+untuk a dalam artikel {
+    daftar_rss = daftar_rss + [{judul: a.judul, tautan: "blog-" + a.slug + ".html", tanggal: a.tanggal, ringkasan: a.judul}]
+}
+proyek["feed.xml"] = situs.rss(JUDUL, URL_DASAR, DESKRIPSI, daftar_rss)
+
+# ---------- Tulis berkas ----------
+coba {
+    untuk jalur dalam proyek.kunci() {
+        tulis_file("situs/" + jalur, proyek[jalur])
+    }
+    tulis "Situs dibuat: " + teks(panjang(proyek.kunci())) + " berkas di folder situs/"
+} tangkap e {
+    tulis "Gagal menulis situs: " + teks(e)
+}
+
+# ---------- Ajukan ke PlexWeb ----------
+alamat = situs.terbitkan("situs", NAMA, {ajukan: benar})
+tulis "Pull request dibuat. Setelah digabung, situs tayang di:"
+tulis alamat

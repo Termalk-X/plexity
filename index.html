@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dokumentasi PleXity 14.2 GE</title>
+<title>Dokumentasi PleXity 14.3 GE</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
-<meta name="description" content="Dokumentasi bahasa pemrograman PleXity 14.2 GE (.pxy): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
+<meta name="description" content="Dokumentasi bahasa pemrograman PleXity 14.3 GE (.pxy): sintaks, kelas, modul bawaan, kata kunci, metode, dan playground interaktif.">
 <style>
 :root {
   --bg: #f8fafc; --panel: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
@@ -191,7 +191,7 @@ html[data-theme="dark"] .sidebar a[style*="16a34a"]{color:#4ade80!important}
 <body>
 <header class="topbar">
   <button class="icon-btn" id="menu-btn" aria-label="Menu">&#9776;</button>
-  <a class="brand" href="#pengantar"><span class="logo"><img src="/logo-emblem.png" alt="" width="30" height="30" style="width:100%;height:100%;display:block"></span> Ple<i class="xx">X</i>ity <small>v14.2 GE</small></a>
+  <a class="brand" href="#pengantar"><span class="logo"><img src="/logo-emblem.png" alt="" width="30" height="30" style="width:100%;height:100%;display:block"></span> Ple<i class="xx">X</i>ity <small>v14.3 GE</small></a>
   <span class="spacer"></span>
   <input class="search" id="search" type="search" placeholder="Cari kata kunci atau metode ( / )" aria-label="Cari">
   <a class="icon-btn cmp-btn" aria-label="Compiler" id="cmp-top" href="/plexity-compiler/" target="_blank" rel="noopener">&#9654;<span class="lbl"> Compiler</span></a>
@@ -326,6 +326,7 @@ html[data-theme="dark"] .sidebar a[style*="16a34a"]{color:#4ade80!important}
 <a style="order:-100" href="#versi139">Baru di 13.9 zTz (tantangan)</a>
 <a style="order:-101" href="#versi140">Baru di 14 GE (situs di localhost)</a>
 <a style="order:-102" href="#versi141">Baru di 14.1 GE (terminal)</a>
+<a style="order:-104" href="#versi143">Baru di 14.3 GE (PlexWeb pindah)</a>
 <a style="order:-103" href="#versi142">Baru di 14.2 GE (terbitkan)</a>
 </div></details>
 <a href="#tinyurzscript">TinyurzScript di web</a>
@@ -4756,9 +4757,9 @@ plexity layani dist</code></pre></div>
 
 <section id="versi131">
   <h2>Baru di Ple<i class="xx">X</i>ity 13.1 zTz: alamat PlexWeb</h2>
-  <p><code>situs.opensc(nama)</code> mengembalikan alamat situsmu di PlexWeb, yaitu <code>https://plexity.podu.dev/plexweb/</code> diikuti nama yang kamu pilih. Nama diubah ke huruf kecil, spasi di pinggir dibuang, dan harus berisi 1 sampai 40 huruf, angka, atau tanda hubung (tidak diawali atau diakhiri tanda hubung). Nama dengan spasi, titik, garis miring, atau karakter lain ditolak dengan pesan yang jelas.</p>
+  <p><code>situs.opensc(nama)</code> mengembalikan alamat situsmu di PlexWeb, yaitu <code>https://plexweb.podu.dev/</code> diikuti nama yang kamu pilih (sejak 14.3 GE; sebelumnya <code>https://plexity.podu.dev/plexweb/</code>). Nama diubah ke huruf kecil, spasi di pinggir dibuang, dan harus berisi 1 sampai 40 huruf, angka, atau tanda hubung (tidak diawali atau diakhiri tanda hubung). Nama dengan spasi, titik, garis miring, atau karakter lain ditolak dengan pesan yang jelas.</p>
 <div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">alamat = situs.opensc("plek")
-tulis alamat      # https://plexity.podu.dev/plexweb/plek
+tulis alamat      # https://plexweb.podu.dev/plek
 
 tulis_file("index.html", situs.halaman("Situs Plek", [situs.judul("Halo", 1)], "terang", {kanonis: alamat}))</code></pre></div>
   <p>Fungsi ini hanya menyusun alamatnya. Ia tidak mendaftarkan nama atau memeriksa apakah nama itu sudah dipakai, dan tidak mengunggah situsmu; layanan PlexWeb di alamat itulah yang menayangkan situsnya. Hasilnya bisa dipakai di tautan, opsi <code>kanonis</code>, <code>og</code> (<code>url</code>), dan <code>plexity bangun --url</code>.</p>
@@ -4960,18 +4961,35 @@ Situs berjalan di https://plexity.podu.dev/lokal/7262/  (folder 'situs', dilayan
   <div class="note"><b>Pengujian:</b> alurnya diuji di Chromium dengan service worker sungguhan: perintah <code>runlocal</code> dan program yang memanggil <code>situs.runlocal</code>, halaman, CSS, folder, 404, dan berkas tersembunyi lewat alamat <code>/lokal/&lt;port&gt;/</code> di tab lain, pembaruan otomatis saat berkas berubah, <code>lokal</code>, <code>buka</code>, <code>hentikan</code>, bertahan setelah muat ulang, serta pesan galat untuk port dan folder yang salah. Belum diuji di HP-mu dan di server PleXity yang sebenarnya.</div>
 </section>
 
+<section id="versi143">
+  <h2>Baru di Ple<i class="xx">X</i>ity 14.3 GE: PlexWeb pindah ke plexweb.podu.dev</h2>
+  <div class="note"><b>Pemberitahuan:</b> PlexWeb sekarang punya alamat dan repo sendiri: <code>https://plexweb.podu.dev/&lt;nama&gt;</code>, dari repo <code>Termalk-X/plexweb</code>. Situs baru tidak lagi diterbitkan ke <code>plexity.podu.dev/plexweb/&lt;nama&gt;</code>.</div>
+  <p>Yang berubah sejak 14.3 GE:</p>
+  <ul>
+    <li><b>Alamat.</b> <code>situs.opensc(nama)</code>, <code>situs.terbitkan</code>, <code>plexity bangun --plexweb</code> (nilai <code>--url</code> bawaan), dan pesan di terminal sekarang memakai <code>https://plexweb.podu.dev/&lt;nama&gt;</code>.</li>
+    <li><b>Repo tujuan.</b> <code>plexity terbitkan --ajukan</code> dan <code>situs.terbitkan(..., {ajukan: benar})</code> mengajukan pull request ke <code>Termalk-X/plexweb@main</code>. Situs berada di folder <code>&lt;nama&gt;/</code> di akar repo, tidak lagi di <code>plexweb/&lt;nama&gt;/</code>. Tanpa <code>--ajukan</code>, <code>plexity terbitkan</code> menulis ke <code>&lt;nama&gt;/</code> di klon repo yang sedang kamu pakai.</li>
+    <li><b>Penolakan yang menjelaskan.</b> Memakai <code>--ke Termalk-X/plexity@main</code>, atau menerbitkan dari klon repo <code>plexity</code>, ditolak dengan pesan bahwa PlexWeb sudah pindah. Daftar nama yang dicadangkan bertambah: <code>cname</code>, <code>readme</code>, <code>github</code>, <code>nojekyll</code>, <code>robots</code>, <code>404</code>, dan <code>favicon</code>.</li>
+    <li><b>Terminal PleXity.</b> Repo git bawaan berpindah ke <code>Termalk-X/plexweb</code>. Pengaturan lama yang masih menunjuk <code>Termalk-X/plexity</code> dialihkan otomatis, dan sebuah pemberitahuan tampil sekali di awal. Folder <code>plexweb/</code> di terminal tetap menjadi tempat membangun; saat push, awalan <code>plexweb/</code> dibuang.</li>
+    <li><b>Halaman 404 lama.</b> Alamat <code>plexity.podu.dev/plexweb/nama</code> yang tidak ada menampilkan pemberitahuan pindah dan tautan ke alamat barunya.</li>
+    <li><b>Asal terpisah.</b> Situs PlexWeb tidak lagi satu domain dengan dokumentasi, compiler, dan terminal, jadi skrip di situs orang lain tidak bisa membaca <code>localStorage</code> terminalmu. Antar-situs PlexWeb masih satu domain.</li>
+    <li><b>Yang tetap.</b> Aturan nama, jenis berkas, dan batas ukuran sama. Situs yang sudah terbit di alamat lama tetap bisa dibuka selama foldernya belum dihapus dari repo PleXity.</li>
+  </ul>
+  <div class="note"><b>Persiapan di GitHub:</b> repo <code>Termalk-X/plexweb</code> memakai GitHub Pages dengan domain <code>plexweb.podu.dev</code> dan perlu berkas <code>plexity-runtime.js</code> di akarnya, karena situs yang dibangun dengan <code>--plexweb</code> memuat <code>/plexity-runtime.js</code>.</div>
+  <div class="note"><b>Pengujian:</b> di pelari Node dengan peladen GitHub tiruan: pull request memakai jalur <code>&lt;nama&gt;/</code> dan alamat baru, pengecekan nama memakai <code>/contents/&lt;nama&gt;</code>, penolakan <code>--ke Termalk-X/plexity@main</code>, nama dicadangkan, dan akun pemilik repo. Dengan repo git dan remote lokal yang sungguhan: push menaruh situs di <code>&lt;nama&gt;/</code>, dan klon dengan remote <code>Termalk-X/plexity</code> ditolak. Di Terminal PleXity (Chromium, GitHub tiruan): pengalihan pengaturan lama, pemberitahuan sekali, push dan pull request tanpa awalan <code>plexweb/</code>. Halaman 404 diuji untuk alamat bersarang, nama tidak valid, dan <code>/plexweb/</code>. Semua halaman tidak menghasilkan galat dan tidak meluap di lebar 360 dan 1280. Belum diuji ke GitHub sungguhan dan di HP-mu.</div>
+</section>
+
 <section id="versi142">
   <h2>Baru di Ple<i class="xx">X</i>ity 14.2 GE: menerbitkan dari program</h2>
-  <p><code>situs.terbitkan(folder, nama, opsi)</code> menerbitkan situsmu ke PlexWeb langsung dari programmu, lewat alur yang sama dengan <code>plexity terbitkan</code>. Ia mengembalikan alamat situsnya, <code>https://plexity.podu.dev/plexweb/&lt;nama&gt;</code>. Dengan begitu satu program bisa membuat situs, mengujinya di <code>situs.runlocal</code>, lalu menerbitkannya.</p>
+  <p><code>situs.terbitkan(folder, nama, opsi)</code> menerbitkan situsmu ke PlexWeb langsung dari programmu, lewat alur yang sama dengan <code>plexity terbitkan</code>. Ia mengembalikan alamat situsnya, <code>https://plexweb.podu.dev/&lt;nama&gt;</code> (sejak 14.3 GE; sebelumnya <code>https://plexity.podu.dev/plexweb/&lt;nama&gt;</code>). Dengan begitu satu program bisa membuat situs, mengujinya di <code>situs.runlocal</code>, lalu menerbitkannya.</p>
 <div class="example"><div class="bar"><span class="grow">plexity</span></div><pre><code class="pxy">tulis_file("situs/index.html", situs.halaman("Situsku", [situs.judul("Halo", 1)], "terang"))
 alamat = situs.terbitkan("situs", "plek")
-tulis alamat      # https://plexity.podu.dev/plexweb/plek
+tulis alamat      # https://plexweb.podu.dev/plek
 
 # untuk repo orang lain: fork + pull request
 situs.terbitkan("situs", "plek", {ajukan: benar})</code></pre></div>
   <ul>
-    <li><b>Tanpa opsi</b> berarti membangun ke <code>plexweb/&lt;nama&gt;</code>, lalu <code>git add</code>, <code>commit</code>, dan <code>push</code> di repo git tempat programmu berada. Kamu butuh akses tulis ke repo itu.</li>
-    <li><b>Opsi <code>ajukan: benar</code></b> membuat fork dan pull request ke <code>Termalk-X/plexity@main</code>. Di Termux, token ada di <code>GITHUB_TOKEN</code>; di terminal, ketik <code>git token &lt;token&gt;</code> lebih dulu. Pemilik repo menggabungkannya secara manual.</li>
+    <li><b>Tanpa opsi</b> berarti membangun ke <code>&lt;nama&gt;/</code> di akar repo git tempatmu berada, lalu <code>git add</code>, <code>commit</code>, dan <code>push</code> di repo git tempat programmu berada. Kamu butuh akses tulis ke repo itu.</li>
+    <li><b>Opsi <code>ajukan: benar</code></b> membuat fork dan pull request ke <code>Termalk-X/plexweb@main</code>. Di Termux, token ada di <code>GITHUB_TOKEN</code>; di terminal, ketik <code>git token &lt;token&gt;</code> lebih dulu. Pemilik repo menggabungkannya secara manual.</li>
     <li><b>Opsi lain (hanya Termux atau komputer):</b> <code>pesan</code> (pesan commit), <code>tanpa_push</code> (commit saja, <code>benar</code> atau <code>salah</code>), <code>repo</code> (folder repo), dan <code>ke</code> (<code>pemilik/repo@cabang</code> untuk <code>ajukan</code>). Opsi yang tidak dikenal ditolak dengan pesan yang jelas.</li>
     <li><b>Di Terminal PleXity</b> fungsi ini memakai commit dan push lewat token GitHub yang sudah ada (atau fork dan pull request bila <code>ajukan: benar</code>).</li>
     <li><b>Galat</b> (token belum ada, push ditolak, nama dicadangkan, folder tidak ditemukan, atau kamu pemilik repo saat memakai <code>ajukan</code>) menghentikan programmu dengan pesan; alamat hanya dikembalikan bila penerbitan berhasil. GitHub Pages butuh sekitar 1-2 menit sebelum situsnya tayang. Compiler tidak bisa menjalankan fungsi ini.</li>
@@ -5983,13 +6001,13 @@ Halo Alkha!</pre>
 </section>
 </main>
 
-<footer>Dokumentasi PleXity 14.2 GE &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter PleXity.</footer>
+<footer>Dokumentasi PleXity 14.3 GE &middot; dibuat untuk Alkha &middot; semua hasil contoh dihasilkan langsung oleh interpreter PleXity.</footer>
 
 <script>
 
 const PlexityCore = (function () {
 "use strict";
-const VERSION = "14.2 GE";
+const VERSION = "14.3 GE";
 const MAX_DEPTH = 5000;
 const KEYWORD_DOCS = {"tulis": "Cetak ke layar: tulis \"Halo {nama}\"", "jika": "Percabangan: jika x > 1 { ... }", "lain": "Cabang lain: lain { ... } atau lain jika ...", "pilih": "Pilih nilai: pilih x { kasus 1 { ... } bawaan { ... } }", "kasus": "Satu cabang di dalam 'pilih' (boleh banyak nilai: kasus 1, 2)", "bawaan": "Cabang cadangan di dalam 'pilih'", "selama": "Ulangi selama kondisi benar", "ulang": "Ulang N kali: ulang 3 { } atau ulang i = 1 sampai 5 { }", "sampai": "Batas akhir pada 'ulang i = a sampai b'", "langkah": "Loncatan pada 'ulang': ulang i = 10 sampai 0 langkah -2", "untuk": "Ulangi isi daftar/teks/kamus: untuk x dalam data { }", "dalam": "Penghubung 'untuk' dan operator keanggotaan: 3 dalam [1,2,3]", "putus": "Hentikan perulangan", "lanjut": "Lompat ke iterasi berikutnya", "fungsi": "Buat fungsi (boleh dipanggil sebelum ditulis): fungsi sapa(nama = \"dunia\") { }", "kembali": "Kembalikan nilai dari fungsi", "coba": "Jalankan blok yang mungkin gagal", "tangkap": "Tangani error dari 'coba': tangkap e { }", "lempar": "Buat error sendiri: lempar \"pesan\"", "ambil": "Muat file .pxy lain: ambil \"alat.pxy\"", "benar": "Nilai logika benar", "salah": "Nilai logika salah", "kosong": "Nilai kosong", "dan": "Operator logika DAN", "atau": "Operator logika ATAU", "tidak": "Operator logika TIDAK", "lewati": "Tidak melakukan apa-apa (pengisi blok kosong)", "pastikan": "Periksa syarat: pastikan x > 0, \"x harus positif\"", "akhirnya": "Blok yang selalu jalan setelah coba/tangkap: akhirnya { }", "kelas": "Buat kelas: kelas Hewan turunan Induk { fungsi bangun(nama) { ini.nama = nama } }", "turunan": "Mewarisi kelas lain pada 'kelas'", "adalah": "Sama dengan (==): x adalah kosong", "bukan": "Tidak sama dengan (!=): x bukan kosong", "hasilkan": "Kumpulkan nilai ke daftar hasil fungsi: hasilkan x", "serentak": "Fungsi serentak (async): serentak fungsi ambil_data() { }", "tunggu": "Tunggu hasil fungsi serentak: hasil = tunggu ambil_data()", "dengan": "Blok yang menutup sumber otomatis: dengan buka(\"a.txt\") sebagai f { }", "sebagai": "Memberi nama pada 'dengan'", "tetap": "Konstanta yang tidak bisa diubah: tetap PI2 = 6.28", "uji": "Blok uji otomatis: uji \"nama\" { pastikan 1 + 1 adalah 2 }"};
 const SOFT_DOCS = {"akhir": "Penutup blok tanpa kurung kurawal: jika x > 5 ... akhir", "hapuskan": "Hapus (del): hapuskan x, hapuskan daftar[0], hapuskan kamus[\"a\"]", "umum": "Variabel global (global): umum total, di dalam fungsi", "luar": "Variabel fungsi pembungkus (nonlocal): luar hitung", "dari": "Ambil sebagian berkas (from): dari \"alat.pxy\" ambil sapa, pamit", "lambda": "Fungsi kecil gaya Python: lambda x, y => x + y", "ataujika": "Sama dengan 'lain jika' (elif): ataujika kondisi { }", "sukses": "Blok try-else: jalan jika 'coba' tidak error: sukses { }", "hasilkan_dari": "Hasilkan semua isi (yield from): hasilkan_dari daftar", "ketika": "Peristiwa di halaman web: ketika klik \"#tombol\" { ... }, juga ketika setiap 1000 { ... } dan ketika setelah 2000 { ... }", "cetak": "Fungsi cetak (print): cetak(\"halo\", 5)", "adalah bukan": "Bukan sama dengan (is not): x adalah bukan kosong"};

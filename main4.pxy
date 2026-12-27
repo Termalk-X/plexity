@@ -1,0 +1,68 @@
+# main.pxy : membuat situs "Kedai Plek" lalu mengajukannya ke PlexWeb
+nama = "plek4"
+judul_situs = "Kedai Plek"
+deskripsi = "Kopi dan kue rumahan di Bandung."
+
+menu = situs.navigasi_responsif(judul_situs, {Beranda: "index.html", Menu: "menu.html", Kontak: "kontak.html"})
+kaki = situs.kaki("&copy; 2026 Kedai Plek. Dibuat dengan PleXity.")
+
+# ---------- Beranda ----------
+beranda = [
+    menu,
+    situs.hero(judul_situs, deskripsi, "Lihat menu", "menu.html"),
+    situs.fitur([
+        {ikon: "☕", judul: "Kopi pilihan", teks: "Biji lokal disangrai setiap pekan."},
+        {ikon: "🍰", judul: "Kue segar", teks: "Dipanggang setiap pagi."},
+        {ikon: "📶", judul: "Wi-Fi gratis", teks: "Nyaman untuk bekerja."}
+    ]),
+    situs.statistik({"5 th": "berdiri", "30+": "menu", "4,8": "rating"}),
+    situs.cta("Mampir hari ini", "Buka setiap hari, 08.00 - 21.00.", "Kontak kami", "kontak.html"),
+    kaki
+]
+
+# ---------- Menu ----------
+daftar_menu = [
+    ["Kopi susu", "Rp18.000"],
+    ["Americano", "Rp15.000"],
+    ["Teh tarik", "Rp14.000"],
+    ["Roti bakar", "Rp16.000"]
+]
+baris_menu = []
+untuk item dalam daftar_menu {
+    baris_menu = baris_menu + [situs.kartu(item[0], item[1])]
+}
+halaman_menu = [
+    menu,
+    situs.judul("Menu", 1),
+    situs.paragraf("Harga sudah termasuk pajak."),
+    situs.kolom(baris_menu),
+    situs.faq({"Apakah ada menu vegan?": "Ada, tanyakan kepada barista.", "Bisa pesan antar?": "Bisa lewat WhatsApp."}),
+    kaki
+]
+
+# ---------- Kontak ----------
+halaman_kontak = [
+    menu,
+    situs.judul("Kontak", 1),
+    situs.paragraf("Kami senang mendengar dari kamu."),
+    situs.jam_buka({Senin: "08.00 - 21.00", Sabtu: "08.00 - 22.00", Minggu: "09.00 - 20.00"}),
+    situs.tombol_wa("0812-3456-7890", "Halo Kedai Plek, saya mau pesan."),
+    kaki
+]
+
+halaman = {
+    "index.html": situs.halaman(judul_situs, beranda, "biru", {deskripsi: deskripsi}),
+    "menu.html": situs.halaman("Menu - " + judul_situs, halaman_menu, "biru", {deskripsi: "Daftar menu " + judul_situs}),
+    "kontak.html": situs.halaman("Kontak - " + judul_situs, halaman_kontak, "biru", {deskripsi: "Alamat dan jam buka " + judul_situs})
+}
+
+proyek = situs.proyek(judul_situs, halaman)
+untuk jalur dalam proyek.kunci() {
+    tulis_file("situs/" + jalur, proyek[jalur])
+}
+tulis "Situs dibuat di folder situs/"
+
+# ---------- Ajukan ke PlexWeb (fork + pull request) ----------
+alamat = situs.terbitkan("situs", nama, {ajukan: benar})
+tulis "Pull request dibuat. Setelah digabung, situs tayang di:"
+tulis alamat
