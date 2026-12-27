@@ -1,0 +1,42 @@
+name: Gabung PlexWeb otomatis
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  periksa-dan-gabung:
+    if: github.repository == 'Termalk-X/plexity'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner: context.repo.owner, repo: context.repo.repo,
+              pull_number: pr.number, per_page: 100 });
+            const m = /^plexweb\/([a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?)\//;
+            const nama = new Set(files.map(f => (m.exec(f.filename) || [])[1]));
+            const reserved = ["admin","api","www","plexweb","plexity","podu","root","index","sw","static","assets","login","akun","docs","dokumentasi","terminal","compiler","tinyurz"];
+            const ok = /\.(html?|css|js|json|svg|txt|xml|md|webmanifest|png|jpe?g|gif|webp|ico)$/i;
+            const salah = [];
+            if (files.length > 200) salah.push("lebih dari 200 berkas");
+            if (nama.size !== 1 || nama.has(undefined)) salah.push("PR harus hanya mengubah satu folder plexweb/<nama>/");
+            const n = [...nama][0];
+            if (reserved.includes(n)) salah.push("nama dicadangkan");
+            for (const f of files) {
+              if (f.status !== "added") salah.push(f.filename + ": hanya berkas baru yang boleh");
+              else if (!ok.test(f.filename)) salah.push(f.filename + ": jenis berkas tidak diizinkan");
+            }
+            if (salah.length) {
+              await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo,
+                issue_number: pr.number, body: "Tidak digabung otomatis:\n- " + salah.join("\n- ") });
+              return;
+            }
+            await github.rest.pulls.merge({ owner: context.repo.owner, repo: context.repo.repo,
+              pull_number: pr.number, merge_method: "squash" });
