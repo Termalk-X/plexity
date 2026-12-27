@@ -1,0 +1,103 @@
+name: Gabung PlexWeb otomatis
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  pages: write
+
+concurrency:
+  group: gabung-plexweb
+  cancel-in-progress: false
+
+jobs:
+  periksa-dan-gabung:
+    if: github.repository == 'Termalk-X/plexity'
+    runs-on: ubuntu-latest
+    steps:
+      # Tanpa actions/checkout: kode dari PR tidak pernah diambil atau dijalankan.
+      - uses: actions/github-script@v7
+        with:
+          # Bila ada secret PLEXWEB_TOKEN (PAT milikmu), merge memakai token itu,
+          # sehingga build GitHub Pages ikut terpicu. Tanpanya, dipakai GITHUB_TOKEN
+          # dan workflow meminta build Pages secara eksplisit setelah merge.
+          github-token: ${{ secrets.PLEXWEB_TOKEN || github.token }}
+          script: |
+            const MAKS_BERKAS = 200, MAKS_BAYT = 5 * 1024 * 1024;
+            const DICADANGKAN = ["admin","api","www","plexweb","plexity","podu","root","index","sw","static","assets","login","akun","docs","dokumentasi","terminal","compiler","tinyurz"];
+            const EKS_OK = /\.(html?|css|json|svg|txt|xml|md|webmanifest|png|jpe?g|gif|webp|ico)$/i;
+            const { owner, repo } = context.repo;
+            const pr = context.payload.pull_request;
+            if (pr.draft) return;
+            const komentar = (isi) => github.rest.issues.createComment({ owner, repo, issue_number: pr.number, body: isi });
+
+            const files = await github.paginate(github.rest.pulls.listFiles, { owner, repo, pull_number: pr.number, per_page: 100 });
+            const tolak = [], tinjau = [];
+            const nama = new Set();
+            const POLA = /^plexweb\/([a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?)\/(.+)$/;
+
+            if (files.length === 0) return;
+            if (files.length > MAKS_BERKAS) tolak.push("lebih dari " + MAKS_BERKAS + " berkas");
+            for (const f of files) {
+              const m = POLA.exec(f.filename);
+              if (!m) { tolak.push(f.filename + ": di luar plexweb/<nama>/"); continue; }
+              nama.add(m[1]);
+              if (f.status !== "added") tolak.push(f.filename + ": hanya berkas baru yang boleh");
+              if (m[2].split("/").some((s) => s.charAt(0) === ".")) tolak.push(f.filename + ": nama berkas diawali titik");
+              if (!EKS_OK.test(f.filename)) {
+                if (/\.m?js$/i.test(f.filename)) tinjau.push(f.filename + ": berkas JavaScript");
+                else tolak.push(f.filename + ": jenis berkas tidak diizinkan");
+              }
+            }
+            if (nama.size !== 1) tolak.push("PR harus mengubah tepat satu folder plexweb/<nama>/ (ditemukan " + nama.size + ")");
+            const n = [...nama][0];
+            if (n && DICADANGKAN.includes(n)) tolak.push("nama '" + n + "' dicadangkan");
+            if (n && nama.size === 1) {
+              let ada = true;
+              try { await github.rest.repos.getContent({ owner, repo, path: "plexweb/" + n, ref: pr.base.ref }); }
+              catch (e) { if (e.status === 404) ada = false; else throw e; }
+              if (ada) tolak.push("nama '" + n + "' sudah dipakai");
+            }
+
+            if (!tolak.length) {
+              let total = 0;
+              for (const f of files) {
+                let d;
+                try { d = (await github.rest.repos.getContent({ owner: pr.head.repo.owner.login, repo: pr.head.repo.name, path: f.filename, ref: pr.head.sha })).data; }
+                catch (e) { tinjau.push(f.filename + ": isinya tidak bisa dibaca"); continue; }
+                if (Array.isArray(d) || typeof d.size !== "number") { tinjau.push(f.filename + ": bukan berkas biasa"); continue; }
+                total += d.size;
+                if (/\.(html?|svg)$/i.test(f.filename)) {
+                  if (!d.content || d.size > 1024 * 1024) { tinjau.push(f.filename + ": terlalu besar untuk diperiksa otomatis"); continue; }
+                  const t = Buffer.from(d.content, "base64").toString("utf8");
+                  for (const tag of t.match(/<script\b[^>]*>[\s\S]*?(?:<\/script\s*>|$)/gi) || []) {
+                    const buka = /^<script\b[^>]*>/i.exec(tag)[0], isi = tag.slice(buka.length).replace(/<\/script\s*>$/i, "").trim();
+                    if (!(/\bsrc\s*=\s*["']\/plexity-runtime\.js["']/i.test(buka) && isi === "")) tinjau.push(f.filename + ": ada <script> selain mesin PleXity");
+                  }
+                  if (/<[a-z][^>]*\son[a-z]+\s*=/i.test(t)) tinjau.push(f.filename + ": ada atribut peristiwa (onclick dan sejenisnya)");
+                  if (/javascript:/i.test(t)) tinjau.push(f.filename + ": ada alamat javascript:");
+                  if (/<(object|embed)\b/i.test(t)) tinjau.push(f.filename + ": ada <object> atau <embed>");
+                  if (/<iframe\b[^>]*\ssrc\s*=\s*(?!["']?https:)/i.test(t)) tinjau.push(f.filename + ": ada <iframe> bukan https");
+                }
+              }
+              if (total > MAKS_BAYT) tolak.push("total ukuran " + total + " bita melebihi batas " + MAKS_BAYT);
+            }
+
+            if (tolak.length) { await komentar("Tidak digabung otomatis karena belum memenuhi aturan PlexWeb:\n- " + [...new Set(tolak)].join("\n- ")); return; }
+            if (tinjau.length) { await komentar("Tidak digabung otomatis, perlu tinjauan manual pemilik repo:\n- " + [...new Set(tinjau)].join("\n- ")); return; }
+
+            try {
+              await github.rest.pulls.merge({ owner, repo, pull_number: pr.number, merge_method: "squash", sha: pr.head.sha });
+            } catch (e) {
+              await komentar("Gagal menggabungkan otomatis: " + (e.message || e));
+              return;
+            }
+            let pesan = "Digabung otomatis. Situs tayang sekitar 1-2 menit lagi di https://plexity.podu.dev/plexweb/" + n + "/";
+            try { await github.rest.repos.requestPagesBuild({ owner, repo }); }
+            catch (e) { core.warning("Permintaan build Pages gagal: " + (e.message || e)); pesan += "\n(Build Pages belum diminta otomatis; jika situs belum tayang dalam 10 menit, dorong commit kosong atau jalankan ulang build Pages.)"; }
+            await komentar(pesan);
