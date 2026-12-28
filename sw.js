@@ -1,5 +1,5 @@
 // Plexity service worker: jaringan dulu supaya versi terbaru langsung tampil, cache untuk offline.
-const CACHE = "plexity-v14-9-ge";
+const CACHE = "plexity-v15-te";
 const LOKAL = "plexity-lokal";
 async function layaniLokal(req, u) {
   if (u.pathname === "/lokal/_ping") return new Response("ok", { headers: { "X-Plexity-Lokal": "1", "Cache-Control": "no-store" } });

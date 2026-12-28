@@ -255,6 +255,125 @@ async function cmdPulicUrl(args) {
   } finally { if (stage) fs.rmSync(stage, { recursive: true, force: true }); }
 }
 
+
+/* ---------- apk: bangun APK otomatis lewat GitHub Actions ---------- */
+const APK_WORKFLOW = "# ============================================================\n#  BANGUN APK: ubah website jadi aplikasi Android (.apk)\n#  Cara pakai: Actions -> Bangun APK -> Run workflow -> isi form -> Run\n#  Hasil: file .apk muncul di menu Releases repo kamu\n# ============================================================\nname: Bangun APK\n\non:\n  workflow_dispatch:          # dijalankan manual lewat tombol \"Run workflow\"\n    inputs:\n      url_situs:\n        description: \"Alamat website (harus diawali https://)\"\n        required: true\n        default: \"https://plexity.podu.dev\"\n      nama_aplikasi:\n        description: \"Nama aplikasi yang tampil di HP\"\n        required: true\n        default: \"PleXity\"\n      id_paket:\n        description: \"ID paket, huruf kecil, contoh: com.namamu.app\"\n        required: true\n        default: \"dev.podu.plexity\"\n      warna_latar:\n        description: \"Warna latar saat aplikasi dibuka (kode hex)\"\n        required: true\n        default: \"#0b0f1a\"\n\npermissions:\n  contents: write             # izin untuk membuat Release\n\njobs:\n  apk:\n    runs-on: ubuntu-latest    # komputer gratis dari GitHub\n    env:\n      URL_SITUS: ${{ inputs.url_situs }}\n      NAMA_APP: ${{ inputs.nama_aplikasi }}\n      ID_PAKET: ${{ inputs.id_paket }}\n      WARNA_LATAR: ${{ inputs.warna_latar }}\n    steps:\n      # 1. Ambil isi repo kamu\n      - name: 1. Ambil isi repo\n        uses: actions/checkout@v4\n\n      # 2. Periksa isian form supaya tidak salah ketik\n      - name: 2. Periksa isian form\n        run: |\n          set -e\n          case \"$URL_SITUS\" in\n            https://*) ;;\n            *) echo \"::error::Alamat website harus diawali https://\"; exit 1 ;;\n          esac\n          if ! [[ \"$ID_PAKET\" =~ ^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$ ]]; then\n            echo \"::error::ID paket harus huruf kecil dan minimal dua bagian dipisah titik, contoh: com.namamu.app\"\n            exit 1\n          fi\n\n      # 3-4. Pasang alat yang dibutuhkan (Node.js dan Java)\n      - name: 3. Pasang Node.js\n        uses: actions/setup-node@v4\n        with:\n          node-version: 20\n\n      - name: 4. Pasang Java\n        uses: actions/setup-java@v4\n        with:\n          distribution: temurin\n          java-version: 17\n\n      # 5. Terima lisensi Android SDK (wajib, kalau tidak build berhenti)\n      - name: 5. Terima lisensi Android SDK\n        run: yes | \"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager\" --licenses > /dev/null || true\n\n      # 6. Buat proyek aplikasi Android dari websitemu (pakai Capacitor)\n      - name: 6. Buat proyek Android\n        run: |\n          set -e\n          mkdir -p \"$RUNNER_TEMP/apk/www\"\n          cd \"$RUNNER_TEMP/apk\"\n          echo '<!doctype html><meta charset=\"utf-8\"><title>Memuat</title><p>Memuat ...</p>' > www/index.html\n          npm init -y\n          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6\n          node -e '\n            const host = new URL(process.env.URL_SITUS).hostname;\n            const cfg = {\n              appId: process.env.ID_PAKET,\n              appName: process.env.NAMA_APP,\n              webDir: \"www\",\n              server: { url: process.env.URL_SITUS, cleartext: false, allowNavigation: [host, \"*.\" + host] },\n              android: { backgroundColor: process.env.WARNA_LATAR }\n            };\n            require(\"fs\").writeFileSync(\"capacitor.config.json\", JSON.stringify(cfg, null, 2));\n          '\n          npx cap add android\n          npx cap sync android\n\n      # 7. Pasang ikon (opsional): taruh icon.png atau icon-512.png di repo\n      - name: 7. Pasang ikon aplikasi\n        continue-on-error: true\n        run: |\n          set -e\n          res=\"$RUNNER_TEMP/apk/android/app/src/main/res\"\n          src=\"\"\n          for f in icon.png icon-512.png; do\n            if [ -f \"$GITHUB_WORKSPACE/$f\" ]; then src=\"$GITHUB_WORKSPACE/$f\"; break; fi\n          done\n          if [ -z \"$src\" ]; then echo \"Tidak ada icon.png, pakai ikon bawaan.\"; exit 0; fi\n          for d in mdpi:48:108 hdpi:72:162 xhdpi:96:216 xxhdpi:144:324 xxxhdpi:192:432; do\n            IFS=: read -r nama kecil besar <<< \"$d\"\n            convert \"$src\" -resize \"${kecil}x${kecil}\" \"$res/mipmap-$nama/ic_launcher.png\"\n            convert \"$src\" -resize \"${kecil}x${kecil}\" \"$res/mipmap-$nama/ic_launcher_round.png\"\n            isi=$((besar * 66 / 100))\n            convert \"$src\" -resize \"${isi}x${isi}\" -background none -gravity center -extent \"${besar}x${besar}\" \"$res/mipmap-$nama/ic_launcher_foreground.png\"\n          done\n\n      # 8. Bangun file APK (langkah terlama, sekitar 3-5 menit)\n      - name: 8. Bangun file APK\n        run: |\n          cd \"$RUNNER_TEMP/apk/android\"\n          chmod +x gradlew\n          ./gradlew assembleDebug --no-daemon\n\n      # 9. Taruh APK di menu Releases supaya mudah diunduh dari HP\n      - name: 9. Simpan APK ke Releases\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: |\n          cp \"$RUNNER_TEMP/apk/android/app/build/outputs/apk/debug/app-debug.apk\" \"$RUNNER_TEMP/aplikasi.apk\"\n          gh release create \"apk-${{ github.run_number }}\" \"$RUNNER_TEMP/aplikasi.apk#aplikasi.apk\" \\\n            --repo \"$GITHUB_REPOSITORY\" \\\n            --title \"$NAMA_APP APK #${{ github.run_number }}\" \\\n            --notes \"APK debug yang membuka $URL_SITUS. Pembaruan website langsung terlihat tanpa memasang ulang.\"\n\n      # 10. Simpan juga sebagai file unduhan di halaman run (cadangan)\n      - name: 10. Simpan cadangan\n        uses: actions/upload-artifact@v4\n        with:\n          name: apk-aplikasi\n          path: ${{ runner.temp }}/apk/android/app/build/outputs/apk/debug/app-debug.apk\n";
+const KATA_JAVA = new Set(["abstract","assert","boolean","break","byte","case","catch","char","class","const","continue","default","do","double","else","enum","extends","final","finally","float","for","goto","if","implements","import","instanceof","int","interface","long","native","new","package","private","protected","public","return","short","static","strictfp","super","switch","synchronized","this","throw","throws","transient","try","void","volatile","while","true","false","null"]);
+const USAGE_APK = "Pemakaian: plexity apk <alamat-website> [--nama \"Nama App\"] [--id com.nama.app] [--warna '#0b0f1a'] [--repo pemilik/repo] [--keluar folder-atau-berkas]\n  Contoh: plexity apk https://tutor.devs.surf\n  Membuat APK yang membuka website itu: workflow GitHub Actions dipasang ke repomu, dijalankan, ditunggu, lalu APK diunduh.\n  --nama     nama aplikasi (bawaan: dari nama domain)\n  --id       ID paket (bawaan: domain dibalik, tutor.devs.surf menjadi surf.devs.tutor)\n  --warna    warna latar saat aplikasi dibuka (bawaan #0b0f1a); tulis dalam tanda kutip karena # dianggap komentar oleh shell\n  --repo     repo GitHub tempat APK dibangun (bawaan: remote origin repo git saat ini)\n  --cabang   cabang tujuan workflow (bawaan: cabang utama repo)\n  --keluar   tempat menyimpan APK (bawaan: ~/storage/downloads bila ada, selain itu folder saat ini)\n  --perbarui timpa workflow apk.yml yang sudah ada di repo dengan versi terbaru\n  --tanpa-tunggu  hanya menjalankan workflow, tidak menunggu dan tidak mengunduh\n  --tanpa-unduh   menunggu sampai selesai, tetapi tidak mengunduh APK\n  Token GitHub di variabel GITHUB_TOKEN (scope repo dan workflow).";
+function apkIdDariDomain(host) {
+  const bagian = host.toLowerCase().replace(/^www\./, "").split(".").filter(Boolean).reverse().map((s) => s.replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "")).filter(Boolean).map((s) => (/^[0-9]/.test(s) ? "a" + s : s)).map((s) => (KATA_JAVA.has(s) ? s + "_" : s));
+  return bagian.length >= 2 ? bagian.join(".") : null;
+}
+function apkNamaDariDomain(host) {
+  const h = host.toLowerCase().split(".").filter(Boolean);
+  const n = (h.length > 2 && h[0] === "www" ? h[1] : h[0]) || "Aplikasi";
+  return n.split(/[-_]+/).filter(Boolean).map((s) => s[0].toUpperCase() + s.slice(1)).join(" ") || "Aplikasi";
+}
+async function cmdApk(args) {
+  const pos = []; const o = { tunggu: true, unduh: true, perbarui: false };
+  for (let i = 0; i < args.length; i++) {
+    const x = args[i];
+    if (x === "--nama") o.nama = args[++i]; else if (x === "--id") o.id = args[++i]; else if (x === "--warna") o.warna = args[++i];
+    else if (x === "--repo") o.repo = args[++i]; else if (x === "--cabang") o.cabang = args[++i]; else if (x === "--keluar") o.keluar = args[++i];
+    else if (x === "--perbarui") o.perbarui = true; else if (x === "--tanpa-tunggu") o.tunggu = false; else if (x === "--tanpa-unduh") o.unduh = false;
+    else if (x.startsWith("--")) { console.error("Opsi tidak dikenal: " + x + "\n" + USAGE_APK); return 1; } else pos.push(x);
+  }
+  const url = pos[0];
+  let host;
+  try { const u = new URL(url || ""); if (u.protocol !== "https:") throw new Error("x"); host = u.hostname; } catch (e) { console.error("Alamat website harus lengkap dan diawali https://\n" + USAGE_APK); return 1; }
+  const nama = (o.nama || apkNamaDariDomain(host)).trim(), idPaket = (o.id || apkIdDariDomain(host) || "").trim(), warna = (o.warna || "#0b0f1a").trim();
+  if (!nama || /[\r\n"]/.test(nama)) { console.error("--nama tidak boleh kosong atau memuat tanda kutip."); return 1; }
+  if (!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(idPaket)) { console.error("ID paket '" + idPaket + "' tidak valid. Pakai huruf kecil dengan minimal dua bagian dipisah titik, misalnya com.namamu.app (--id)."); return 1; }
+  if (!/^#[0-9a-fA-F]{6}$/.test(warna)) { console.error("--warna harus berupa kode hex seperti #0b0f1a."); return 1; }
+  const token = process.env.GITHUB_TOKEN || process.env.PLEXITY_TOKEN;
+  if (!token) { console.error("Isi token GitHub lewat variabel lingkungan, jangan di baris perintah:\n  export GITHUB_TOKEN=ghp_xxx   (token klasik dengan scope repo dan workflow)\nlalu jalankan perintah ini lagi."); return 1; }
+  let repo = o.repo;
+  if (!repo) {
+    const r = require("child_process").spawnSync("git", ["remote", "get-url", "origin"], { encoding: "utf8" });
+    const m = r.status === 0 && /github\.com[:/]([\w.-]+)\/([\w.-]+?)(?:\.git)?\s*$/.exec(r.stdout);
+    if (!m) { console.error("Repo GitHub tidak ditemukan. Jalankan di dalam folder repo git, atau pakai --repo pemilik/repo."); return 1; }
+    repo = m[1] + "/" + m[2];
+  }
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { console.error("--repo berbentuk pemilik/repo."); return 1; }
+  const base = (process.env.PLEXITY_GITHUB_API || "https://api.github.com").replace(/\/+$/, ""), jeda = Number(process.env.PLEXITY_APK_JEDA) || 10000;
+  const tidur = (ms) => new Promise((res) => setTimeout(res, ms)), mulai = Date.now();
+  const mnt = () => { const s = Math.floor((Date.now() - mulai) / 1000); return "[" + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + "]"; };
+  const gh = async (met, jalur, badan, opsi) => {
+    opsi = opsi || {};
+    const r = await fetch(jalur.startsWith("http") ? jalur : base + jalur, { method: met, redirect: "follow", headers: Object.assign({ Authorization: "Bearer " + token, Accept: opsi.accept || "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json", "User-Agent": "plexity-cli" }, opsi.headers || {}), body: badan ? JSON.stringify(badan) : undefined });
+    if (opsi.mentah) return r;
+    const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch (e) { /* bukan JSON */ }
+    if (!r.ok && !(opsi.boleh || []).includes(r.status)) { let msg = j && j.message ? j.message : "HTTP " + r.status; if (r.status === 401) msg = "token ditolak (tidak valid atau kedaluwarsa)"; const e = new Error(msg); e.status = r.status; throw e; }
+    return { status: r.status, json: j, text: t };
+  };
+  try {
+    const info = (await gh("GET", "/repos/" + repo, null, { boleh: [404] }));
+    if (info.status === 404) { console.error("Repo " + repo + " tidak ditemukan, atau token tidak punya akses ke sana."); return 1; }
+    const cabang = o.cabang || info.json.default_branch || "main";
+    console.log("Repo: " + repo + " (cabang " + cabang + ")\nWebsite: " + url + "\nAplikasi: " + nama + " (" + idPaket + ")");
+    const jalurWf = ".github/workflows/apk.yml";
+    const ada = await gh("GET", "/repos/" + repo + "/contents/" + jalurWf + "?ref=" + encodeURIComponent(cabang), null, { boleh: [404] });
+    let pasang = false, sha;
+    if (ada.status === 404) pasang = true;
+    else { sha = ada.json.sha; const lama = Buffer.from(ada.json.content || "", "base64").toString("utf8"); if (lama !== APK_WORKFLOW) { if (o.perbarui) pasang = true; else console.log("Workflow apk.yml di repo berbeda dari bawaan; dipakai apa adanya (--perbarui untuk menimpa)."); } }
+    if (pasang) {
+      console.log((sha ? "Memperbarui" : "Memasang") + " workflow " + jalurWf + " ...");
+      try { await gh("PUT", "/repos/" + repo + "/contents/" + jalurWf, { message: "Workflow bangun APK (plexity apk)", content: Buffer.from(APK_WORKFLOW, "utf8").toString("base64"), branch: cabang, sha }); }
+      catch (e) { if (e.status === 403 || e.status === 404 || e.status === 422) throw new Error("gagal menulis workflow: " + e.message + ". Pastikan token punya scope repo dan workflow, serta izin tulis ke repo."); throw e; }
+    }
+    const daftarId = async () => { const r = await gh("GET", "/repos/" + repo + "/actions/workflows/apk.yml/runs?event=workflow_dispatch&branch=" + encodeURIComponent(cabang) + "&per_page=5", null, { boleh: [404] }); return r.status === 404 ? [] : (r.json.workflow_runs || []); };
+    const idAwal = Math.max(0, ...(await daftarId()).map((r) => r.id));
+    let terkirim = false;
+    for (let k = 0; k < 8 && !terkirim; k++) {
+      const r = await gh("POST", "/repos/" + repo + "/actions/workflows/apk.yml/dispatches", { ref: cabang, inputs: { url_situs: url, nama_aplikasi: nama, id_paket: idPaket, warna_latar: warna } }, { boleh: [404, 422] });
+      if (r.status === 404) { if (k === 7) throw new Error("workflow apk.yml belum terbaca GitHub di cabang " + cabang + "."); await tidur(Math.min(jeda, 5000)); continue; }
+      if (r.status === 422) throw new Error("workflow ditolak: " + ((r.json && r.json.message) || "isian tidak cocok") + ". Jika apk.yml di repo versi lama, jalankan lagi dengan --perbarui.");
+      terkirim = true;
+    }
+    console.log(mnt() + " Workflow dijalankan.");
+    if (!o.tunggu) { console.log("Pantau di https://github.com/" + repo + "/actions"); return 0; }
+    let run = null;
+    for (let k = 0; k < 60 && !run; k++) { await tidur(jeda); run = (await daftarId()).find((r) => r.id > idAwal) || null; }
+    if (!run) throw new Error("run baru tidak muncul di GitHub Actions. Cek https://github.com/" + repo + "/actions");
+    console.log(mnt() + " Run #" + run.run_number + ": " + run.html_url);
+    let terakhir = "";
+    for (let k = 0; k < 400; k++) {
+      run = (await gh("GET", "/repos/" + repo + "/actions/runs/" + run.id)).json;
+      const jobs = (await gh("GET", "/repos/" + repo + "/actions/runs/" + run.id + "/jobs")).json.jobs || [];
+      const langkah = jobs.length ? (jobs[0].steps || []).find((s) => s.status === "in_progress") : null;
+      const teks = run.status === "completed" ? "selesai" : (langkah ? langkah.name : run.status === "queued" ? "mengantre" : "menyiapkan");
+      if (teks !== terakhir) { console.log(mnt() + " " + (run.status === "completed" ? "Selesai: " + run.conclusion : "Sedang: " + teks)); terakhir = teks; }
+      if (run.status === "completed") break;
+      await tidur(jeda);
+    }
+    if (run.status !== "completed") throw new Error("waktu tunggu habis; pantau di " + run.html_url);
+    if (run.conclusion !== "success") {
+      const jobs = (await gh("GET", "/repos/" + repo + "/actions/runs/" + run.id + "/jobs")).json.jobs || [], j = jobs.find((x) => x.conclusion === "failure") || jobs[0];
+      const sg = j && (j.steps || []).find((s) => s.conclusion === "failure");
+      console.error("\nBuild gagal" + (sg ? " di langkah: " + sg.name : "") + ".");
+      try { const lg = await gh("GET", "/repos/" + repo + "/actions/jobs/" + j.id + "/logs", null, { mentah: true }); if (lg.ok) { const baris = (await lg.text()).split("\n").filter((l) => l.trim()); console.error("--- 25 baris terakhir ---\n" + baris.slice(-25).join("\n")); } } catch (e) { /* log tidak tersedia */ }
+      console.error("\nLog lengkap: " + run.html_url); return 1;
+    }
+    const rel = await gh("GET", "/repos/" + repo + "/releases/tags/apk-" + run.run_number, null, { boleh: [404] });
+    if (rel.status === 404) throw new Error("rilis apk-" + run.run_number + " tidak ditemukan. APK juga tersedia sebagai artifact di " + run.html_url);
+    const aset = (rel.json.assets || []).find((a) => /\.apk$/i.test(a.name));
+    if (!aset) throw new Error("berkas APK tidak ada di rilis " + rel.json.html_url);
+    console.log(mnt() + " APK siap: " + rel.json.html_url);
+    if (!o.unduh) return 0;
+    const slug = nama.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "aplikasi";
+    let tujuan = o.keluar;
+    if (!tujuan) { const dl = path.join(require("os").homedir(), "storage", "downloads"); tujuan = fs.existsSync(dl) ? dl : process.cwd(); }
+    tujuan = path.resolve(tujuan);
+    if (fs.existsSync(tujuan) && fs.statSync(tujuan).isDirectory()) tujuan = path.join(tujuan, slug + ".apk");
+    else fs.mkdirSync(path.dirname(tujuan), { recursive: true });
+    const r = await gh("GET", "/repos/" + repo + "/releases/assets/" + aset.id, null, { mentah: true, accept: "application/octet-stream" });
+    if (!r.ok) throw new Error("gagal mengunduh APK (HTTP " + r.status + ").");
+    const buf = Buffer.from(await r.arrayBuffer()); fs.writeFileSync(tujuan, buf);
+    console.log(mnt() + " Tersimpan: " + tujuan + " (" + Math.round(buf.length / 1024) + " KB)\nBuka berkasnya di HP dan izinkan pemasangan dari sumber tidak dikenal.");
+    return 0;
+  } catch (e) { console.error("apk gagal: " + (e && e.message || e)); return 1; }
+}
+
 /* ---------- terbitkan --ajukan: fork + pull request ke repo orang lain ---------- */
 const PINDAH = "PlexWeb pindah! Sejak PleXity 14.3 GE, situs komunitas diterbitkan di https://plexweb.podu.dev/<nama> (repo Termalk-X/plexweb), bukan lagi di plexity.podu.dev/plexweb/<nama>. Situs yang sudah terbit di alamat lama tetap bisa dibuka selama foldernya belum dihapus dari repo PleXity.";
 const NAMA_DICADANGKAN = ["admin", "api", "www", "plexweb", "plexity", "podu", "root", "index", "sw", "static", "assets", "login", "akun", "docs", "dokumentasi", "terminal", "compiler", "tinyurz", "cname", "readme", "github", "nojekyll", "robots", "404", "favicon"];
@@ -438,7 +557,7 @@ async function cmdRepl() {
 
 module.exports = async function (args) {
   const cmd = args[0], sisa = args.slice(1);
-  const peta = { repl: cmdRepl, rapikan: cmdRapikan, uji: cmdUji, bangun: cmdBangun, terbitkan: cmdTerbitkan, "pulic-url": cmdPulicUrl, "public-url": cmdPulicUrl, baru: cmdBaru, layani: cmdLayani, info: cmdInfo };
+  const peta = { repl: cmdRepl, rapikan: cmdRapikan, uji: cmdUji, bangun: cmdBangun, terbitkan: cmdTerbitkan, "pulic-url": cmdPulicUrl, "public-url": cmdPulicUrl, apk: cmdApk, baru: cmdBaru, layani: cmdLayani, info: cmdInfo };
   if (!Object.prototype.hasOwnProperty.call(peta, cmd)) return false;
   const kode = await peta[cmd](sisa);
   if (kode !== null && kode !== undefined) process.exitCode = kode;
@@ -447,4 +566,5 @@ module.exports = async function (args) {
 module.exports.rapikanTeks = rapikanTeks;
 module.exports.terbitkan = cmdTerbitkan;
 module.exports.pulicUrl = cmdPulicUrl;
+module.exports.apk = cmdApk;
 module.exports.publicUrl = cmdPulicUrl;
