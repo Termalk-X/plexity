@@ -1,62 +1,109 @@
+# ============================================================
+#  BANGUN APK: ubah website jadi aplikasi Android (.apk)
+#  Cara pakai: Actions -> Bangun APK -> Run workflow -> isi form -> Run
+#  Hasil: file .apk muncul di menu Releases repo kamu
+# ============================================================
 name: Bangun APK
 
 on:
-  workflow_dispatch:
+  workflow_dispatch:          # dijalankan manual lewat tombol "Run workflow"
+    inputs:
+      url_situs:
+        description: "Alamat website (harus diawali https://)"
+        required: true
+        default: "https://plexity.podu.dev"
+      nama_aplikasi:
+        description: "Nama aplikasi yang tampil di HP"
+        required: true
+        default: "PleXity"
+      id_paket:
+        description: "ID paket, huruf kecil, contoh: com.namamu.app"
+        required: true
+        default: "dev.podu.plexity"
+      warna_latar:
+        description: "Warna latar saat aplikasi dibuka (kode hex)"
+        required: true
+        default: "#0b0f1a"
 
 permissions:
-  contents: write
+  contents: write             # izin untuk membuat Release
 
 jobs:
   apk:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest    # komputer gratis dari GitHub
+    env:
+      URL_SITUS: ${{ inputs.url_situs }}
+      NAMA_APP: ${{ inputs.nama_aplikasi }}
+      ID_PAKET: ${{ inputs.id_paket }}
+      WARNA_LATAR: ${{ inputs.warna_latar }}
     steps:
-      - uses: actions/checkout@v4
+      # 1. Ambil isi repo kamu
+      - name: 1. Ambil isi repo
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      # 2. Periksa isian form supaya tidak salah ketik
+      - name: 2. Periksa isian form
+        run: |
+          set -e
+          case "$URL_SITUS" in
+            https://*) ;;
+            *) echo "::error::Alamat website harus diawali https://"; exit 1 ;;
+          esac
+          if ! [[ "$ID_PAKET" =~ ^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$ ]]; then
+            echo "::error::ID paket harus huruf kecil dan minimal dua bagian dipisah titik, contoh: com.namamu.app"
+            exit 1
+          fi
+
+      # 3-4. Pasang alat yang dibutuhkan (Node.js dan Java)
+      - name: 3. Pasang Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 20
 
-      - uses: actions/setup-java@v4
+      - name: 4. Pasang Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
-      - name: Terima lisensi Android SDK
+      # 5. Terima lisensi Android SDK (wajib, kalau tidak build berhenti)
+      - name: 5. Terima lisensi Android SDK
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
-      - name: Siapkan proyek Capacitor
+      # 6. Buat proyek aplikasi Android dari websitemu (pakai Capacitor)
+      - name: 6. Buat proyek Android
         run: |
           set -e
           mkdir -p "$RUNNER_TEMP/apk/www"
           cd "$RUNNER_TEMP/apk"
-          cat > www/index.html <<'EOF'
-          <!doctype html><meta charset="utf-8"><title>PleXity</title>
-          <p>Memuat PleXity ...</p>
-          EOF
-          cat > capacitor.config.json <<'EOF'
-          {
-            "appId": "dev.podu.plexity",
-            "appName": "PleXity",
-            "webDir": "www",
-            "server": {
-              "url": "https://plexity.podu.dev",
-              "cleartext": false,
-              "allowNavigation": ["plexity.podu.dev", "plexweb.podu.dev", "*.podu.dev"]
-            },
-            "android": { "backgroundColor": "#0b0f1a" }
-          }
-          EOF
+          echo '<!doctype html><meta charset="utf-8"><title>Memuat</title><p>Memuat ...</p>' > www/index.html
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          node -e '
+            const host = new URL(process.env.URL_SITUS).hostname;
+            const cfg = {
+              appId: process.env.ID_PAKET,
+              appName: process.env.NAMA_APP,
+              webDir: "www",
+              server: { url: process.env.URL_SITUS, cleartext: false, allowNavigation: [host, "*." + host] },
+              android: { backgroundColor: process.env.WARNA_LATAR }
+            };
+            require("fs").writeFileSync("capacitor.config.json", JSON.stringify(cfg, null, 2));
+          '
           npx cap add android
           npx cap sync android
 
-      - name: Pasang ikon PleXity
+      # 7. Pasang ikon (opsional): taruh icon.png atau icon-512.png di repo
+      - name: 7. Pasang ikon aplikasi
         continue-on-error: true
         run: |
           set -e
           res="$RUNNER_TEMP/apk/android/app/src/main/res"
-          src="$GITHUB_WORKSPACE/icon-512.png"
+          src=""
+          for f in icon.png icon-512.png; do
+            if [ -f "$GITHUB_WORKSPACE/$f" ]; then src="$GITHUB_WORKSPACE/$f"; break; fi
+          done
+          if [ -z "$src" ]; then echo "Tidak ada icon.png, pakai ikon bawaan."; exit 0; fi
           for d in mdpi:48:108 hdpi:72:162 xhdpi:96:216 xxhdpi:144:324 xxxhdpi:192:432; do
             IFS=: read -r nama kecil besar <<< "$d"
             convert "$src" -resize "${kecil}x${kecil}" "$res/mipmap-$nama/ic_launcher.png"
@@ -65,23 +112,27 @@ jobs:
             convert "$src" -resize "${isi}x${isi}" -background none -gravity center -extent "${besar}x${besar}" "$res/mipmap-$nama/ic_launcher_foreground.png"
           done
 
-      - name: Bangun APK debug
+      # 8. Bangun file APK (langkah terlama, sekitar 3-5 menit)
+      - name: 8. Bangun file APK
         run: |
           cd "$RUNNER_TEMP/apk/android"
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
-      - name: Terbitkan APK ke Releases
+      # 9. Taruh APK di menu Releases supaya mudah diunduh dari HP
+      - name: 9. Simpan APK ke Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp "$RUNNER_TEMP/apk/android/app/build/outputs/apk/debug/app-debug.apk" "$RUNNER_TEMP/plexity.apk"
-          gh release create "apk-${{ github.run_number }}" "$RUNNER_TEMP/plexity.apk#plexity.apk" \
+          cp "$RUNNER_TEMP/apk/android/app/build/outputs/apk/debug/app-debug.apk" "$RUNNER_TEMP/aplikasi.apk"
+          gh release create "apk-${{ github.run_number }}" "$RUNNER_TEMP/aplikasi.apk#aplikasi.apk" \
             --repo "$GITHUB_REPOSITORY" \
-            --title "PleXity APK #${{ github.run_number }}" \
-            --notes "APK debug PleXity. Membuka https://plexity.podu.dev, jadi pembaruan situs langsung terlihat tanpa memasang ulang."
+            --title "$NAMA_APP APK #${{ github.run_number }}" \
+            --notes "APK debug yang membuka $URL_SITUS. Pembaruan website langsung terlihat tanpa memasang ulang."
 
-      - uses: actions/upload-artifact@v4
+      # 10. Simpan juga sebagai file unduhan di halaman run (cadangan)
+      - name: 10. Simpan cadangan
+        uses: actions/upload-artifact@v4
         with:
-          name: plexity-apk
+          name: apk-aplikasi
           path: ${{ runner.temp }}/apk/android/app/build/outputs/apk/debug/app-debug.apk
