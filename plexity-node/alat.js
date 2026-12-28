@@ -205,6 +205,56 @@ function cmdBangun(args) {
 
 /* ---------- terbitkan: bangun ke PlexWeb lalu git add, commit, push ---------- */
 
+
+/* ---------- pulic-url: jalankan program situs (opsional) lalu terbitkan ke PlexWeb ---------- */
+const USAGE_PULIC = "Pemakaian: plexity pulic-url <nama> [--folder <folder>] [--file <program.pxy>] [--ajukan]\n  Contoh: plexity pulic-url plekz --folder situs --file main.pxy\n  --file     program .pxy yang dijalankan lebih dulu untuk membuat isi situs (programnya sendiri tidak ikut diterbitkan)\n  --folder   folder isi situs (opsional). Tanpa --folder: folder situs di samping program, atau folder program itu sendiri; tanpa --file juga: folder situs di folder saat ini\n  --ajukan   untuk repo orang lain: fork + pull request (token di GITHUB_TOKEN)\n  Opsi lain: --pesan \"teks\", --repo <folder klon plexweb>, --ke pemilik/repo@cabang, --pwa nama, --tanpa-push\n  Sintaks lama tetap jalan: plexity terbitkan <folder> --plexweb <nama>\nNama berisi 1-40 huruf kecil, angka, atau tanda hubung.";
+function salinTanpaProgram(dari, ke) {
+  let n = 0;
+  const jalan = (d, r) => { for (const nm of fs.readdirSync(d).sort()) { if (ABAI.has(nm) || nm.startsWith(".")) continue; const p = path.join(d, nm), t = path.join(r, nm); if (fs.statSync(p).isDirectory()) jalan(p, t); else if (!EKS.test(nm)) { fs.mkdirSync(path.dirname(path.join(ke, t)), { recursive: true }); fs.copyFileSync(p, path.join(ke, t)); n++; } } };
+  jalan(dari, ""); return n;
+}
+async function cmdPulicUrl(args) {
+  const os = require("os"), https = require("https"), crypto = require("crypto");
+  const pos = [], teruskan = []; let folder, file;
+  for (let i = 0; i < args.length; i++) {
+    const x = args[i];
+    if (x === "--folder") folder = args[++i]; else if (x === "--file") file = args[++i];
+    else if (["--pesan", "--repo", "--pwa", "--ke", "--url"].includes(x)) { teruskan.push(x, args[++i]); }
+    else if (x.startsWith("--")) teruskan.push(x); else pos.push(x);
+  }
+  let nama = pos[0] === undefined ? "" : String(pos[0]).toLowerCase();
+  if (pos.length > 1 && folder === undefined && file === undefined) { folder = pos[0]; nama = String(pos[1]).toLowerCase(); }
+  if (folder === "" || file === "" || (args.includes("--folder") && folder === undefined) || (args.includes("--file") && file === undefined)) { console.error("--folder dan --file membutuhkan nilai.\n" + USAGE_PULIC); return 1; }
+  if (!/^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/.test(nama)) { console.error(USAGE_PULIC); return 1; }
+  let sumber, stage = null;
+  try {
+    if (file !== undefined) {
+      const cand = []; if (folder !== undefined) cand.push(path.resolve(folder, file)); cand.push(path.resolve(file));
+      const fAbs = cand.find((p) => fs.existsSync(p) && fs.statSync(p).isFile());
+      if (!fAbs) { console.error("Berkas program tidak ditemukan: " + file + (folder !== undefined ? " (dicari di " + folder + " dan folder saat ini)" : "") + "\n" + USAGE_PULIC); return 1; }
+      let code = fs.readFileSync(fAbs, "utf8");
+      if (/\.tyz$/i.test(fAbs)) { try { code = Core.tyzBerkas(code); } catch (e) { console.error("Tinyurz Error: " + e.message); return 1; } }
+      const base = path.dirname(fAbs);
+      const io = { print: (s) => process.stdout.write(String(s) + "\n"), input: (p) => new Promise((res) => { const r = readline.createInterface({ input: process.stdin, output: process.stdout }); r.question(p ? String(p) : "", (ans) => { r.close(); res(ans); }); }), stopped: () => false, resolve: (b, p) => path.resolve(b || base, p), dirname: (p) => path.dirname(p), readFile: (p) => fs.promises.readFile(p, "utf8"), writeFile: async (p, t) => { await fs.promises.mkdir(path.dirname(p), { recursive: true }); await fs.promises.writeFile(p, t); }, appendFile: async (p, t) => { await fs.promises.mkdir(path.dirname(p), { recursive: true }); await fs.promises.appendFile(p, t); }, exists: async (p) => fs.existsSync(p) };
+      console.log("Menjalankan " + path.relative(process.cwd(), fAbs) + " ...");
+      const res = await Core.run(code, { io, baseDir: base, argv: [], host: { node: { http, https, fs, path, crypto }, galat: (m) => console.error("PleXity Error: " + m) } });
+      if (res.error) { console.error("PleXity Error: " + res.error); return 1; }
+      if (res.code) { console.error("Program berhenti dengan kode " + res.code + "; penerbitan dibatalkan."); return 1; }
+      if (folder !== undefined) { sumber = [path.resolve(folder), path.resolve(base, folder)].find((p) => fs.existsSync(p) && fs.statSync(p).isDirectory()); if (!sumber) { console.error("Folder '" + folder + "' tidak ditemukan setelah program dijalankan (dicari di folder saat ini dan di samping program)."); return 1; } }
+      else { const s = path.join(base, "situs"); sumber = fs.existsSync(s) && fs.statSync(s).isDirectory() ? s : base; }
+      stage = fs.mkdtempSync(path.join(os.tmpdir(), "pulic-url-"));
+      const n = salinTanpaProgram(sumber, stage);
+      if (!n) { console.error("Folder '" + path.relative(process.cwd(), sumber) + "' tidak berisi berkas situs (selain program .pxy/.tyz). Pastikan program menulis isi situs, misalnya tulis_file(\"index.html\", ...)."); return 1; }
+      console.log("Folder situs: " + (path.relative(process.cwd(), sumber) || ".") + " (" + n + " berkas, program tidak ikut)");
+      sumber = stage;
+    } else {
+      sumber = path.resolve(folder === undefined ? "situs" : folder);
+      if (!fs.existsSync(sumber) || !fs.statSync(sumber).isDirectory()) { console.error("Folder tidak ditemukan: " + (folder === undefined ? "situs" : folder) + "\n" + USAGE_PULIC); return 1; }
+    }
+    return await cmdTerbitkan([sumber, "--plexweb", nama].concat(teruskan));
+  } finally { if (stage) fs.rmSync(stage, { recursive: true, force: true }); }
+}
+
 /* ---------- terbitkan --ajukan: fork + pull request ke repo orang lain ---------- */
 const PINDAH = "PlexWeb pindah! Sejak PleXity 14.3 GE, situs komunitas diterbitkan di https://plexweb.podu.dev/<nama> (repo Termalk-X/plexweb), bukan lagi di plexity.podu.dev/plexweb/<nama>. Situs yang sudah terbit di alamat lama tetap bisa dibuka selama foldernya belum dihapus dari repo PleXity.";
 const NAMA_DICADANGKAN = ["admin", "api", "www", "plexweb", "plexity", "podu", "root", "index", "sw", "static", "assets", "login", "akun", "docs", "dokumentasi", "terminal", "compiler", "tinyurz", "cname", "readme", "github", "nojekyll", "robots", "404", "favicon"];
@@ -238,7 +288,7 @@ async function ajukanKeGitHub({ nama, sumber, ke, pwa }) {
     };
     const tidur = (ms) => new Promise((res) => setTimeout(res, ms));
     const login = (await gh("GET", "/user")).login;
-    if (login.toLowerCase() === uo.toLowerCase()) { module.exports.ajukanDilewati = true; console.log("Kamu pemilik repo " + up + ", jadi tidak perlu pull request. Pakai: plexity terbitkan " + sumber + " --plexweb " + nama); return 0; }
+    if (login.toLowerCase() === uo.toLowerCase()) { module.exports.ajukanDilewati = true; console.log("Kamu pemilik repo " + up + ", jadi tidak perlu pull request. Pakai: plexity pulic-url " + nama + " --folder " + sumber + " --repo <folder klon plexweb>"); return 0; }
     if (await gh("GET", "/repos/" + up + "/contents/" + nama + "?ref=" + encodeURIComponent(cab), null, true)) { console.error("Nama '" + nama + "' sudah dipakai di PlexWeb. Pilih nama lain."); return 1; }
     console.log("Nama '" + nama + "' tersedia. Menyiapkan fork di akunmu (" + login + ") ...");
     const fk = await gh("POST", "/repos/" + up + "/forks", { default_branch_only: true }), forkFull = fk.full_name;
@@ -249,7 +299,7 @@ async function ajukanKeGitHub({ nama, sumber, ke, pwa }) {
     const tr = await gh("POST", "/repos/" + forkFull + "/git/trees", { base_tree: cm.tree.sha, tree: entri }), judul = "Situs PlexWeb: " + nama;
     const nc = await gh("POST", "/repos/" + forkFull + "/git/commits", { message: judul, tree: tr.sha, parents: [induk] }), cabangPR = "plexweb-" + nama;
     try { await gh("POST", "/repos/" + forkFull + "/git/refs", { ref: "refs/heads/" + cabangPR, sha: nc.sha }); } catch (e) { if (e.status === 422) await gh("PATCH", "/repos/" + forkFull + "/git/refs/heads/" + cabangPR, { sha: nc.sha, force: true }); else throw e; }
-    const badan = "Mengajukan situs baru di PlexWeb.\n\n- Alamat setelah digabung: https://plexweb.podu.dev/" + nama + "\n- Jumlah berkas: " + berkas.length + "\n- Ukuran: " + total + " bita\n- Dibuat dengan `plexity terbitkan " + path.basename(sumber) + " --plexweb " + nama + " --ajukan`\n\nPemilik repo: tinjau isi `" + nama + "/` sebelum menggabungkan.";
+    const badan = "Mengajukan situs baru di PlexWeb.\n\n- Alamat setelah digabung: https://plexweb.podu.dev/" + nama + "\n- Jumlah berkas: " + berkas.length + "\n- Ukuran: " + total + " bita\n- Dibuat dengan `plexity pulic-url " + nama + " --folder " + path.basename(sumber) + " --ajukan`\n\nPemilik repo: tinjau isi `" + nama + "/` sebelum menggabungkan.";
     let pr; try { pr = await gh("POST", "/repos/" + up + "/pulls", { title: judul, head: login + ":" + cabangPR, base: cab, body: badan, maintainer_can_modify: true }); }
     catch (e) { if (e.status === 422 && /already exists/i.test(e.message)) { const l = await gh("GET", "/repos/" + up + "/pulls?state=open&head=" + encodeURIComponent(login + ":" + cabangPR)); pr = l && l[0]; if (!pr) throw e; console.log("Pull request untuk nama ini sudah ada; isinya diperbarui dengan versi terbaru."); } else throw e; }
     console.log("\nPull request siap: " + pr.html_url + "\nSitusmu tayang di https://plexweb.podu.dev/" + nama + " setelah pemilik repo menggabungkannya dan GitHub Pages selesai membangun (sekitar 1-2 menit).");
@@ -263,7 +313,7 @@ async function cmdTerbitkan(args) {
   const pos = []; let nama, pesan, repo, tanpaPush = false, pwa, ajukan = false, ke = "Termalk-X/plexweb@main";
   for (let i = 0; i < args.length; i++) { const x = args[i]; if (x === "--plexweb") nama = String(args[++i] || "").trim().toLowerCase(); else if (x === "--pesan") pesan = String(args[++i] || ""); else if (x === "--repo") repo = args[++i]; else if (x === "--pwa") pwa = args[++i]; else if (x === "--tanpa-push") tanpaPush = true; else if (x === "--ajukan") ajukan = true; else if (x === "--ke") ke = String(args[++i] || ""); else if (!x.startsWith("--")) pos.push(x); }
   if (nama === undefined && pos.length > 1) nama = pos[1].toLowerCase();
-  if (!nama || !/^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/.test(nama)) { console.error("Pemakaian: plexity terbitkan <folder> --plexweb <nama> [--pesan \"teks\"] [--repo folder] [--pwa nama] [--tanpa-push]\n        plexity terbitkan <folder> --plexweb <nama> --ajukan [--ke pemilik/repo@cabang]   (fork + pull request, token di GITHUB_TOKEN)\nContoh: plexity terbitkan situs --plexweb plek\nNama berisi 1-40 huruf, angka, atau tanda hubung."); return 1; }
+  if (!nama || !/^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/.test(nama)) { console.error("Pemakaian: plexity pulic-url <nama> [--folder <folder>] [--file <program.pxy>] [--ajukan]\n        (sintaks lama) plexity terbitkan <folder> --plexweb <nama> [--pesan \"teks\"] [--repo folder] [--pwa nama] [--tanpa-push]\n        plexity terbitkan <folder> --plexweb <nama> --ajukan [--ke pemilik/repo@cabang]   (fork + pull request, token di GITHUB_TOKEN)\nContoh: plexity terbitkan situs --plexweb plek\nNama berisi 1-40 huruf, angka, atau tanda hubung."); return 1; }
   if (ajukan) return ajukanKeGitHub({ nama, sumber: pos[0] || "situs", ke, pwa });
   const git = (a, o) => cp.spawnSync("git", a, Object.assign({ encoding: "utf8" }, o || {}));
   let top = repo ? path.resolve(repo) : null;
@@ -386,57 +436,9 @@ async function cmdRepl() {
   rl.close(); return 0;
 }
 
-/* ---------- pulic-url: jalankan program situs (opsional) lalu terbitkan ke PlexWeb ---------- */
-const USAGE_PULIC = "Pemakaian: plexity pulic-url <nama> [--folder <folder>] [--file <program.pxy>] [--ajukan]\n  Contoh: plexity pulic-url plekz --folder situs --file main.pxy\n  --file     program .pxy yang dijalankan lebih dulu untuk membuat isi situs (programnya sendiri tidak ikut diterbitkan)\n  --folder   folder isi situs (opsional). Tanpa --folder: folder situs di samping program, atau folder program itu sendiri; tanpa --file juga: folder situs di folder saat ini\n  --ajukan   untuk repo orang lain: fork + pull request (token di GITHUB_TOKEN)\n  Opsi lain: --pesan \"teks\", --repo <folder klon plexweb>, --ke pemilik/repo@cabang, --pwa nama, --tanpa-push\n  Sintaks lama tetap jalan: plexity terbitkan <folder> --plexweb <nama>\nNama berisi 1-40 huruf kecil, angka, atau tanda hubung.";
-function salinTanpaProgram(dari, ke) {
-  let n = 0;
-  const jalan = (d, r) => { for (const nm of fs.readdirSync(d).sort()) { if (ABAI.has(nm) || nm.startsWith(".")) continue; const p = path.join(d, nm), t = path.join(r, nm); if (fs.statSync(p).isDirectory()) jalan(p, t); else if (!EKS.test(nm)) { fs.mkdirSync(path.dirname(path.join(ke, t)), { recursive: true }); fs.copyFileSync(p, path.join(ke, t)); n++; } } };
-  jalan(dari, ""); return n;
-}
-async function cmdPulicUrl(args) {
-  const os = require("os"), https = require("https"), crypto = require("crypto");
-  const pos = [], teruskan = []; let folder, file;
-  for (let i = 0; i < args.length; i++) {
-    const x = args[i];
-    if (x === "--folder") folder = args[++i]; else if (x === "--file") file = args[++i];
-    else if (["--pesan", "--repo", "--pwa", "--ke", "--url"].includes(x)) { teruskan.push(x, args[++i]); }
-    else if (x.startsWith("--")) teruskan.push(x); else pos.push(x);
-  }
-  let nama = pos[0] === undefined ? "" : String(pos[0]).toLowerCase();
-  if (pos.length > 1 && folder === undefined && file === undefined) { folder = pos[0]; nama = String(pos[1]).toLowerCase(); }
-  if (folder === "" || file === "" || (args.includes("--folder") && folder === undefined) || (args.includes("--file") && file === undefined)) { console.error("--folder dan --file membutuhkan nilai.\n" + USAGE_PULIC); return 1; }
-  if (!/^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/.test(nama)) { console.error(USAGE_PULIC); return 1; }
-  let sumber, stage = null;
-  try {
-    if (file !== undefined) {
-      const cand = []; if (folder !== undefined) cand.push(path.resolve(folder, file)); cand.push(path.resolve(file));
-      const fAbs = cand.find((p) => fs.existsSync(p) && fs.statSync(p).isFile());
-      if (!fAbs) { console.error("Berkas program tidak ditemukan: " + file + (folder !== undefined ? " (dicari di " + folder + " dan folder saat ini)" : "") + "\n" + USAGE_PULIC); return 1; }
-      let code = fs.readFileSync(fAbs, "utf8");
-      if (/\.tyz$/i.test(fAbs)) { try { code = Core.tyzBerkas(code); } catch (e) { console.error("Tinyurz Error: " + e.message); return 1; } }
-      const base = path.dirname(fAbs);
-      const io = { print: (s) => process.stdout.write(String(s) + "\n"), input: (p) => new Promise((res) => { const r = readline.createInterface({ input: process.stdin, output: process.stdout }); r.question(p ? String(p) : "", (ans) => { r.close(); res(ans); }); }), stopped: () => false, resolve: (b, p) => path.resolve(b || base, p), dirname: (p) => path.dirname(p), readFile: (p) => fs.promises.readFile(p, "utf8"), writeFile: async (p, t) => { await fs.promises.mkdir(path.dirname(p), { recursive: true }); await fs.promises.writeFile(p, t); }, appendFile: async (p, t) => { await fs.promises.mkdir(path.dirname(p), { recursive: true }); await fs.promises.appendFile(p, t); }, exists: async (p) => fs.existsSync(p) };
-      console.log("Menjalankan " + path.relative(process.cwd(), fAbs) + " ...");
-      const res = await Core.run(code, { io, baseDir: base, argv: [], host: { node: { http, https, fs, path, crypto }, galat: (m) => console.error("PleXity Error: " + m) } });
-      if (res.error) { console.error("PleXity Error: " + res.error); return 1; }
-      if (res.code) { console.error("Program berhenti dengan kode " + res.code + "; penerbitan dibatalkan."); return 1; }
-      if (folder !== undefined) { sumber = [path.resolve(folder), path.resolve(base, folder)].find((p) => fs.existsSync(p) && fs.statSync(p).isDirectory()); if (!sumber) { console.error("Folder '" + folder + "' tidak ditemukan setelah program dijalankan (dicari di folder saat ini dan di samping program)."); return 1; } }
-      else { const s = path.join(base, "situs"); sumber = fs.existsSync(s) && fs.statSync(s).isDirectory() ? s : base; }
-      stage = fs.mkdtempSync(path.join(os.tmpdir(), "pulic-url-"));
-      const n = salinTanpaProgram(sumber, stage);
-      if (!n) { console.error("Folder '" + path.relative(process.cwd(), sumber) + "' tidak berisi berkas situs (selain program .pxy/.tyz). Pastikan program menulis isi situs, misalnya tulis_file(\"index.html\", ...)."); return 1; }
-      console.log("Folder situs: " + (path.relative(process.cwd(), sumber) || ".") + " (" + n + " berkas, program tidak ikut)");
-      sumber = stage;
-    } else {
-      sumber = path.resolve(folder === undefined ? "situs" : folder);
-      if (!fs.existsSync(sumber) || !fs.statSync(sumber).isDirectory()) { console.error("Folder tidak ditemukan: " + (folder === undefined ? "situs" : folder) + "\n" + USAGE_PULIC); return 1; }
-    }
-    return await cmdTerbitkan([sumber, "--plexweb", nama].concat(teruskan));
-  } finally { if (stage) fs.rmSync(stage, { recursive: true, force: true }); }
-}
 module.exports = async function (args) {
   const cmd = args[0], sisa = args.slice(1);
-  const peta = { repl: cmdRepl, rapikan: cmdRapikan, uji: cmdUji, bangun: cmdBangun, terbitkan: cmdTerbitkan, "public-url": cmdPublicUrl, "pulic-url": cmdPublicUrl, baru: cmdBaru, layani: cmdLayani, info: cmdInfo };
+  const peta = { repl: cmdRepl, rapikan: cmdRapikan, uji: cmdUji, bangun: cmdBangun, terbitkan: cmdTerbitkan, "pulic-url": cmdPulicUrl, "public-url": cmdPulicUrl, baru: cmdBaru, layani: cmdLayani, info: cmdInfo };
   if (!Object.prototype.hasOwnProperty.call(peta, cmd)) return false;
   const kode = await peta[cmd](sisa);
   if (kode !== null && kode !== undefined) process.exitCode = kode;
@@ -444,3 +446,5 @@ module.exports = async function (args) {
 };
 module.exports.rapikanTeks = rapikanTeks;
 module.exports.terbitkan = cmdTerbitkan;
+module.exports.pulicUrl = cmdPulicUrl;
+module.exports.publicUrl = cmdPulicUrl;
