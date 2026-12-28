@@ -386,9 +386,57 @@ async function cmdRepl() {
   rl.close(); return 0;
 }
 
+/* ---------- pulic-url: jalankan program situs (opsional) lalu terbitkan ke PlexWeb ---------- */
+const USAGE_PULIC = "Pemakaian: plexity pulic-url <nama> [--folder <folder>] [--file <program.pxy>] [--ajukan]\n  Contoh: plexity pulic-url plekz --folder situs --file main.pxy\n  --file     program .pxy yang dijalankan lebih dulu untuk membuat isi situs (programnya sendiri tidak ikut diterbitkan)\n  --folder   folder isi situs (opsional). Tanpa --folder: folder situs di samping program, atau folder program itu sendiri; tanpa --file juga: folder situs di folder saat ini\n  --ajukan   untuk repo orang lain: fork + pull request (token di GITHUB_TOKEN)\n  Opsi lain: --pesan \"teks\", --repo <folder klon plexweb>, --ke pemilik/repo@cabang, --pwa nama, --tanpa-push\n  Sintaks lama tetap jalan: plexity terbitkan <folder> --plexweb <nama>\nNama berisi 1-40 huruf kecil, angka, atau tanda hubung.";
+function salinTanpaProgram(dari, ke) {
+  let n = 0;
+  const jalan = (d, r) => { for (const nm of fs.readdirSync(d).sort()) { if (ABAI.has(nm) || nm.startsWith(".")) continue; const p = path.join(d, nm), t = path.join(r, nm); if (fs.statSync(p).isDirectory()) jalan(p, t); else if (!EKS.test(nm)) { fs.mkdirSync(path.dirname(path.join(ke, t)), { recursive: true }); fs.copyFileSync(p, path.join(ke, t)); n++; } } };
+  jalan(dari, ""); return n;
+}
+async function cmdPulicUrl(args) {
+  const os = require("os"), https = require("https"), crypto = require("crypto");
+  const pos = [], teruskan = []; let folder, file;
+  for (let i = 0; i < args.length; i++) {
+    const x = args[i];
+    if (x === "--folder") folder = args[++i]; else if (x === "--file") file = args[++i];
+    else if (["--pesan", "--repo", "--pwa", "--ke", "--url"].includes(x)) { teruskan.push(x, args[++i]); }
+    else if (x.startsWith("--")) teruskan.push(x); else pos.push(x);
+  }
+  let nama = pos[0] === undefined ? "" : String(pos[0]).toLowerCase();
+  if (pos.length > 1 && folder === undefined && file === undefined) { folder = pos[0]; nama = String(pos[1]).toLowerCase(); }
+  if (folder === "" || file === "" || (args.includes("--folder") && folder === undefined) || (args.includes("--file") && file === undefined)) { console.error("--folder dan --file membutuhkan nilai.\n" + USAGE_PULIC); return 1; }
+  if (!/^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/.test(nama)) { console.error(USAGE_PULIC); return 1; }
+  let sumber, stage = null;
+  try {
+    if (file !== undefined) {
+      const cand = []; if (folder !== undefined) cand.push(path.resolve(folder, file)); cand.push(path.resolve(file));
+      const fAbs = cand.find((p) => fs.existsSync(p) && fs.statSync(p).isFile());
+      if (!fAbs) { console.error("Berkas program tidak ditemukan: " + file + (folder !== undefined ? " (dicari di " + folder + " dan folder saat ini)" : "") + "\n" + USAGE_PULIC); return 1; }
+      let code = fs.readFileSync(fAbs, "utf8");
+      if (/\.tyz$/i.test(fAbs)) { try { code = Core.tyzBerkas(code); } catch (e) { console.error("Tinyurz Error: " + e.message); return 1; } }
+      const base = path.dirname(fAbs);
+      const io = { print: (s) => process.stdout.write(String(s) + "\n"), input: (p) => new Promise((res) => { const r = readline.createInterface({ input: process.stdin, output: process.stdout }); r.question(p ? String(p) : "", (ans) => { r.close(); res(ans); }); }), stopped: () => false, resolve: (b, p) => path.resolve(b || base, p), dirname: (p) => path.dirname(p), readFile: (p) => fs.promises.readFile(p, "utf8"), writeFile: async (p, t) => { await fs.promises.mkdir(path.dirname(p), { recursive: true }); await fs.promises.writeFile(p, t); }, appendFile: async (p, t) => { await fs.promises.mkdir(path.dirname(p), { recursive: true }); await fs.promises.appendFile(p, t); }, exists: async (p) => fs.existsSync(p) };
+      console.log("Menjalankan " + path.relative(process.cwd(), fAbs) + " ...");
+      const res = await Core.run(code, { io, baseDir: base, argv: [], host: { node: { http, https, fs, path, crypto }, galat: (m) => console.error("PleXity Error: " + m) } });
+      if (res.error) { console.error("PleXity Error: " + res.error); return 1; }
+      if (res.code) { console.error("Program berhenti dengan kode " + res.code + "; penerbitan dibatalkan."); return 1; }
+      if (folder !== undefined) { sumber = [path.resolve(folder), path.resolve(base, folder)].find((p) => fs.existsSync(p) && fs.statSync(p).isDirectory()); if (!sumber) { console.error("Folder '" + folder + "' tidak ditemukan setelah program dijalankan (dicari di folder saat ini dan di samping program)."); return 1; } }
+      else { const s = path.join(base, "situs"); sumber = fs.existsSync(s) && fs.statSync(s).isDirectory() ? s : base; }
+      stage = fs.mkdtempSync(path.join(os.tmpdir(), "pulic-url-"));
+      const n = salinTanpaProgram(sumber, stage);
+      if (!n) { console.error("Folder '" + path.relative(process.cwd(), sumber) + "' tidak berisi berkas situs (selain program .pxy/.tyz). Pastikan program menulis isi situs, misalnya tulis_file(\"index.html\", ...)."); return 1; }
+      console.log("Folder situs: " + (path.relative(process.cwd(), sumber) || ".") + " (" + n + " berkas, program tidak ikut)");
+      sumber = stage;
+    } else {
+      sumber = path.resolve(folder === undefined ? "situs" : folder);
+      if (!fs.existsSync(sumber) || !fs.statSync(sumber).isDirectory()) { console.error("Folder tidak ditemukan: " + (folder === undefined ? "situs" : folder) + "\n" + USAGE_PULIC); return 1; }
+    }
+    return await cmdTerbitkan([sumber, "--plexweb", nama].concat(teruskan));
+  } finally { if (stage) fs.rmSync(stage, { recursive: true, force: true }); }
+}
 module.exports = async function (args) {
   const cmd = args[0], sisa = args.slice(1);
-  const peta = { repl: cmdRepl, rapikan: cmdRapikan, uji: cmdUji, bangun: cmdBangun, terbitkan: cmdTerbitkan, baru: cmdBaru, layani: cmdLayani, info: cmdInfo };
+  const peta = { repl: cmdRepl, rapikan: cmdRapikan, uji: cmdUji, bangun: cmdBangun, terbitkan: cmdTerbitkan, "public-url": cmdPublicUrl, "pulic-url": cmdPublicUrl, baru: cmdBaru, layani: cmdLayani, info: cmdInfo };
   if (!Object.prototype.hasOwnProperty.call(peta, cmd)) return false;
   const kode = await peta[cmd](sisa);
   if (kode !== null && kode !== undefined) process.exitCode = kode;
