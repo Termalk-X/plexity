@@ -1,4 +1,4 @@
-# Alat baris perintah PleXity 14.8 GE
+# Alat baris perintah PleXity 14.9 GE
 
 > PlexWeb pindah! Sejak PleXity 14.3 GE, situs komunitas diterbitkan di https://plexweb.podu.dev/<nama> (repo Termalk-X/plexweb), bukan lagi di plexity.podu.dev/plexweb/<nama>. Situs yang sudah terbit di alamat lama tetap bisa dibuka selama foldernya belum dihapus dari repo PleXity.
 
